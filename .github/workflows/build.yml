@@ -85,6 +85,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
+      - run: npm version 1.0.${{ github.run_number }} --no-git-tag-version
       - run: npm run pc:dist
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
       - uses: actions/upload-artifact@v4
@@ -95,7 +96,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-        with: { path: files, merge-multiple: true }
+        with: { name: android, path: files }
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: files }
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
