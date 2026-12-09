@@ -198,15 +198,6 @@
     }
   };
 
-  /* ---------- choosing the shop (first open on each device) ---------- */
-  var tenantReady = new Promise(function (resolve) {
-    var fromLink = cleanCode(new URLSearchParams(location.search).get("shop") || "");
-    var saved = cleanCode(lsGet(K_TENANT));
-    if (saved && (!fromLink || fromLink === saved)) { T = saved; resolve(); return; }
-    function begin() { showSetup(fromLink, function (code, role) { T = code; resolve(); }); }
-    if (document.body) begin(); else document.addEventListener("DOMContentLoaded", begin);
-  });
-
   function clearLocalShopCache() {
     try {
       var ks = [];
@@ -253,7 +244,7 @@
       var code = cleanCode((document.getElementById("sp-code") || {}).value);
       if (code.length < 8) { document.getElementById("sp-err").textContent = "Type the full shop code."; return; }
       busy(true);
-      await authReady;
+      await upTo(authReady, 8000);
       try {
         var snap = await fs.doc("tenants/" + code).get();
         if (!snap.exists) {
@@ -277,7 +268,7 @@
       var a = b.getAttribute("data-a");
       if (a === "new") {
         busy(true);
-        await authReady;
+        await upTo(authReady, 8000);
         var code = newCode();
         try { await write(fs.doc("tenants/" + code).set({ created: Date.now(), v: 1 })); }
         catch (e) { busy(false); alertText("Could not create the shop. Check the internet and try again."); return; }
@@ -319,9 +310,21 @@
     document.body.appendChild(b);
   }
 
+  /* ---------- choosing the shop (first open on each device) ---------- */
+  function chooseShop() { return new Promise(function (resolve) {
+    var fromLink = cleanCode(new URLSearchParams(location.search).get("shop") || "");
+    var saved = cleanCode(lsGet(K_TENANT));
+    if (saved && (!fromLink || fromLink === saved)) { T = saved; resolve(); return; }
+    function begin() { showSetup(fromLink, function (code, role) { T = code; resolve(); }); }
+    if (document.body) begin(); else document.addEventListener("DOMContentLoaded", begin);
+  }); }
+
+
+  /* never wait forever: the app opens from the saved copy and connects in the background */
+  function upTo(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(r, ms); })]); }
   var started = null;
   function start() {
-    if (!started) started = Promise.all([tenantReady, authReady, persistReady]).then(function () { listenImages(); addChip(); });
+    if (!started) started = chooseShop().then(function () { return Promise.all([upTo(authReady, 5000), upTo(persistReady, 3000)]); }).then(function () { listenImages(); addChip(); });
     return started;
   }
 
