@@ -1,0 +1,110 @@
+name: Build ShopPro (website, Android, Windows)
+
+# Every push to main builds:
+#   - the website on GitHub Pages
+#   - the Android app (.apk)
+#   - the Windows app (.exe)
+# and puts the .apk and .exe on the Releases page.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: www }
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run build
+      - name: Make the Android project
+        run: |
+          npx cap add android
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0F2466' --splashBackgroundColor '#0F2466' || echo "icons skipped"
+          # camera for barcode scanning and product photos
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />#' android/app/src/main/AndroidManifest.xml
+          # version shown on the phone: 1.0.<build number>
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          npx cap sync android
+      - name: Build the APK
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ -n "$KS_B64" ]; then
+            # signed with the same key every time, so phones can update without uninstalling
+            echo "$KS_B64" | base64 -d > shoppro.keystore
+            ./gradlew assembleRelease
+            BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+            "$ANDROID_HOME/build-tools/$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            "$ANDROID_HOME/build-tools/$BT/apksigner" sign --ks shoppro.keystore --ks-pass env:KS_PASS --ks-key-alias shoppro --key-pass env:KS_PASS --out ../ShopPro.apk aligned.apk
+            rm shoppro.keystore
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../ShopPro.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: ShopPro.apk }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run pc:dist
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "dist/*.exe" }
+
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ShopPro 1.0.${{ github.run_number }}
+          make_latest: true
+          body: |
+            **Download / Pakua**
+            - Android phone: **ShopPro.apk**
+            - Windows computer: **ShopPro-Setup-….exe** (installs) or **ShopPro-Portable-….exe** (runs without installing)
+            - Website: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          files: files/*

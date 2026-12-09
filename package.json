@@ -1,0 +1,42 @@
+{
+  "name": "shoppro",
+  "version": "1.0.0",
+  "description": "ShopPro: sales, stock, workers and debts for a small shop. Works on the web, Android and Windows, online and offline.",
+  "private": true,
+  "main": "electron/main.js",
+  "author": "ShopPro",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "npm run build && npx --yes http-server www -p 8080 -c-1",
+    "icons": "node scripts/icons.mjs",
+    "android:sync": "npm run build && npx cap sync android",
+    "pc": "npm run build && electron .",
+    "pc:dist": "npm run build && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.0.0",
+    "sharp": "^0.35.6"
+  },
+  "build": {
+    "appId": "com.shoppro.app",
+    "productName": "ShopPro",
+    "directories": { "output": "dist" },
+    "files": ["electron/**", "www/**", "package.json"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "icon": "resources/icon.png"
+    },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "ShopPro", "artifactName": "ShopPro-Setup-${version}.exe" },
+    "portable": { "artifactName": "ShopPro-Portable-${version}.exe" }
+  }
+}

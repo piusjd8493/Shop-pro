@@ -1,0 +1,18 @@
+rules_version = '2';
+// ShopPro data rules.
+// Each shop lives under tenants/<shop code>. Only devices that know the code can read or write it.
+// Nobody can list all shops.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tenants/{shop} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && shop.size() >= 10;
+      allow update: if request.auth != null;
+      allow list, delete: if false;
+
+      match /{rest=**} {
+        allow read, write: if request.auth != null;
+      }
+    }
+  }
+}

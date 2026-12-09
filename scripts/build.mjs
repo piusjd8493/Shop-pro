@@ -1,0 +1,84 @@
+// Builds the ready-to-use app into www/ (used by the website, the Android app and the Windows app).
+// Run: npm run build
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const src = join(root, "src");
+const out = join(root, "www");
+const require = createRequire(import.meta.url);
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+
+let html = readFileSync(join(src, "ShopPro.html"), "utf8");
+
+function patch(find, replace, label) {
+  if (!html.includes(find)) throw new Error("Build patch not found: " + label);
+  html = html.replace(find, replace);
+}
+
+// 1. Drop the Claude-only manifest.
+html = html.replace(/<script type="application\/json" id="claude-artifacts-manifest">[\s\S]*?<\/script>\s*/, "");
+
+// 2. Pictures: show the ones kept in Firestore, and redraw when they arrive.
+patch(
+  'function imgUrl(id){ return goodId(id) ? "/_blob/" + id : ""; }',
+  'function imgUrl(id){ if (window.__spImg) return window.__spImg(id); return goodId(id) ? "/_blob/" + id : ""; }\n' +
+    "window.__spRender = function(){ try { scheduleRender(); } catch(e){} };",
+  "imgUrl"
+);
+
+// 3. Texts that pointed at claude.ai.
+const texts = [
+  ["Open the app on claude.ai while signed in.", "Connect to the internet and try again."],
+  ["This language needs Claude to translate it the first time. Open the app on claude.ai.", "This language is not ready yet in this version. Use English or Kiswahili."],
+  ["Only the Claude account that owns this app can create the owner sign-in. Open it while signed in to Claude as the owner.", "Only the owner can create the owner sign-in."],
+  ["This copy of the app can't save. Open ShopPro from its claude.ai link, not a downloaded file.", "This device can't save to the shop. Check the internet and the shop code."],
+  ["Claude's storage didn't answer. Wait a moment and try again.", "The shop's online storage didn't answer. Wait a moment and try again."],
+  ["on your Claude account", "on a device that joined your shop as owner"],
+];
+for (const [a, b] of texts) html = html.split(a).join(b);
+
+// 4. Web app manifest, icon and colours.
+patch(
+  "<title>ShopPro</title>",
+  '<title>ShopPro</title>\n<link rel="icon" href="logo.svg" type="image/svg+xml">\n<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#14307F">',
+  "title"
+);
+
+// 5. Firebase + the online bridge, loaded before the app.
+patch(
+  '<script id="app-script">',
+  '<script src="vendor/firebase-app-compat.js"></script>\n' +
+    '<script src="vendor/firebase-auth-compat.js"></script>\n' +
+    '<script src="vendor/firebase-firestore-compat.js"></script>\n' +
+    '<script src="firebase-config.js"></script>\n' +
+    '<script src="shoppro-online.js"></script>\n' +
+    '<script>if ("serviceWorker" in navigator && location.protocol === "https:" && !window.Capacitor) navigator.serviceWorker.register("sw.js").catch(function(){});</script>\n' +
+    '<script id="app-script">',
+  "app-script"
+);
+
+writeFileSync(join(out, "index.html"), html);
+
+for (const f of ["firebase-config.js", "shoppro-online.js", "logo.svg", "manifest.webmanifest", "sw.js"]) {
+  copyFileSync(join(src, f), join(out, f));
+}
+for (const f of ["icon-192.png", "icon-512.png"]) {
+  if (existsSync(join(src, f))) copyFileSync(join(src, f), join(out, f));
+}
+
+// Firebase files are copied from node_modules so the app also opens with no internet.
+mkdirSync(join(out, "vendor"), { recursive: true });
+const fbDir = dirname(require.resolve("firebase/package.json"));
+for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"]) {
+  copyFileSync(join(fbDir, f), join(out, "vendor", f));
+}
+
+// Let GitHub Pages serve files as they are.
+writeFileSync(join(out, ".nojekyll"), "");
+
+console.log("Built www/ ✔");
