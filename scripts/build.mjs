@@ -62,6 +62,10 @@ patch(
   "app-script"
 );
 
+// New version number on every build, so phones and browsers never keep an old copy.
+const V = Date.now().toString(36);
+html = html.replace(/<script src="((?:vendor\/)?[a-z-]+\.js)"><\/script>/g, (m, f) => '<script src="' + f + "?v=" + V + '"></script>');
+html = html.replace('register("sw.js")', 'register("sw.js?v=' + V + '")');
 writeFileSync(join(out, "index.html"), html);
 
 for (const f of ["firebase-config.js", "shoppro-online.js", "logo.svg", "manifest.webmanifest", "sw.js"]) {
