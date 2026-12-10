@@ -637,6 +637,19 @@ body.has-bg .top h1,body.has-bg .top .sub{text-shadow:0 1px 2px color-mix(in srg
 .hero-shop{width:64px;height:64px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,255,255,.6);margin-bottom:10px;display:block}
 [dir=rtl] .pw-eye{right:auto;left:4px}[dir=rtl] .pw-wrap>input{padding-right:12px!important;padding-left:46px!important}
 .back-start{background:none;border-color:transparent;color:var(--muted);padding-left:4px}.login-card>.back-start{order:-1;align-self:flex-start;margin:-10px 0 -8px -6px}
+.dash-tools{display:flex;justify-content:flex-end;margin:-4px 0 10px}.dash-tools .btn svg{width:16px;height:16px}
+.dash-toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dash-tog{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px;text-align:start;cursor:pointer;color:var(--ink);font:inherit;font-size:14px}
+.dash-tog .tick{width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;flex:none}.dash-tog.on{border-color:var(--accent)}.dash-tog.on .tick{background:var(--accent);border-color:var(--accent);color:#fff}.dash-tog .tick svg{width:14px;height:14px;stroke-width:3}
+.dash-wrap.compact .hero{padding-top:0;padding-bottom:0}.dash-wrap.compact .hero-in{padding:16px 18px;gap:12px}.dash-wrap.compact .hero-v{font-size:28px}.dash-wrap.compact .greet,.dash-wrap.compact .hero-shop{display:none}
+.dash-wrap.compact .card-b{padding:12px 14px}.dash-wrap.compact .card-h{padding:10px 14px}.dash-wrap.compact .beads{gap:8px}.dash-wrap.compact .bead-card{padding:10px}.dash-wrap.compact .lchart{max-height:150px}.dash-wrap.compact .dash-note{display:none}
+.who-pick{width:auto;min-width:140px;max-width:220px;padding-top:6px;padding-bottom:6px}
+.more-row{padding:10px;text-align:center}
+.bw-name{display:flex;align-items:center;gap:8px}.bw-bar{display:block;height:5px;border-radius:3px;background:var(--sunk);margin-top:6px;overflow:hidden}.bw-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+@media (max-width:700px){.dash-toggles{grid-template-columns:1fr 1fr}.who-pick{min-width:0;max-width:150px}.card-h .toolbar{flex-wrap:wrap;gap:6px}}
+.sales-tbl td:last-child{text-align:end}
+@media (max-width:700px){.sales-tbl thead{display:none}.sales-tbl,.sales-tbl tbody{display:block}.sales-tbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}.sales-tbl td{border:0!important;padding:0!important}
+.sales-tbl td:nth-child(1),.sales-tbl td:nth-child(2){color:var(--muted);font-size:13px}.sales-tbl td:nth-child(5){margin-left:auto;font-weight:700;order:1}.sales-tbl td:nth-child(3){flex-basis:100%;order:2}.sales-tbl td:nth-child(4){order:3}.sales-tbl td:nth-child(6){order:4;font-size:13px;color:var(--muted)}.sales-tbl td:nth-child(7){order:5;margin-left:auto}
+[dir=rtl] .sales-tbl td:nth-child(5),[dir=rtl] .sales-tbl td:nth-child(7){margin-left:0;margin-right:auto}}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
@@ -768,7 +781,7 @@ try { cart = JSON.parse(localStorage.getItem(LS_CART) || "[]") || []; } catch(e)
 /* ---------- language ---------- */
 var prefs = {}; try { prefs = JSON.parse(localStorage.getItem("duka-prefs") || "{}") || {}; } catch(e){ prefs = {}; }
 function savePrefs(){ try { localStorage.setItem("duka-prefs", JSON.stringify(prefs)); } catch(e){} }
-var SW = {"Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
+var SW = {"All workers":"Wafanyakazi wote","Customize dashboard":"Panga dashibodi","Show on dashboard":"Onyesha kwenye dashibodi","Layout":"Mpangilio","Detailed":"Kwa kina","Compact":"Kwa ufupi","Reset":"Rudisha kama awali","Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
 "Add to sale":"Ongeza kwenye mauzo","Or amount of money":"Au kiasi cha pesa","Type the quantity or tap one of the buttons.":"Andika kiasi au gusa moja ya vitufe.","item":"bidhaa","items":"bidhaa","More":"Zaidi","Shop code":"Namba ya duka","Small":"Ndogo",
 "Back":"Rudi","products":"bidhaa","owes":"anadaiwa","piece":"kipande","kilogram":"kilo","gram":"gramu","litre":"lita","millilitre":"mililita","packet":"pakiti","bottle":"chupa","box":"boksi","bag":"mfuko","bar":"kipande cha sabuni","tin":"kopo","tray":"trei","roll":"roli","can":"kopo","jar":"chupa ya mdomo mpana","12 pieces":"vipande 12","pair":"jozi","metre":"mita","500 sheets":"karatasi 500","bale":"robota","cup":"kikombe","lorry trip":"safari ya lori",
 "Good morning":"Habari za asubuhi","Good afternoon":"Habari za mchana","Good evening":"Habari za jioni","Today's takings":"Mapato ya leo","sales":"mauzo","sale":"mauzo","vs yesterday":"ukilinganisha na jana","Receive stock":"Pokea mzigo","Reports":"Ripoti","of a usual day":"ya siku ya kawaida","Your shop":"Duka lako","days":"siku","Sales":"Mauzo","Profit":"Faida","owed":"deni","Money coming in":"Pesa zinazoingia","Average per day":"Wastani kwa siku","Latest receipts":"Risiti za karibuni","Best sellers":"Zinazouzwa zaidi","OPEN":"WAZI","OFFLINE":"NJE YA MTANDAO","Saved for everyone":"Imehifadhiwa kwa wote","Saved on this device only":"Imehifadhiwa kwenye kifaa hiki tu","on duty now":"kazini sasa","low on stock":"bidhaa chache","customers owe":"wateja wanadaiwa",
@@ -2205,7 +2218,8 @@ function swatchesHTML(cur, act){
   }).join("") + '</div>';
 }
 
-function render(){
+function render(){ renderMain(); if ($(".dash-ov")) openDashSheet(); }
+function renderMain(){
   applyTheme(); applyLangDir();
   if (db && !sessValid()){ $("#app").innerHTML = vLogin(); var lf = $("#lg-user") || $("#oc-user") || $("#lg-pw"); if (lf && !$(".overlay")) lf.focus(); document.title = "ShopPro"; return; }
   if (!apiChecked && !readyShops().length){ $("#app").innerHTML = vLogin(); return; }
@@ -2348,7 +2362,7 @@ function vSell(){
     '<section class="card cart"><div class="card-h"><h2>Current sale</h2><button class="btn sm" data-act="cart-clear">Clear</button></div><div class="card-b" id="cart"></div></section>' +
   '</div><div class="cart-bar" id="cart-bar" hidden></div>' +
   '<section class="card"><div class="card-h"><h2>Sales record</h2><div class="seg">' +
-    '<button class="' + (ui.saleDay === "today" ? "on" : "") + '" data-act="sale-day" data-v="today">Today</button><button class="' + (ui.saleDay === "yesterday" ? "on" : "") + '" data-act="sale-day" data-v="yesterday">Yesterday</button></div></div>' +
+    '<button class="' + (ui.saleDay === "today" ? "on" : "") + '" data-act="sale-day" data-v="today">Today</button><button class="' + (ui.saleDay === "yesterday" ? "on" : "") + '" data-act="sale-day" data-v="yesterday">Yesterday</button></div>' + (isBoss() ? '<a class="link-btn" href="#reports">View all →</a>' : "") + '</div>' +
     '<div class="card-b flush tbl-wrap">' + (list.length ? '<table><thead><tr><th>Time</th><th>Items</th><th>Paid by</th><th class="n">Total</th>' + (isWorker() ? '<th>Sold by</th>' : '<th class="n">Profit</th><th>Sold by</th>') + '</tr></thead><tbody>' +
       list.map(function(s){ var o = owedOf(s);
         return '<tr><td class="num">' + fmtTime(s.at) + '</td><td>' + s.items.map(function(i){ return esc(i.name) + ' × ' + fmtN(i.qty, 0); }).join(", ") + (s.customer ? '<div class="small">' + esc(s.customer) + '</div>' : "") + '</td><td>' + (o > 0 ? '<span class="pill warn">Owes ' + money(o) + '</span>' : '<span class="pill">' + methodName(s.method) + '</span>') + '</td><td class="n">' + money(s.total) + '</td>' + (isWorker() ? '<td>' + esc(sellerName(s)) + '<div class="row-actions"><button class="btn sm" data-act="rc-open" data-id="' + s.id + '">Receipt</button></div></td>' : '<td class="n">' + money(netOf(s) - costOf(s)) + '</td><td><div class="small">' + esc(sellerName(s)) + '</div><div class="row-actions"><button class="btn sm" data-act="rc-open" data-id="' + s.id + '">Receipt</button><button class="btn sm danger" data-act="sale-void" data-id="' + s.id + '">Cancel</button></div></td>') + '</tr>';
@@ -2520,7 +2534,8 @@ function payroll(r){
 function vStaff(){
   var r = range(ui.payRange), pr = payroll(r);
   var todayR = range("today");
-  var shifts = state.shifts.slice().sort(function(a,b){ return a.in < b.in ? 1 : -1; }).slice(0, 25);
+  var allShifts = state.shifts.filter(function(x){ return shiftHours(x, r) > 0 || within(x.in, r); }).filter(function(x){ return !ui.shiftWho || x.sid === ui.shiftWho; }).sort(function(a,b){ return a.in < b.in ? 1 : -1; });
+  var shifts = allShifts.slice(0, ui.shiftN || 30);
   var labels = {week:"This week", month:"This month", lastmonth:"Last month"};
   return rotaHTML() + '<section class="card"><div class="card-h"><h2>Attendance today</h2><div class="toolbar"><button class="btn" data-act="shift-new">Add a missed shift</button><button class="btn primary" data-act="staff-new">' + ic("plus") + 'Add staff</button></div></div><div class="card-b">' +
     (state.staff.length ? '<div class="staff-cards">' + state.staff.filter(function(s){ return s.active; }).map(function(s){
@@ -2534,11 +2549,12 @@ function vStaff(){
       return '<tr><td><b>' + esc(x.s.name) + '</b>' + (x.s.active ? "" : ' <span class="pill">Inactive</span>') + '<div class="small">' + esc(x.s.role) + (x.s.phone ? " · " + esc(x.s.phone) : "") + '</div></td><td>' + payLabel(x.s) + (x.s.payType === "monthly" && ui.payRange === "week" ? '<div class="small">share of month</div>' : "") + '</td><td class="n">' + x.days + '</td><td class="n">' + hrs(x.hours) + '</td><td class="n">' + money(x.earned) + '</td><td class="n">' + money(x.paid) + '</td><td class="n">' + (x.due > 0 ? '<b>' + money(x.due) + '</b>' : '<span class="pill good">Paid up</span>') + '</td>' +
         '<td><div class="row-actions"><button class="btn sm primary" data-act="pay-staff" data-id="' + x.s.id + '" data-due="' + Math.max(0, x.due) + '">Pay</button><button class="btn sm" data-act="staff-edit" data-id="' + x.s.id + '">Edit</button></div></td></tr>';
     }).join("") + '</tbody></table>' : '<div class="empty">No staff yet.</div>') + '</div></section>' +
-    '<section class="card"><div class="card-h"><h2>Shift log</h2><span class="hint">Latest 25 shifts</span></div><div class="card-b flush tbl-wrap">' +
+    '<section class="card"><div class="card-h"><h2>Shift log</h2><div class="toolbar">' + shiftWhoSel() + '<span class="hint">' + labels[ui.payRange] + ' · <span data-nt>' + fmtN(allShifts.length, 0) + ' · ' + hrs(sum(allShifts, function(x){ return shiftHours(x, r); })) + '</span></span></div></div><div class="card-b flush tbl-wrap">' +
     (shifts.length ? '<table><thead><tr><th>Worker</th><th>Date</th><th>Clocked in</th><th>Clocked out</th><th class="n">Hours</th><th></th></tr></thead><tbody>' + shifts.map(function(x){ var s = staffBy(x.sid);
       return '<tr><td>' + esc(s ? s.name : "Removed worker") + '</td><td>' + fmtDate(x.in) + '</td><td class="num">' + fmtTime(x.in) + '</td><td class="num">' + (x.out ? fmtTime(x.out) : '<span class="pill good">Still working</span>') + '</td><td class="n">' + hrs(shiftHours(x)) + '</td><td><div class="row-actions"><button class="btn sm" data-act="shift-edit" data-id="' + x.id + '">Edit</button></div></td></tr>';
-    }).join("") + '</tbody></table>' : '<div class="empty">No shifts recorded yet.</div>') + '</div></section>';
+    }).join("") + '</tbody></table>' + (allShifts.length > shifts.length ? '<div class="more-row"><button class="more-btn" data-act="shift-more">Show more <span data-nt>(' + (allShifts.length - shifts.length) + ')</span></button></div>' : "") : '<div class="empty">No shifts recorded yet.</div>') + '</div></section>';
 }
+function shiftWhoSel(){ return '<select class="input who-pick" data-input="shiftWho" aria-label="Worker" data-nt>' + [["", T("All workers")]].concat(state.staff.map(function(x){ return [x.id, x.name]; })).map(function(x){ return '<option value="' + esc(x[0]) + '"' + ((ui.shiftWho || "") === x[0] ? " selected" : "") + '>' + esc(x[1]) + '</option>'; }).join("") + '</select>'; }
 
 /* Expenses */
 function vExpenses(){
@@ -2590,11 +2606,38 @@ function vReports(){
     '<div class="tiles">' + tile("Money received", money(s.cashIn), "Payments taken, incl. old debts") + tile("Money paid out", money(s.cashOut), "Expenses + " + money(s.stockBought) + " stock bought") +
       tile("Cash flow", money(s.cashIn - s.cashOut), "Received minus paid out", s.cashIn - s.cashOut >= 0 ? "good" : "bad") + tile("Sold on credit, unpaid", money(s.credit), "From sales in this period", s.credit ? "warn" : "") + '</div>' +
     (series ? '<section class="card"><div class="card-h"><h2>Daily sales</h2></div><div class="card-b">' + barChart(series) + '</div></section>' : "") +
+    repWorkersHTML(r, s) + repSalesHTML(r, s) +
     '<div class="cols">' +
       '<section class="card"><div class="card-h"><h2>Top products</h2><span class="hint">By sales</span></div><div class="card-b flush tbl-wrap">' + (top.length ? '<table><thead><tr><th>Product</th><th class="n">Qty</th><th class="n">Sales</th><th class="n">Profit</th></tr></thead><tbody>' + top.map(function(p){ return '<tr><td>' + esc(p.name) + '</td><td class="n">' + fmtN(p.qty, 0) + '</td><td class="n">' + money(p.rev) + '</td><td class="n">' + money(p.profit) + '</td></tr>'; }).join("") + '</tbody></table>' : '<div class="empty">No sales in this period.</div>') + '</div></section>' +
       '<section class="card"><div class="card-h"><h2>How customers paid</h2></div><div class="card-b">' + (Object.keys(byM).length ? Object.keys(byM).sort(function(a,b){ return byM[b] - byM[a]; }).map(function(k){ return '<div class="hbar"><span>' + (k === "credit" ? "Still owed" : methodName(k)) + '</span><span class="track"><span class="fill" style="width:' + Math.max(2, byM[k] / mx * 100).toFixed(1) + '%"></span></span><span class="num">' + money(byM[k]) + '</span></div>'; }).join("") : '<div class="empty">No payments.</div>') +
         '<h3 style="margin:18px 0 6px">Expenses by category</h3>' + (Object.keys(byCat).length ? Object.keys(byCat).sort(function(a,b){ return byCat[b] - byCat[a]; }).map(function(k){ return '<div class="li" style="padding:6px 0"><span>' + esc(k) + '</span><span class="num">' + money(byCat[k]) + '</span></div>'; }).join("") : '<div class="small">No expenses.</div>') + '</div></section>' +
     '</div>';
+}
+
+/* Reports: who sold what, and every sale with date and time */
+function workerOpts(cur, key){
+  var who = [["", T("All workers")], ["owner", state.settings.owner || T("Owner")]].concat(state.staff.map(function(x){ return [x.id, x.name]; }));
+  return '<select class="input who-pick" data-input="' + key + '" aria-label="Worker" data-nt>' + who.map(function(x){ return '<option value="' + esc(x[0]) + '"' + (cur === x[0] ? " selected" : "") + '>' + esc(x[1]) + '</option>'; }).join("") + '</select>';
+}
+function repWorkersHTML(r, s){
+  var m = {};
+  s.sales.forEach(function(x){ var k = x.st || "owner"; var o = m[k] || (m[k] = {n:0, rev:0, gross:0}); o.n++; o.rev += netOf(x); o.gross += netOf(x) - sum(x.items, function(i){ return (i.cost || 0) * i.qty; }); });
+  state.staff.forEach(function(w){ var h = sum(state.shifts.filter(function(x){ return x.sid === w.id; }), function(x){ return shiftHours(x, r); }); if (h > 0){ (m[w.id] || (m[w.id] = {n:0, rev:0, gross:0})).h = h; } });
+  var keys = Object.keys(m).sort(function(a, b){ return m[b].rev - m[a].rev; });
+  if (!keys.length) return "";
+  var mx = Math.max.apply(null, keys.map(function(k){ return m[k].rev; }).concat([1]));
+  return '<section class="card"><div class="card-h"><h2>' + ic("staff") + 'Sales by worker</h2></div><div class="card-b flush tbl-wrap"><table class="by-worker"><thead><tr><th>Name</th><th class="n">Sales</th><th class="n">Amount</th><th class="n">Profit</th><th class="n">Hours on duty</th></tr></thead><tbody>' +
+    keys.map(function(k){ var o = m[k], nm = k === "owner" ? (state.settings.owner || T("Owner")) : ((staffBy(k) || {}).name || "Removed worker");
+      return '<tr><td><div class="bw-name">' + avHTML(nm, k === "owner" ? state.settings.ownerPhoto : (staffBy(k) || {}).photo) + '<b data-nt>' + esc(nm) + '</b></div><span class="bw-bar"><i style="width:' + Math.max(2, o.rev / mx * 100).toFixed(1) + '%"></i></span></td><td class="n" data-nt>' + fmtN(o.n, 0) + '</td><td class="n">' + money(o.rev) + '</td><td class="n">' + money(o.gross) + '</td><td class="n">' + (o.h ? hrs(o.h) : "–") + '</td></tr>';
+    }).join("") + '</tbody></table></div></section>';
+}
+function repSalesHTML(r, s){
+  var who = ui.repWho || "", all = s.sales.filter(function(x){ return !who || (x.st || "owner") === who; }).slice().sort(function(a, b){ return a.at < b.at ? 1 : -1; });
+  var n = ui.repN || 30, list = all.slice(0, n);
+  return '<section class="card"><div class="card-h"><h2>' + ic("file") + 'Sales record</h2><div class="toolbar">' + workerOpts(who, "repWho") + '<span class="hint" data-nt>' + fmtN(all.length, 0) + ' · ' + money(sum(all, netOf)) + '</span></div></div><div class="card-b flush tbl-wrap">' +
+    (list.length ? '<table class="sales-tbl"><thead><tr><th>Date</th><th>Time</th><th>Items</th><th>Paid by</th><th class="n">Total</th><th>Sold by</th><th></th></tr></thead><tbody>' + list.map(function(x){ var o = owedOf(x);
+      return '<tr><td class="num">' + fmtDate(x.at) + '</td><td class="num">' + fmtTime(x.at) + '</td><td>' + x.items.map(function(i){ return esc(i.name) + ' × ' + fmtN(i.qty, i.qty % 1 ? 2 : 0); }).join(", ") + (x.customer ? '<div class="small">' + esc(x.customer) + '</div>' : "") + '</td><td>' + (o > 0 ? '<span class="pill warn">Owes ' + money(o) + '</span>' : '<span class="pill">' + methodName(x.method) + '</span>') + '</td><td class="n">' + money(x.total) + '</td><td data-nt>' + esc(sellerName(x)) + '</td><td><button class="btn sm" data-act="rc-open" data-id="' + x.id + '">Receipt</button></td></tr>';
+    }).join("") + '</tbody></table>' + (all.length > n ? '<div class="more-row"><button class="more-btn" data-act="rep-more">Show more <span data-nt>(' + (all.length - n) + ')</span></button></div>' : "") : '<div class="empty">No sales in this period.</div>') + '</div></section>';
 }
 
 /* Settings */
@@ -3446,7 +3489,34 @@ function vDashboard(){
   var box = document.createElement("div"); box.appendChild(t.content);
   Array.prototype.slice.call(box.querySelectorAll("div")).reverse().forEach(function(d){ if (!d.children.length && !d.textContent.trim() && !d.className.match(/roll-edge|hero-pat|bar|gs-prog/)) d.parentNode.removeChild(d); });
   var html = dashHTML(), cut = html.indexOf('<div class="dash-head">');
-  return cut > 0 ? html.slice(0, cut) + gsCompact() + html.slice(cut) + box.innerHTML : html + gsCompact() + box.innerHTML;
+  var full = cut > 0 ? html.slice(0, cut) + gsCompact() + html.slice(cut) + box.innerHTML : html + gsCompact() + box.innerHTML;
+  return dashApply(full);
+}
+var DASH_PARTS = [["hero", "Today's takings"], ["start", "Getting started"], ["stats", "Your shop"], ["money", "Money coming in"], ["receipts", "Latest receipts"], ["best", "Best sellers"], ["status", "Shop status"], ["todo", "To-do"]];
+function dashPrefs(){ var d = prefs.dash || {}; return {hide:d.hide || {}, layout:d.layout || "detailed"}; }
+function dashApply(html){
+  var d = dashPrefs(), t = document.createElement("template"); t.innerHTML = html;
+  var c = t.content, q = function(sel){ return Array.prototype.slice.call(c.querySelectorAll(sel)); };
+  var byH = function(txt){ return q("section.card").filter(function(x){ var h = x.querySelector("h2"); return h && h.textContent.trim() === txt; }); };
+  var parts = {hero:q(".hero, .pw-hint"), start:q(".gs-line"), stats:q(".dash-head, .dash-note, .beads"), money:byH("Money coming in"), receipts:byH("Latest receipts"), best:byH("Best sellers"), status:q(".sign-card"), todo:q(".dash-fold")};
+  Object.keys(parts).forEach(function(k){ if (d.hide[k]) parts[k].forEach(function(el){ el.remove(); }); });
+  var bar = document.createElement("div"); bar.className = "dash-tools";
+  bar.innerHTML = '<button type="button" class="btn sm" data-act="dash-custom">' + ic("set") + '<span>Customize dashboard</span></button>';
+  c.insertBefore(bar, c.firstChild);
+  var wrap = document.createElement("div"); wrap.className = "dash-wrap" + (d.layout === "compact" ? " compact" : ""); wrap.appendChild(c);
+  return wrap.outerHTML;
+}
+function openDashSheet(){
+  var d = dashPrefs(), o = $(".dash-ov");
+  if (!o){ closeModal(false, true); o = document.createElement("div"); o.className = "overlay more-ov dash-ov"; document.body.appendChild(o); }
+  o.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(T("Customize dashboard")) + '"><div class="sheet-h"><b>' + T("Customize dashboard") + '</b><button type="button" class="icon-btn" data-act="modal-close" aria-label="Close">' + ic("x") + '</button></div>' +
+    '<div class="sheet-sec"><label>' + T("Show on dashboard") + '</label><div class="dash-toggles">' + DASH_PARTS.map(function(x){ var on = !d.hide[x[0]]; return '<button type="button" class="dash-tog' + (on ? " on" : "") + '" data-act="dash-show" data-v="' + x[0] + '" aria-pressed="' + on + '"><span class="tick">' + (on ? ic("check") : "") + '</span><span>' + T(x[1]) + '</span></button>'; }).join("") + '</div></div>' +
+    '<div class="sheet-sec"><label>' + T("Layout") + '</label><div class="seg">' + [["detailed", "Detailed"], ["compact", "Compact"]].map(function(x){ return '<button type="button" class="' + (d.layout === x[0] ? "on" : "") + '" data-act="dash-layout" data-v="' + x[0] + '">' + T(x[1]) + '</button>'; }).join("") + '</div></div>' +
+    '<div class="sheet-sec"><label>' + T("Theme") + '</label>' + skinPicker() + '</div>' +
+    '<div class="sheet-sec"><label>' + T("Colour") + '</label>' + swatchesHTML(state.settings.accent, "pick-accent") + '</div>' +
+    '<div class="sheet-sec"><label>' + T("Background") + '</label>' + bgPicker() + '</div>' +
+    '<div class="sheet-sec"><label>' + T("Text size") + '</label>' + sizePicker() + '</div>' +
+    '<div class="sheet-sec toolbar"><button type="button" class="btn" data-act="dash-reset">' + T("Reset") + '</button><button type="button" class="btn primary" data-act="modal-close">' + T("Done") + '</button></div></div>';
 }
 
 /* ---------- smooth suggestions for every list field ---------- */
@@ -3812,6 +3882,12 @@ document.addEventListener("click", function(ev){
     case "expense-del": closeModal(); var ed = state.expenses.filter(function(x){ return x.id === id; })[0]; if (!ed) return;
       confirmDelete("Delete this expense?", ed.category + " · " + plainMoney(ed.amount) + " · " + fmtDate(ed.at), "Delete permanently", function(){ state.expenses = state.expenses.filter(function(x){ return x.id !== id; }); toast("Expense deleted"); logIt("Deleted an expense: " + ed.category + " · " + plainMoney(ed.amount)); }); return;
     case "debt-pay": debtPayForm(t.getAttribute("data-name")); return;
+    case "rep-more": ui.repN = (ui.repN || 30) + 50; render(); return;
+    case "shift-more": ui.shiftN = (ui.shiftN || 30) + 50; render(); return;
+    case "dash-custom": ev.preventDefault(); openDashSheet(); return;
+    case "dash-show": ev.preventDefault(); var dd = dashPrefs(); dd.hide[v] = !dd.hide[v]; prefs.dash = dd; savePrefs(); render(); return;
+    case "dash-layout": ev.preventDefault(); var dl = dashPrefs(); dl.layout = v; prefs.dash = dl; savePrefs(); render(); return;
+    case "dash-reset": ev.preventDefault(); prefs.dash = {hide:{}, layout:"detailed"}; savePrefs(); render(); return;
     case "rep-range": ui.repRange = v; if (v === "custom" && !ui.repFrom){ ui.repFrom = dayKey(addDays(new Date(), -6)); ui.repTo = dayKey(new Date()); } render(); return;
     case "task-toggle": var tk = state.tasks.filter(function(x){ return x.id === id; })[0]; if (tk){ tk.done = t.checked; logIt((tk.done ? "Completed a task: " : "Reopened a task: ") + tk.text); } mutated = true; break;
     case "task-del": ev.preventDefault(); var td = state.tasks.filter(function(x){ return x.id === id; })[0]; if (!td) return;
@@ -3950,6 +4026,8 @@ document.addEventListener("change", function(ev){
   if (k === "shop"){ if (t.value === "__new") addShop(); else switchShop(t.value); return; }
   if (k === "stockCat"){ ui.stockCat = t.value; render(); }
   if (k === "actWho"){ ui.actWho = t.value; render(); }
+  if (k === "repWho"){ ui.repWho = t.value; ui.repN = 0; render(); }
+  if (k === "shiftWho"){ ui.shiftWho = t.value; ui.shiftN = 0; render(); }
   if (k === "repFrom" || k === "repTo"){ ui[k] = t.value; if (ui.repFrom && ui.repTo) render(); }
   if (k === "cart-qty" || k === "cart-price" || k === "received" || k === "disc"){ drawCart(); }
   if (k === "bg-dim" || k === "bg-blur" || k === "bg-color"){ commit(); }
