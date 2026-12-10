@@ -628,6 +628,14 @@ body.has-bg .top h1,body.has-bg .top .sub{text-shadow:0 1px 2px color-mix(in srg
   .main{padding-bottom:150px}
 }
 .dash-note{margin:-6px 0 10px;font-size:13px;color:var(--muted,#667)}
+.pw-wrap{position:relative;display:block}.pw-wrap>input{width:100%;padding-right:46px!important;box-sizing:border-box}.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:var(--muted,#667);display:grid;place-items:center;border-radius:8px;cursor:pointer;padding:0}.pw-eye svg{width:20px;height:20px}.pw-eye.on{color:var(--accent,#1a7f5a)}
+.avatar.pic{padding:0;overflow:hidden;background:var(--sunk)}.avatar.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.av-btn{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;display:inline-flex}
+.me-row{display:flex;align-items:center;gap:12px;padding:4px 2px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}.me-row .grow{display:grid;gap:6px;justify-items:start;min-width:0}.me-row .avatar.lg{width:56px;height:56px;font-size:20px}
+.shop-pic-btn{border:1px solid var(--line);background:var(--sunk);border-radius:12px;padding:4px;display:grid;justify-items:center;gap:2px;cursor:pointer;color:var(--muted);width:76px}.shop-pic-btn img,.shop-pic-btn>span{width:66px;height:48px;object-fit:cover;border-radius:8px;display:grid;place-items:center}.shop-pic-btn small{font-size:11px;line-height:1.1;text-align:center}
+.shop-pic{width:96px;height:72px;border-radius:12px;overflow:hidden;background:var(--sunk);display:grid;place-items:center;color:var(--muted);flex:none}.shop-pic img{width:100%;height:100%;object-fit:cover}.shop-pic svg{width:28px;height:28px}
+.hero-shop{width:64px;height:64px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,255,255,.6);margin-bottom:10px;display:block}
+[dir=rtl] .pw-eye{right:auto;left:4px}[dir=rtl] .pw-wrap>input{padding-right:12px!important;padding-left:46px!important}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
@@ -759,7 +767,7 @@ try { cart = JSON.parse(localStorage.getItem(LS_CART) || "[]") || []; } catch(e)
 /* ---------- language ---------- */
 var prefs = {}; try { prefs = JSON.parse(localStorage.getItem("duka-prefs") || "{}") || {}; } catch(e){ prefs = {}; }
 function savePrefs(){ try { localStorage.setItem("duka-prefs", JSON.stringify(prefs)); } catch(e){} }
-var SW = {
+var SW = {"Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
 "Add to sale":"Ongeza kwenye mauzo","Or amount of money":"Au kiasi cha pesa","Type the quantity or tap one of the buttons.":"Andika kiasi au gusa moja ya vitufe.","item":"bidhaa","items":"bidhaa","More":"Zaidi","Shop code":"Namba ya duka","Small":"Ndogo",
 "Back":"Rudi","products":"bidhaa","owes":"anadaiwa","piece":"kipande","kilogram":"kilo","gram":"gramu","litre":"lita","millilitre":"mililita","packet":"pakiti","bottle":"chupa","box":"boksi","bag":"mfuko","bar":"kipande cha sabuni","tin":"kopo","tray":"trei","roll":"roli","can":"kopo","jar":"chupa ya mdomo mpana","12 pieces":"vipande 12","pair":"jozi","metre":"mita","500 sheets":"karatasi 500","bale":"robota","cup":"kikombe","lorry trip":"safari ya lori",
 "Good morning":"Habari za asubuhi","Good afternoon":"Habari za mchana","Good evening":"Habari za jioni","Today's takings":"Mapato ya leo","sales":"mauzo","sale":"mauzo","vs yesterday":"ukilinganisha na jana","Receive stock":"Pokea mzigo","Reports":"Ripoti","of a usual day":"ya siku ya kawaida","Your shop":"Duka lako","days":"siku","Sales":"Mauzo","Profit":"Faida","owed":"deni","Money coming in":"Pesa zinazoingia","Average per day":"Wastani kwa siku","Latest receipts":"Risiti za karibuni","Best sellers":"Zinazouzwa zaidi","OPEN":"WAZI","OFFLINE":"NJE YA MTANDAO","Saved for everyone":"Imehifadhiwa kwa wote","Saved on this device only":"Imehifadhiwa kwenye kifaa hiki tu","on duty now":"kazini sasa","low on stock":"bidhaa chache","customers owe":"wateja wanadaiwa",
@@ -1721,6 +1729,8 @@ function isBoss(){ return !loginOn() || (!!sess && sess.kind === "owner"); }
 function meWho(){ return !loginOn() || !sess ? "" : sess.kind === "owner" ? "owner" : sess.staff; }
 function meStaff(){ if (!isWorker()) return null; var sh = shopById(sess.shop); if (!sh) return null; for (var i = 0; i < sh.staff.length; i++) if (sh.staff[i].id === sess.staff) return sh.staff[i]; return null; }
 function meName(){ if (isWorker()){ var s = meStaff(); return (s && s.name) || sess.name || "Worker"; } return state.settings.owner || (T("Owner")); }
+function avHTML(name, photo, cls){ var u = photo && imgUrl(photo); return u ? '<span class="avatar pic' + (cls ? " " + cls : "") + '"><img src="' + esc(u) + '" alt=""></span>' : '<span class="avatar' + (cls ? " " + cls : "") + '" data-nt>' + esc(initials(name)) + '</span>'; }
+function myPhoto(){ if (isWorker()){ var m = meStaff(); return m && m.photo || ""; } return state.settings.ownerPhoto || ""; }
 function initials(n){ return String(n || "?").trim().split(/\s+/).slice(0, 2).map(function(w){ return w.charAt(0).toUpperCase(); }).join("") || "?"; }
 function verOf(d){ return d && d.hash ? String(d.hash).slice(0, 12) : ""; }
 function ownerNoPw(){ return !!(authDocs.owner && authDocs.owner.nopw && !authDocs.owner.hash); }
@@ -1994,7 +2004,7 @@ function vToday(){
   var o = openShift(me.id), todayH = sum(state.shifts.filter(function(x){ return x.sid === me.id; }), function(x){ return shiftHours(x, r); });
   var mine = state.sales.filter(function(s){ return s.st === me.id && within(s.at, r); }).slice().reverse();
   var total = sum(mine, function(s){ return s.total; }), low = lowList();
-  return '<section class="card duty' + (o ? " on" : "") + '"><div class="card-b duty-b"><div class="duty-who"><span class="avatar lg" data-nt>' + esc(initials(me.name)) + '</span><div><h2 data-nt>' + esc(me.name) + '</h2><div class="small">' + esc(me.role || "Worker") + '</div></div></div>' +
+  return '<section class="card duty' + (o ? " on" : "") + '"><div class="card-b duty-b"><div class="duty-who">' + avHTML(me.name, me.photo, "lg") + '<div><h2 data-nt>' + esc(me.name) + '</h2><div class="small">' + esc(me.role || "Worker") + '</div></div></div>' +
     '<div class="duty-state">' + (o ? '<span class="pill good">On duty</span><div class="small">Clocked in at ' + fmtTime(o.in) + ' · Today: ' + hrs(todayH) + '</div>' : '<span class="pill">Off duty</span><div class="small">Today: ' + hrs(todayH) + '</div>') + '</div>' +
     (o ? '<button class="btn lg" data-act="clock-out" data-id="' + me.id + '">End duty</button>' : '<button class="btn primary lg" data-act="clock-in" data-id="' + me.id + '">Start duty</button>') + '</div></section>' +
     '<div class="tiles">' + tile("My sales today", money(total), mine.length + " sale" + (mine.length === 1 ? "" : "s")) + tile("Low or out of stock", fmtN(low.length, 0), "Tell the owner what to order", low.length ? "warn" : "") + '</div>' +
@@ -2130,6 +2140,8 @@ function openMore(){
   }).join("");
   var o = document.createElement("div"); o.className = "overlay more-ov";
   o.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(T("More")) + '"><div class="sheet-h"><b>' + T("More") + '</b><button type="button" class="icon-btn" data-act="modal-close" aria-label="Close">' + ic("x") + '</button></div>' +
+    (sess || isBoss() ? '<div class="me-row">' + '<button type="button" class="av-btn" data-act="me-photo">' + avHTML(meName(), myPhoto(), "lg") + '</button><div class="grow"><b data-nt>' + esc(meName()) + '</b><button type="button" class="btn sm" data-act="me-photo">' + ic("camera") + T("Profile picture") + '</button></div>' +
+      (isBoss() ? '<button type="button" class="shop-pic-btn" data-act="shop-photo">' + (state.settings.shopPhoto && imgUrl(state.settings.shopPhoto) ? '<img src="' + esc(imgUrl(state.settings.shopPhoto)) + '" alt="">' : '<span>' + ic("camera") + '</span>') + '<small>' + T("Shop picture") + '</small></button>' : "") + '</div>' : "") +
     '<div class="more-grid">' + links + '</div>' +
     '<div class="sheet-sec"><label>' + T("Text size") + '</label>' + sizePicker() + '</div>' +
     '<div class="sheet-sec"><label>' + T("Language") + '</label>' + langPicker("pref-lang") + '</div>' +
@@ -2215,7 +2227,7 @@ function render(){
   var body = ({today:vToday, photos:vPhotos, activity:vActivity, overview:vDashboard, sell:vSell, stock:vStock, staff:vStaff, expenses:vExpenses, debts:vDebts, reports:vReports, shops:vShops, "shop-setup":vShopSetup, "shop-settings":vAppSettings})[r]();
   var others = readyShops();
   var switcher = isWorker() ? "" : '<select class="input shop-switch" id="shop-switch" data-input="shop" aria-label="Shop you are working in">' + others.map(function(x){ return '<option value="' + x.id + '"' + (x === state ? " selected" : "") + '>' + esc(x.settings.shopName) + '</option>'; }).join("") + '<option value="__new">+ Add another shop</option></select>';
-  var who = loginOn() && sess ? '<div class="me" data-nt><span class="avatar">' + esc(initials(meName())) + '</span><span class="me-t"><b>' + esc(meName()) + '</b><span>' + (isWorker() ? "Worker" : "Owner") + '</span></span><button class="icon-btn" data-act="sign-out" title="Sign out" aria-label="Sign out">' + ic("out") + '</button></div>' : "";
+  var who = loginOn() && sess ? '<div class="me" data-nt><button type="button" class="av-btn" data-act="me-photo" title="' + esc(T("Profile picture")) + '" aria-label="' + esc(T("Profile picture")) + '">' + avHTML(meName(), myPhoto()) + '</button><span class="me-t"><b>' + esc(meName()) + '</b><span>' + (isWorker() ? "Worker" : "Owner") + '</span></span><button class="icon-btn" data-act="sign-out" title="Sign out" aria-label="Sign out">' + ic("out") + '</button></div>' : "";
   var ro = live && readOnly ? '<div class="banner"><span>You can view this shop but not make changes. Ask the owner to invite you as an Editor.</span></div>' : "";
   var ex = state.examples ? '<div class="banner"><span><b>You are looking at example records.</b> Try things out, then clear them when you are ready to enter your own shop.</span><button class="btn sm" data-act="clear-examples">Clear examples and start fresh</button></div>' : "";
   $("#app").innerHTML =
@@ -2285,7 +2297,7 @@ function vOverview(){
         (state.staff.filter(function(s){ return s.active; }).length ? state.staff.filter(function(s){ return s.active; }).map(function(s){
           var sh = openShift(s.id), tr = range("today"), todays = state.shifts.filter(function(x){ return x.sid === s.id && shiftHours(x, tr) > 0; });
           var first = todays.length ? todays.map(function(x){ return x.in; }).sort()[0] : null, h = sum(todays, function(x){ return shiftHours(x, tr); });
-          return '<div class="li"><span class="avatar' + (sh ? " on" : "") + '" data-nt>' + esc(initials(s.name)) + '</span><div class="grow"><b>' + esc(s.name) + '</b><div class="small">' + (sh ? 'Working since ' + fmtTime(sh.in) : first ? 'Came in at ' + fmtTime(first) + ' · ' + hrs(h) : 'Not in today') + '</div></div>' + (sh ? '<span class="pill good">On duty</span>' : first ? '<span class="pill">Left</span>' : '<span class="pill warn">Absent</span>') + '</div>';
+          return '<div class="li">' + avHTML(s.name, s.photo, sh ? "on" : "") + '<div class="grow"><b>' + esc(s.name) + '</b><div class="small">' + (sh ? 'Working since ' + fmtTime(sh.in) : first ? 'Came in at ' + fmtTime(first) + ' · ' + hrs(h) : 'Not in today') + '</div></div>' + (sh ? '<span class="pill good">On duty</span>' : first ? '<span class="pill">Left</span>' : '<span class="pill warn">Absent</span>') + '</div>';
         }).join("") : '<div class="empty">Add your workers to track their time and pay.</div>') +
       '</div></section>' +
     '</div>' +
@@ -2510,7 +2522,7 @@ function vStaff(){
   return rotaHTML() + '<section class="card"><div class="card-h"><h2>Attendance today</h2><div class="toolbar"><button class="btn" data-act="shift-new">Add a missed shift</button><button class="btn primary" data-act="staff-new">' + ic("plus") + 'Add staff</button></div></div><div class="card-b">' +
     (state.staff.length ? '<div class="staff-cards">' + state.staff.filter(function(s){ return s.active; }).map(function(s){
       var o = openShift(s.id), today = sum(state.shifts.filter(function(x){ return x.sid === s.id; }), function(x){ return shiftHours(x, todayR); });
-      return '<div class="scard' + (o ? " on" : "") + '"><div class="who"><div><b>' + esc(s.name) + '</b><span class="small">' + esc(s.role) + '</span>' + (loginOn() ? (credFor(s.id) ? '<span class="small">' + ic("key") + ' Signs in as <b data-nt>' + esc(credFor(s.id).user) + '</b></span>' : '<button class="link-btn" data-act="staff-edit" data-id="' + s.id + '">Set up app sign-in</button>') : "") + '</div>' + (o ? '<span class="pill good">Working</span>' : '<span class="pill">Off</span>') + '</div>' +
+      return '<div class="scard' + (o ? " on" : "") + '"><div class="who">' + avHTML(s.name, s.photo, o ? "on" : "") + '<div class="grow"><b>' + esc(s.name) + '</b><span class="small">' + esc(s.role) + '</span>' + (loginOn() ? (credFor(s.id) ? '<span class="small">' + ic("key") + ' Signs in as <b data-nt>' + esc(credFor(s.id).user) + '</b></span>' : '<button class="link-btn" data-act="staff-edit" data-id="' + s.id + '">Set up app sign-in</button>') : "") + '</div>' + (o ? '<span class="pill good">Working</span>' : '<span class="pill">Off</span>') + '</div>' +
         '<div class="small">' + (o ? "Clocked in at " + fmtTime(o.in) + " · " : "") + 'Today: ' + hrs(today) + '</div>' +
         (o ? '<button class="btn" data-act="clock-out" data-id="' + s.id + '">Clock out</button>' : '<button class="btn primary" data-act="clock-in" data-id="' + s.id + '">Clock in</button>') + '</div>';
     }).join("") + '</div>' : '<div class="empty">Add your workers to track their time and pay.</div>') + '</div></section>' +
@@ -2595,6 +2607,9 @@ function vSettings(){
     sec("logo") + secHead("logo", "Shop logo", st.logo ? "Your own logo" : "Using the ShopPro logo") +
     '<div class="card-b"><div class="logo-row">' + logoHTML() + '<div class="grid" style="gap:8px"><p class="small" style="margin:0">Your logo shows on the sign-in page and at the top of every page. A square picture works best.</p><div class="toolbar">' +
     (assetsApi ? '<button class="btn primary" data-act="logo-pick">' + ic("camera") + (st.logo ? "Change logo" : "Upload logo") + '</button>' + (st.logo ? '<button class="btn" data-act="logo-clear">Use the ShopPro logo</button>' : "") : '<span class="small">Open the app on claude.ai to upload a logo.</span>') +
+    '</div></div></div>' +
+    '<div class="logo-row" style="margin-top:14px"><span class="shop-pic">' + (st.shopPhoto && imgUrl(st.shopPhoto) ? '<img src="' + esc(imgUrl(st.shopPhoto)) + '" alt="">' : ic("camera")) + '</span><div class="grid" style="gap:8px"><b>Shop picture</b><div class="toolbar">' +
+    (assetsApi ? '<button class="btn" data-act="shop-photo">' + ic("camera") + (st.shopPhoto ? "Change picture" : "Add picture") + '</button>' + (st.shopPhoto ? '<button class="btn" data-act="shop-photo-clear">Remove</button>' : "") : "") +
     '</div></div></div></div></details>' +
     sec("details") + secHead("details", "Shop details", '<span data-nt>' + esc([st.shopName, st.owner, st.phone].filter(Boolean).join(" · ")) + '</span>') +
     '<form class="card-b form-grid" data-form="settings">' +
@@ -2748,7 +2763,7 @@ function adjustForm(p){
 function staffForm(s){
   var isNew = !s; s = s || {name:"", role:"", phone:"", payType:"daily", rate:"", active:true};
   modal(isNew ? "Add staff" : "Edit staff",
-    '<div class="form-grid">' + fld("m-name", "Full name", s.name, "required", true) + fld("m-role", "Job", s.role, 'placeholder="e.g. Cashier" data-ac="list" data-src="job" autocomplete="off"') + '<datalist id="job-list">' + JOBS.map(function(j){ return '<option value="' + esc(T(j)) + '">'; }).join("") + '</datalist>' + fld("m-phone", "Phone", s.phone, 'inputmode="tel"') +
+    '<div class="form-grid">' + fld("m-name", "Full name", s.name, "required", true) + fld("m-role", "Job", s.role, 'placeholder="e.g. Cashier" data-ac="list" data-src="job" autocomplete="off"') + '<datalist id="job-list">' + JOBS.map(function(j){ return '<option value="' + esc(T(j)) + '">'; }).join("") + '</datalist>' + fld("m-phone", "Phone", s.phone, 'inputmode="tel"') + photoField("m-photo", "Profile picture", s.photo) +
     sel("m-payType", "Paid per", s.payType, [["hourly","Hour"],["daily","Day worked"],["monthly","Month (salary)"]]) + fld("m-rate", "Pay rate", s.rate, 'inputmode="decimal" required') +
     (isNew ? "" : sel("m-active", "Status", s.active ? "1" : "0", [["1","Working here"],["0","No longer working"]], true)) +
     (loginOn() && amOwner ? '<div class="full login-box"><b>' + ic("key") + 'App sign-in</b><p class="small" style="margin:4px 0 0">The worker signs in on their own phone with this username and password. They can sell, add and receive stock, take debt payments and start or end their duty. They cannot see profits, reports, pay or settings.</p></div>' +
@@ -2766,7 +2781,7 @@ function staffForm(s){
         if (pw && pw.length < 6) return modalErr("Use at least 6 characters for the password."), false;
         if (u || had) lg = {u:u, pw:pw, changed:!had || had.user !== u || !!pw};
       }
-      var data = {name:v.name.trim(), role:v.role.trim(), phone:v.phone.trim(), payType:v.payType, rate:num(v.rate)};
+      var data = {name:v.name.trim(), role:v.role.trim(), phone:v.phone.trim(), payType:v.payType, rate:num(v.rate), photo:v.photo || ""};
       if (!isNew) data.active = v.active === "1";
       if (isNew){ data.id = uid(); data.active = true; state.staff.push(data); toast(data.name + " added"); logIt("Added worker " + data.name); } else { Object.assign(s, data); toast("Saved"); logIt("Edited worker " + data.name); }
       var target = isNew ? data : s;
@@ -3345,7 +3360,7 @@ document.addEventListener("input", function(ev){
 /* ---------- owner dashboard ---------- */
 function shortMoney(n){ n = Number(n || 0); var a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B" : a >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : a >= 1e3 ? (n / 1e3).toFixed(a >= 1e5 ? 0 : 1).replace(/\.0$/, "") + "k" : String(Math.round(n)); }
 function pctChange(cur, prev){ if (!prev) return cur ? null : 0; return Math.round((cur - prev) / Math.abs(prev) * 100); }
-function chg(p){ if (p == null) return '<span class="chg up">' + ic("up") + 'new</span>'; return '<span class="chg ' + (p >= 0 ? "up" : "down") + '">' + ic(p >= 0 ? "up" : "down") + Math.abs(p) + '%</span>'; }
+function chg(p){ if (p == null) return '<span class="chg up">' + ic("up") + '<span>New</span></span>'; return '<span class="chg ' + (p >= 0 ? "up" : "down") + '">' + ic(p >= 0 ? "up" : "down") + '<span data-nt>' + (Math.abs(p) > 999 ? "999+" : Math.abs(p)) + '%</span></span>'; }
 function lineChart(series){
   var W = 640, H = 230, L = 46, R = 14, Tp = 16, B = 30, n = series.length;
   var max = Math.max.apply(null, series.map(function(x){ return x.v; }).concat([1])); var nice = Math.pow(10, Math.floor(Math.log10(max))); max = Math.ceil(max / nice) * nice;
@@ -3369,7 +3384,12 @@ function dashHTML(){
   var custs = function(list){ var m = {}; list.forEach(function(x){ if (x.customer) m[x.customer.trim().toLowerCase()] = 1; }); return Object.keys(m).length; };
   var low = lowList(), onDuty = state.staff.filter(function(x){ return x.active && openShift(x.id); });
   var series = []; for (var i = 0; i < n; i++){ var d = addDays(r.from, i), k = dayKey(d); series.push({v:sum(state.sales.filter(function(x){ return dayKey(x.at) === k; }), netOf), label:fmtDateY(d), tick:d.toLocaleDateString(LOC(), {day:"numeric", month:"short"})}); }
-  var avg = s.rev / n, pct = avg > 0 ? Math.round(t.rev / avg * 100) : (t.rev > 0 ? 100 : 0), ring = Math.min(100, pct);
+  /* a usual day = average of the earlier days in the range since the first sale; needs at least 3 such days */
+  var first = state.sales.reduce(function(m, x){ return !m || x.at < m ? x.at : m; }, ""), today0 = sod(now);
+  var histFrom = first ? Math.max(r.from.getTime(), sod(new Date(first)).getTime()) : today0.getTime();
+  var histDays = Math.max(0, Math.round((today0.getTime() - histFrom) / 864e5));
+  var avg = s.rev / n, usual = histDays ? (s.rev - t.rev) / histDays : 0;
+  var showRing = histDays >= 3 && usual > 0, pct = showRing ? Math.round(t.rev / usual * 100) : 0, ring = Math.min(100, pct);
   var h = now.getHours(), greet = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
   var name = state.settings.owner || (sess && sess.kind === "owner" ? meName() : "") || "";
   var dy = pctChange(t.rev, y.rev);
@@ -3381,11 +3401,11 @@ function dashHTML(){
   var stat = function(tone, icon, label, val, change, note){ return '<div class="bead-card t-' + tone + '"><span class="bead">' + ic(icon) + '</span><div class="bc-b"><div class="bc-l">' + label + '</div><div class="bc-v" data-nt>' + val + '</div><div class="bc-n">' + (change || "") + (note ? '<span class="small">' + note + '</span>' : "") + '</div></div></div>'; };
   var pwHint = false ? '<div class="pw-hint">' + ic("key") + '<span>Your shop opens <b>without a password</b>. Want to lock it again?</span><button class="btn primary" data-act="pw-on">Turn on password</button><button class="icon-btn" data-act="pw-hint-x" title="Hide" aria-label="Hide">' + ic("x") + '</button></div>' : "";
   return pwHint + '<section class="hero"><div class="hero-pat" aria-hidden="true"></div><div class="hero-in">' +
-      '<div class="hero-l"><div class="greet"><span>' + greet + '</span>' + (name ? ', <span data-nt>' + esc(name) + '</span>' : "") + '</div>' +
+      '<div class="hero-l">' + (state.settings.shopPhoto && imgUrl(state.settings.shopPhoto) ? '<img class="hero-shop" src="' + esc(imgUrl(state.settings.shopPhoto)) + '" alt="">' : "") + '<div class="greet"><span>' + greet + '</span>' + (name ? ', <span data-nt>' + esc(name) + '</span>' : "") + '</div>' +
         '<div class="hero-k">Today\'s takings</div><div class="hero-v" data-nt>' + money(t.rev) + '</div>' +
         '<div class="hero-s"><span data-nt>' + fmtN(t.count, 0) + '</span> <span>' + (t.count === 1 ? "sale" : "sales") + '</span>' + (y.rev || t.rev ? ' · ' + chg(dy) + ' <span>vs yesterday</span>' : "") + '</div>' +
         '<div class="hero-acts"><a class="chip-act go" href="#sell">' + ic("sell") + '<span>New sale</span></a><button class="chip-act" data-act="product-new">' + ic("plus") + '<span>Add product</span></button><a class="chip-act" href="#stock">' + ic("stock") + '<span>Receive stock</span></a><a class="chip-act" href="#reports">' + ic("rep") + '<span>Reports</span></a></div></div>' +
-      '<div class="hero-r"><svg viewBox="0 0 130 130" class="ring" aria-hidden="true"><circle cx="65" cy="65" r="52" class="ring-bg"/><circle cx="65" cy="65" r="52" class="ring-fg" stroke-dasharray="' + (C * ring / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg><div class="ring-t"><b data-nt>' + (pct > 999 ? "999+" : pct) + '%</b><span>of a usual day</span></div></div>' +
+      (showRing ? '<div class="hero-r"><svg viewBox="0 0 130 130" class="ring" aria-hidden="true"><circle cx="65" cy="65" r="52" class="ring-bg"/><circle cx="65" cy="65" r="52" class="ring-fg" stroke-dasharray="' + (C * ring / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg><div class="ring-t"><b data-nt>' + (pct > 999 ? "999+" : pct) + '%</b><span>of a usual day</span></div></div>' : '') +
     '</div></section>' +
     '<div class="dash-head"><h2 class="dash-h">' + ic("rep") + '<span>Your shop</span></h2><div class="seg">' + [7, 30, 90].map(function(x){ return '<button class="' + (n === x ? "on" : "") + '" data-act="dash-range" data-v="' + x + '"><span data-nt>' + x + '</span> <span>days</span></button>'; }).join("") + '</div></div>' +
     '<p class="dash-note">% = change from the ' + n + ' days before</p>' +
@@ -3684,7 +3704,7 @@ function voidSale(id){
 }
 
 var WORKER_BLOCK = {"product-new":1,"restock":1,"restock-new":1,"photo-new":1,"debt-pay":1,"task-new":1};
-var OWNER_ONLY = {"rota-tog":1,"rota-all":1,"rota-row":1,"rota-copy":1,"rota-everyone":1,"rota-clear":1,"pick-bg":1,"bg-upload":1,"rep-dialog":1,"rep-pdf":1,"rep-xls":1,"rep-sales":1,"rep-exp":1,"backup-file":1,"backup-open":1,"export-csv":1,"export-range":1,"auto-backup":1,"auto-folder":1,"sale-void":1,"product-edit":1,"product-del":1,"adjust":1,"staff-new":1,"staff-edit":1,"shift-new":1,"shift-edit":1,"shift-del":1,"pay-staff":1,"expense-new":1,"expense-edit":1,"expense-del":1,"wipe":1,"shop-delete":1,"clear-details":1,"clear-location":1,"restore":1,"shop-new":1,"shop-open":1,"set-theme":1,"set-lang":1,"set-accent":1,"task-del":1,"photo-del":1,"logo-pick":1,"logo-clear":1,"clear-examples":1,"updates":1,"backup-copy":1};
+var OWNER_ONLY = {"rota-tog":1,"rota-all":1,"rota-row":1,"rota-copy":1,"rota-everyone":1,"rota-clear":1,"pick-bg":1,"bg-upload":1,"rep-dialog":1,"rep-pdf":1,"rep-xls":1,"rep-sales":1,"rep-exp":1,"backup-file":1,"backup-open":1,"export-csv":1,"export-range":1,"auto-backup":1,"auto-folder":1,"sale-void":1,"product-edit":1,"product-del":1,"adjust":1,"staff-new":1,"staff-edit":1,"shift-new":1,"shift-edit":1,"shift-del":1,"pay-staff":1,"expense-new":1,"expense-edit":1,"expense-del":1,"wipe":1,"shop-delete":1,"clear-details":1,"clear-location":1,"restore":1,"shop-new":1,"shop-open":1,"set-theme":1,"set-lang":1,"set-accent":1,"task-del":1,"photo-del":1,"logo-pick":1,"shop-photo":1,"shop-photo-clear":1,"logo-clear":1,"clear-examples":1,"updates":1,"backup-copy":1};
 document.addEventListener("click", function(ev){
   var t = ev.target.closest("[data-act]"); if (!t) { if (ev.target.classList && ev.target.classList.contains("overlay")) closeModal(); return; }
   var a = t.getAttribute("data-act"), id = t.getAttribute("data-id"), v = t.getAttribute("data-v"), i = +t.getAttribute("data-i");
@@ -3715,6 +3735,9 @@ document.addEventListener("click", function(ev){
       confirmDelete("Delete this photo?", "The photo is removed for everyone.", "Delete permanently", function(){ state.photos = state.photos.filter(function(x){ return x.id !== id; }); logIt("Deleted a photo" + (pd2.caption ? ": " + pd2.caption : "")); toast("Photo deleted");
         var used = state.products.some(function(x){ return x.photo === pd2.img; }) || state.restocks.some(function(x){ return x.photo === pd2.img; });
         if (assetsApi && !used) assetsApi.delete(pd2.img).catch(function(){}); }); return;
+    case "me-photo": ev.preventDefault(); pickImage(320).then(function(pid){ if (!pid) return; if (isWorker()){ var mm = meStaff(); if (!mm) return; mm.photo = pid; } else state.settings.ownerPhoto = pid; commit(); render(); if ($(".more-ov")) openMore(); }); return;
+    case "shop-photo": ev.preventDefault(); pickImage(800).then(function(pid){ if (!pid) return; state.settings.shopPhoto = pid; logIt("Changed the shop details"); commit(); render(); if ($(".more-ov")) openMore(); }); return;
+    case "shop-photo-clear": state.settings.shopPhoto = ""; logIt("Changed the shop details"); commit(); render(); return;
     case "logo-pick": pickImage(512, true).then(function(lid){ if (!lid) return; state.settings.logo = lid; logIt("Changed the shop logo"); commit(); render(); }); return;
     case "logo-clear": state.settings.logo = ""; logIt("Changed the shop logo"); mutated = true; break;
     case "modal-close": closeModal(); return;
@@ -3963,6 +3986,25 @@ document.addEventListener("toggle", function(ev){ var d = ev.target; if (d.isCon
 
 render();
 setInterval(function(){ if (!$(".overlay") && !document.activeElement.matches("input,textarea,select") && (route() === "overview" || route() === "staff")) render(); }, 60000);
+})();
+</script>
+<script>
+/* eye button on every password box: tap to see or hide what you typed */
+(function(){
+  var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var NOEYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  function add(inp){
+    if (inp.__eye || !inp.parentNode) return; inp.__eye = 1;
+    var w = document.createElement("span"); w.className = "pw-wrap";
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    var b = document.createElement("button"); b.type = "button"; b.className = "pw-eye"; b.setAttribute("aria-label", "Show password"); b.innerHTML = EYE;
+    b.addEventListener("mousedown", function(e){ e.preventDefault(); });
+    b.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); var show = inp.type === "password"; inp.type = show ? "text" : "password"; b.innerHTML = show ? NOEYE : EYE; b.classList.toggle("on", show); });
+    w.appendChild(b);
+  }
+  function scan(root){ (root.querySelectorAll ? root.querySelectorAll('input[type="password"]') : []).forEach(add); }
+  function start(){ scan(document); new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if (n.nodeType === 1){ if (n.matches && n.matches('input[type="password"]')) add(n); else scan(n); } }); }); }).observe(document.body, {childList:true, subtree:true}); }
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
 </script>
 </body>
