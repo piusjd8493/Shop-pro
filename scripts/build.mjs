@@ -1,6 +1,6 @@
 // Builds the ready-to-use app into www/ (used by the website, the Android app and the Windows app).
 // Run: npm run build
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -42,6 +42,14 @@ const texts = [
 ];
 for (const [a, b] of texts) html = html.split(a).join(b);
 
+// 3b. Languages: only the ones whose translation ships with the app (src/i18n/<code>.json) are offered.
+patch(
+  "var DICT = {sw:SW}, RXS = {sw:SW_RX}, i18nBusy = {}, sampleApi = null, sampleImg = false;",
+  "var DICT = {sw:SW}, RXS = {sw:SW_RX}, i18nBusy = {}, sampleApi = null, sampleImg = false;\n" +
+    "(function(){ var B = window.SHOPPRO_I18N || {}; LANGS = LANGS.filter(function(x){ return x[0] === \"en\" || x[0] === \"sw\" || B[x[0]]; }); Object.keys(B).forEach(function(L){ var d = B[L]; DICT[L] = d.d; RXS[L] = SW_RX.map(function(r, i){ return [r[0], (d.rx && d.rx[i]) || null]; }); }); })();",
+  "languages"
+);
+
 // 4. Web app manifest, icon and colours.
 patch(
   "<title>ShopPro</title>",
@@ -56,6 +64,7 @@ patch(
     '<script src="vendor/firebase-auth-compat.js"></script>\n' +
     '<script src="vendor/firebase-firestore-compat.js"></script>\n' +
     '<script src="firebase-config.js"></script>\n' +
+    '<script src="i18n.js"></script>\n' +
     '<script src="shoppro-online.js"></script>\n' +
     '<script>if ("serviceWorker" in navigator && location.protocol === "https:" && !window.Capacitor) navigator.serviceWorker.register("sw.js").catch(function(){});</script>\n' +
     '<script id="app-script">',
@@ -64,7 +73,7 @@ patch(
 
 // New version number on every build, so phones and browsers never keep an old copy.
 const V = Date.now().toString(36);
-html = html.replace(/<script src="((?:vendor\/)?[a-z-]+\.js)"><\/script>/g, (m, f) => '<script src="' + f + "?v=" + V + '"></script>');
+html = html.replace(/<script src="((?:vendor\/)?[a-z0-9-]+\.js)"><\/script>/g, (m, f) => '<script src="' + f + "?v=" + V + '"></script>');
 html = html.replace('register("sw.js")', 'register("sw.js?v=' + V + '")');
 writeFileSync(join(out, "index.html"), html);
 
@@ -74,6 +83,16 @@ for (const f of ["firebase-config.js", "shoppro-online.js", "logo.svg", "manifes
 for (const f of ["icon-192.png", "icon-512.png"]) {
   if (existsSync(join(src, f))) copyFileSync(join(src, f), join(out, f));
 }
+
+// Translations bundled into one file.
+const i18nDir = join(src, "i18n"), bundle = {};
+if (existsSync(i18nDir)) for (const f of readdirSync(i18nDir)) {
+  const m = f.match(/^([a-z]{2})\.json$/); if (!m) continue;
+  const d = JSON.parse(readFileSync(join(i18nDir, f), "utf8"));
+  if (d && d.d) bundle[m[1]] = { d: d.d, rx: d.rx || [] };
+}
+writeFileSync(join(out, "i18n.js"), "window.SHOPPRO_I18N = " + JSON.stringify(bundle) + ";\n");
+console.log("Languages bundled:", ["en", "sw", ...Object.keys(bundle)].join(", "));
 
 // Firebase files are copied from node_modules so the app also opens with no internet.
 mkdirSync(join(out, "vendor"), { recursive: true });
