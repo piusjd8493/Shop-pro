@@ -215,7 +215,7 @@
     ".sp-err{color:#c0262d;font-size:14px;min-height:18px}.sp-logo{width:56px;height:56px}" +
     ".sp-code{font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;background:#eef2fb;border-radius:12px;padding:12px;margin:8px 0;color:#14307F;user-select:all}" +
     ".sp-chip{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:20px;background:#14307F;color:#fff;font-size:12px;padding:6px 10px;opacity:.75;cursor:pointer}" +
-    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-dl{display:block;text-align:center;margin-top:14px;color:#1E3FA8;font-weight:600;font-size:14px}.sp-row .sp-btn{flex:1}";
+    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-lbl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#4a5670}.sp-dl{display:block;text-align:center;margin-top:14px;color:#1E3FA8;font-weight:600;font-size:14px}.sp-row .sp-btn{flex:1}";
   function addCss() { if (document.getElementById("sp-css")) return; var s = document.createElement("style"); s.id = "sp-css"; s.textContent = CSS; document.head.appendChild(s); }
   var LOGO = '<img class="sp-logo" src="logo.svg" alt="">';
 
@@ -224,9 +224,10 @@
     addCss();
     var ov = document.createElement("div"); ov.className = "sp-ov"; document.body.appendChild(ov);
     function screenStart() {
-      ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Welcome to ShopPro</h1><p>Karibu! Is this a new shop, or are you joining a shop that already uses ShopPro?</p>' +
-        '<button class="sp-btn sp-pri" data-a="new">I am the owner: create my shop<br><small style="font-weight:400">Mimi ni mmiliki: fungua duka jipya</small></button>' +
-        '<button class="sp-btn sp-sec" data-a="join">Join a shop with its code<br><small style="font-weight:400">Ingia kwenye duka kwa namba yake</small></button>' +
+      ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Welcome to ShopPro</h1><p>Karibu! Log in if you already have a username and password, or sign up to create a new shop.</p>' +
+        '<button class="sp-btn sp-pri" data-a="login">Log in<br><small style="font-weight:400">Ingia kwa jina na nenosiri</small></button>' +
+        '<button class="sp-btn sp-sec" data-a="new">Sign up: create a new shop<br><small style="font-weight:400">Jisajili: fungua duka jipya</small></button>' +
+        '<button class="sp-btn sp-sec" data-a="join" style="font-size:14px;padding:11px">Join a shop with its code<br><small style="font-weight:400">Ingia kwenye duka kwa namba yake</small></button>' +
         (isWeb() ? '<a class="sp-dl" href="download.html">Download the app for phone or computer · Pakua programu</a>' : "") + '</div>';
     }
     function screenJoin(err, code) {
@@ -236,6 +237,32 @@
         '<div class="sp-row"><button class="sp-btn sp-sec" data-a="join-worker">Worker<br><small style="font-weight:400">Mfanyakazi</small></button>' +
         '<button class="sp-btn sp-sec" data-a="join-owner">Owner<br><small style="font-weight:400">Mmiliki</small></button></div>' +
         '<div class="sp-err" id="sp-err">' + (err || "") + '</div><button class="sp-btn" style="background:none;color:#4a5670" data-a="back">Back</button></div>';
+    }
+    function screenLogin(err, user) {
+      ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Log in</h1><p>Use the username and password you use in ShopPro. Works on any phone or computer.<br><small>Ingia kwa jina la mtumiaji na nenosiri lako.</small></p>' +
+        '<form id="sp-login" autocomplete="on"><label class="sp-lbl" for="sp-user">Username · Jina la mtumiaji</label><input class="sp-in" id="sp-user" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + (user || "").replace(/"/g, "") + '">' +
+        '<label class="sp-lbl" for="sp-pw">Password · Nenosiri</label><input class="sp-in" id="sp-pw" type="password" autocomplete="current-password">' +
+        '<div class="sp-err" id="sp-err">' + (err || "") + '</div><button class="sp-btn sp-pri" type="submit">Log in · Ingia</button></form>' +
+        '<p style="font-size:13px;margin:6px 0 0">Forgot your password? Workers ask the owner. First time on the new version? Use <b>Join a shop with its code</b> once.</p>' +
+        '<button class="sp-btn" style="background:none;color:#4a5670" data-a="back">Back</button></div>';
+      setTimeout(function () { var u = document.getElementById(user ? "sp-pw" : "sp-user"); if (u) u.focus(); }, 50);
+    }
+    async function doLogin() {
+      var u = String((document.getElementById("sp-user") || {}).value || "").trim().toLowerCase(), pw = String((document.getElementById("sp-pw") || {}).value || "");
+      var er = document.getElementById("sp-err");
+      if (!u || !pw) { er.textContent = "Type your username and password."; return; }
+      busy(true); er.style.color = "#4a5670"; er.textContent = "Checking…";
+      await upTo(authReady, 8000);
+      try {
+        var snap = await fs.doc("tenants/" + await loginId(u, pw)).get();
+        var d = snap.exists ? snap.data() : null;
+        if (!d || !d.t) {
+          busy(false); er.style.color = ""; er.textContent = snap.metadata && snap.metadata.fromCache ? "No internet. Connect to log in." : "Wrong username or password. If this account was made before this update, use Join a shop with its code once.";
+          return;
+        }
+        try { sessionStorage.setItem("sp-auto", JSON.stringify({ u: u, pw: pw })); } catch (e) {}
+        finish(d.t, d.r === "worker" ? "worker" : "owner");
+      } catch (e) { busy(false); er.style.color = ""; er.textContent = navigator.onLine === false ? "No internet. Connect to log in." : "Could not check. Try again."; }
     }
     function screenCreated(code) {
       ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Your shop is ready</h1><p>This is your shop code. Workers type it when they open ShopPro on their own phone or computer. You can see it again any time from the "Shop code" button.</p>' +
@@ -277,11 +304,13 @@
         created = code; screenCreated(code);
       }
       else if (a === "join") screenJoin("", fromLink);
+      else if (a === "login") screenLogin("");
       else if (a === "join-worker") join("worker");
       else if (a === "join-owner") join("owner");
       else if (a === "back") screenStart();
       else if (a === "go" && created) finish(created, "owner");
     });
+    ov.addEventListener("submit", function (ev) { if (ev.target.id === "sp-login") { ev.preventDefault(); doLogin(); } });
     function alertText(t) { var c = ov.querySelector(".sp-card p"); if (c) { c.textContent = t; c.style.color = "#c0262d"; } }
     if (fromLink) screenJoin("", fromLink); else screenStart();
   }
@@ -316,6 +345,19 @@
     }
   }
   window.__spShowCode = function () { if (T) showCode(); };
+  /* username + password -> which shop. The key is a hash of both, so the shop code can't be found from a username alone. */
+  async function loginId(user, pw) {
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("shoppro-login|" + String(user).trim().toLowerCase() + "|" + pw));
+    return "LOGIN-" + Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  window.__spLink = function (user, pw, role) {
+    if (!T || !user || !pw) return Promise.resolve();
+    return loginId(user, pw).then(function (id) { return write(fs.doc("tenants/" + id).set({ t: T, r: role === "worker" ? "worker" : "owner", at: Date.now() })); }).catch(function () {});
+  };
+  window.__spUnlink = function (user, pw) {
+    if (!user || !pw) return Promise.resolve();
+    return loginId(user, pw).then(function (id) { return write(fs.doc("tenants/" + id).set({ t: "", r: "", at: Date.now() })); }).catch(function () {});
+  };
   /* back to the very first screen (owner or worker); the shop's data stays safe online */
   window.__spRestart = function () { lsSet(K_TENANT, null); lsSet(K_ROLE, null); clearLocalShopCache(); location.href = location.pathname; };
 

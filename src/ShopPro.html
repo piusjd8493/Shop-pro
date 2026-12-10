@@ -1907,7 +1907,7 @@ async function doOwnerCreate(f, v){
     if (ex.exists && ex.data().hash){ authDocs.owner = ex.data(); busyBtn(f, false); render(); return; }
     var c = await makeCred(v.pw); c.at = new Date().toISOString(); c.user = u;
     await db.doc("auth/owner").set(c);
-    authDocs.owner = c; sess = {kind:"owner", ver:verOf(c)}; saveSess(); render(); toast("Owner sign-in saved");
+    authDocs.owner = c; sess = {kind:"owner", ver:verOf(c)}; saveSess(); render(); toast("Owner sign-in saved"); if (window.__spLink) window.__spLink(u, v.pw, "owner");
   } catch(e){ busyBtn(f, false); loginErr(saveErrText(e)); try { console.error("owner sign-in save failed", e); } catch(x){} }
 }
 async function doLogin(kind, f, v){
@@ -1922,11 +1922,11 @@ async function doLogin(kind, f, v){
   tries = 0; loginMsg = "";
   if (kind === "owner"){
     if (claimUser){ try { await db.doc("auth/owner").update({user:u}); authDocs.owner.user = u; toast("Username saved"); } catch(e){} }
-    sess = {kind:"owner", ver:verOf(d)}; saveSess(); location.hash = "overview"; render(); return; }
+    sess = {kind:"owner", ver:verOf(d)}; saveSess(); if (window.__spLink) window.__spLink(u, v.pw, "owner"); location.hash = "overview"; render(); return; }
   var sh = shopById(d.shop);
   if (live && !sh) return loginErr("This worker's shop was removed. Ask the owner.");
   if (sh && loadedKinds[sh.id + "|staff"]){ var st = sh.staff.filter(function(x){ return x.id === d.staff; })[0]; if (!st || !st.active) return loginErr("This account is switched off. Ask the owner."); }
-  sess = {kind:"staff", shop:d.shop, staff:d.staff, ver:verOf(d), name:d.name || ""}; saveSess();
+  sess = {kind:"staff", shop:d.shop, staff:d.staff, ver:verOf(d), name:d.name || ""}; saveSess(); if (window.__spLink) window.__spLink(u, v.pw, "worker");
   if (sh) setCurrent(sh);
   logIt(meName() + " signed in", "login"); commit();
   location.hash = "sell"; render();
@@ -1961,6 +1961,7 @@ async function saveWorkerLogin(staff, user, pw){
     else return;
     body.user = user; body.shop = state.id; body.staff = staff.id; body.name = staff.name; body.at = new Date().toISOString();
     await db.doc(path).set(body);
+    if (pw && window.__spLink) window.__spLink(user, pw, "worker");
     authDocs["w-" + staff.id] = body;
     toast(pw ? "Sign-in saved for " + staff.name : "Username saved");
     logIt((pw ? "Set the app password for " : "Changed the username of ") + staff.name); commit(); render();
@@ -2218,7 +2219,20 @@ function swatchesHTML(cur, act){
   }).join("") + '</div>';
 }
 
-function render(){ renderMain(); if ($(".dash-ov")) openDashSheet(); }
+function render(){ renderMain(); if ($(".dash-ov")) openDashSheet(); autoLogin(); }
+setInterval(function(){ var has = false; try { has = !!sessionStorage.getItem("sp-auto"); } catch(e){} if (has) try { autoLogin(); } catch(e){} }, 600);
+var autoTries = 0, autoAt = 0;
+function autoLogin(){
+  var a; try { a = JSON.parse(sessionStorage.getItem("sp-auto") || "null"); } catch(e){ a = null; }
+  if (!a) return;
+  if (sess || autoTries >= 8){ try { sessionStorage.removeItem("sp-auto"); } catch(e){} return; }
+  if (Date.now() - autoAt < 1500) return;
+  var f = document.querySelector('form[data-form="login"]'), uu = $("#lg-user"), pp = $("#lg-pw");
+  if (!f || !uu || !pp || !authReady || !Object.keys(authDocs).length) return;
+  autoTries++; autoAt = Date.now();
+  uu.value = a.u; pp.value = a.pw;
+  if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", {cancelable:true, bubbles:true}));
+}
 function renderMain(){
   applyTheme(); applyLangDir();
   if (db && !sessValid()){ $("#app").innerHTML = vLogin(); var lf = $("#lg-user") || $("#oc-user") || $("#lg-pw"); if (lf && !$(".overlay")) lf.focus(); document.title = "ShopPro"; return; }
@@ -3952,13 +3966,13 @@ document.addEventListener("submit", function(ev){
         if (userTaken(nu, "owner")){ er.textContent = "That username is already used. Choose another."; return; }
         if (String(v.pw || "").length < 6){ er.textContent = "Use at least 6 characters."; return; }
         if (v.pw !== v.pw2){ er.textContent = "The two passwords are different."; return; }
-        try { var c0 = await makeCred(v.pw); c0.user = nu; c0.at = new Date().toISOString(); await db.doc("auth/owner").set(c0); authDocs.owner = c0; sess = {kind:"owner", ver:verOf(c0)}; saveSess(); ui.pwPick = ""; toast("Password turned on. Your data is unchanged."); render(); }
+        try { var c0 = await makeCred(v.pw); c0.user = nu; c0.at = new Date().toISOString(); await db.doc("auth/owner").set(c0); if (window.__spLink) window.__spLink(nu, v.pw, "owner"); authDocs.owner = c0; sess = {kind:"owner", ver:verOf(c0)}; saveSess(); ui.pwPick = ""; toast("Password turned on. Your data is unchanged."); render(); }
         catch(e){ er.textContent = saveErrText(e); }
         return;
       }
       if (v.mode === "nopw"){
         if (!(await checkCred(authDocs.owner, v.old))){ er.textContent = "The current password is wrong."; return; }
-        try { var c1 = {nopw:true, user:"", at:new Date().toISOString()}; await db.doc("auth/owner").set(c1); authDocs.owner = c1; sess = {kind:"owner", ver:"nopw"}; saveSess(); ui.pwPick = ""; toast("The app now opens without a password. Your data is unchanged."); render(); }
+        try { var c1 = {nopw:true, user:"", at:new Date().toISOString()}; if (window.__spUnlink) window.__spUnlink(authDocs.owner.user, v.old); await db.doc("auth/owner").set(c1); authDocs.owner = c1; sess = {kind:"owner", ver:"nopw"}; saveSess(); ui.pwPick = ""; toast("The app now opens without a password. Your data is unchanged."); render(); }
         catch(e){ er.textContent = saveErrText(e); }
         return;
       }
@@ -3967,7 +3981,7 @@ document.addEventListener("submit", function(ev){
       if (!(await checkCred(authDocs.owner, v.old))){ er.textContent = "The current password is wrong."; return; }
       if (v.pw && String(v.pw).length < 6){ er.textContent = "Use at least 6 characters."; return; }
       if (v.pw && v.pw !== v.pw2){ er.textContent = "The two passwords are different."; return; }
-      try { var c = v.pw ? await makeCred(v.pw) : {salt:authDocs.owner.salt, iter:authDocs.owner.iter, hash:authDocs.owner.hash}; c.user = nu; c.at = new Date().toISOString(); await db.doc("auth/owner").set(c); authDocs.owner = c; sess = {kind:"owner", ver:verOf(c)}; saveSess(); f.reset(); toast("Sign-in saved"); render(); }
+      try { var c = v.pw ? await makeCred(v.pw) : {salt:authDocs.owner.salt, iter:authDocs.owner.iter, hash:authDocs.owner.hash}; c.user = nu; c.at = new Date().toISOString(); var oldU = authDocs.owner.user; await db.doc("auth/owner").set(c); if (window.__spLink){ if (oldU !== nu || v.pw) window.__spUnlink(oldU, v.old); window.__spLink(nu, v.pw || v.old, "owner"); } authDocs.owner = c; sess = {kind:"owner", ver:verOf(c)}; saveSess(); f.reset(); toast("Sign-in saved"); render(); }
       catch(e){ er.textContent = saveErrText(e); }
     })(); return; }
   if (isWorker() && kind !== "modal") return toast("Only the owner can do this");
