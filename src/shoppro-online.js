@@ -214,8 +214,8 @@
     ".sp-in{width:100%;box-sizing:border-box;font-size:20px;letter-spacing:2px;text-transform:uppercase;padding:12px;border:2px solid #c9d3ea;border-radius:12px;text-align:center}" +
     ".sp-err{color:#c0262d;font-size:14px;min-height:18px}.sp-logo{width:56px;height:56px}" +
     ".sp-code{font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;background:#eef2fb;border-radius:12px;padding:12px;margin:8px 0;color:#14307F;user-select:all}" +
-    ".sp-chip{position:fixed;left:10px;bottom:10px;z-index:9000;border:0;border-radius:20px;background:#14307F;color:#fff;font-size:12px;padding:6px 10px;opacity:.75;cursor:pointer}" +
-    ".sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-row .sp-btn{flex:1}";
+    ".sp-chip{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:20px;background:#14307F;color:#fff;font-size:12px;padding:6px 10px;opacity:.75;cursor:pointer}" +
+    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-row .sp-btn{flex:1}";
   function addCss() { if (document.getElementById("sp-css")) return; var s = document.createElement("style"); s.id = "sp-css"; s.textContent = CSS; document.head.appendChild(s); }
   var LOGO = '<img class="sp-logo" src="logo.svg" alt="">';
 
@@ -288,7 +288,12 @@
   function addChip() {
     addCss();
     var b = document.createElement("button"); b.className = "sp-chip"; b.textContent = "Shop code";
-    b.addEventListener("click", function () {
+    b.addEventListener("click", showCode);
+    document.body.appendChild(b);
+  }
+  function showCode() {
+    addCss();
+    {
       var link = location.protocol.indexOf("http") === 0 && !/localhost/.test(location.host) ? location.origin + location.pathname + "?shop=" + T : "";
       var ov = document.createElement("div"); ov.className = "sp-ov"; ov.style.background = "rgba(15,36,102,.85)";
       ov.innerHTML = '<div class="sp-card"><h1>Shop code</h1><p>Workers type this code when they first open ShopPro. ' + (link ? "Or send them the link below." : "") + '</p>' +
@@ -306,9 +311,9 @@
           lsSet(K_TENANT, null); lsSet(K_ROLE, null); clearLocalShopCache(); location.reload();
         }
       });
-    });
-    document.body.appendChild(b);
+    }
   }
+  window.__spShowCode = function () { if (T) showCode(); };
 
   /* ---------- choosing the shop (first open on each device) ---------- */
   function chooseShop() { return new Promise(function (resolve) {
@@ -324,7 +329,7 @@
   function upTo(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(r, ms); })]); }
   var started = null;
   function start() {
-    if (!started) started = chooseShop().then(function () { return Promise.all([upTo(authReady, 5000), upTo(persistReady, 3000)]); }).then(function () { listenImages(); addChip(); });
+    if (!started) started = chooseShop().then(function () { return Promise.all([upTo(authReady, 5000), upTo(persistReady, 3000)]); }).then(function () { listenImages(); if (window.__spRender) window.__spRender(); });
     return started;
   }
 
