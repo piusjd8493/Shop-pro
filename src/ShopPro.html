@@ -627,6 +627,7 @@ body.has-bg .top h1,body.has-bg .top .sub{text-shadow:0 1px 2px color-mix(in srg
   .cart-bar .go{margin-left:auto;font-weight:700}
   .main{padding-bottom:150px}
 }
+.dash-note{margin:-6px 0 10px;font-size:13px;color:var(--muted,#667)}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
@@ -919,7 +920,8 @@ var SW_RX = [
 [/^This shop gets its own stock, staff, sales and expenses\. Enter the shop details once\. You can change them later in Shop settings\.$/, "Duka hili litakuwa na bidhaa, wafanyakazi, mauzo na matumizi yake. Jaza taarifa za duka mara moja. Unaweza kuzibadilisha baadaye kwenye Mipangilio ya duka."],
 [/^Enter the shop details once\. You can change them later in Shop settings\.$/, "Jaza taarifa za duka mara moja. Unaweza kuzibadilisha baadaye kwenye Mipangilio ya duka."],
 [/^Last price: (.+)$/, "Bei ya mwisho: $1"],
-[/^e\.g\. (.+)$/, "mfano $1"]
+[/^e\.g\. (.+)$/, "mfano $1"],
+[/^% = change from the (\d+) days before$/, "% = mabadiliko ukilinganisha na siku $1 zilizotangulia"]
 ];
 /* ---------- many languages: Kiswahili is built in, others are translated once by Claude and shared ---------- */
 var LANGS = [["en","English","en-GB"],["sw","Kiswahili","sw-TZ"],["fr","Français","fr-FR"],["pt","Português","pt-PT"],["es","Español","es-ES"],["ar","العربية","ar"],["zh","中文","zh-CN"],["hi","हिन्दी","hi-IN"],["de","Deutsch","de-DE"],["rw","Kinyarwanda","rw-RW"]];
@@ -3386,6 +3388,7 @@ function dashHTML(){
       '<div class="hero-r"><svg viewBox="0 0 130 130" class="ring" aria-hidden="true"><circle cx="65" cy="65" r="52" class="ring-bg"/><circle cx="65" cy="65" r="52" class="ring-fg" stroke-dasharray="' + (C * ring / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg><div class="ring-t"><b data-nt>' + (pct > 999 ? "999+" : pct) + '%</b><span>of a usual day</span></div></div>' +
     '</div></section>' +
     '<div class="dash-head"><h2 class="dash-h">' + ic("rep") + '<span>Your shop</span></h2><div class="seg">' + [7, 30, 90].map(function(x){ return '<button class="' + (n === x ? "on" : "") + '" data-act="dash-range" data-v="' + x + '"><span data-nt>' + x + '</span> <span>days</span></button>'; }).join("") + '</div></div>' +
+    '<p class="dash-note">% = change from the ' + n + ' days before</p>' +
     '<div class="beads">' +
       stat("navy", "sell", "Sales", money(s.rev), chg(pctChange(s.rev, p.rev))) +
       stat("green", "spark", "Profit", money(s.gross), chg(pctChange(s.gross, p.gross))) +
