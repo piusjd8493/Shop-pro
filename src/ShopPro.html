@@ -654,7 +654,7 @@ var LS_KEY = "duka-manager-state-v1", LS_CART = "duka-manager-cart-v1";
 function $(s, r){ return (r || document).querySelector(s); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function num(v){ if (typeof v === "number") return isFinite(v) ? v : 0; var t = String(v == null ? "" : v).replace(/[\s\u00a0\u202f']/g, ""); var cd = typeof state !== "undefined" && state && state.settings && (state.settings.numFmt === "eu" || state.settings.numFmt === "sp"); if (cd && t.indexOf(",") >= 0) t = t.replace(/\./g, "").replace(",", "."); else if (/^-?\d*,\d{1,2}$/.test(t)) t = t.replace(",", "."); else t = t.replace(/,/g, ""); var n = parseFloat(t); return isFinite(n) ? n : 0; }
+function num(v){ if (typeof v === "number") return isFinite(v) ? v : 0; var t = String(v == null ? "" : v).replace(/[\s\u00a0\u202f']/g, ""); var cd = typeof state !== "undefined" && state && state.settings && (state.settings.numFmt === "eu" || state.settings.numFmt === "sp"); if (cd && t.indexOf(",") >= 0) t = t.replace(/\./g, "").replace(",", "."); else if (cd && /^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ""); else if (/^-?\d*,\d{1,2}$/.test(t)) t = t.replace(",", "."); else t = t.replace(/,/g, ""); var n = parseFloat(t); return isFinite(n) ? n : 0; }
 function fmtN(n, d){ var given = d != null; d = given ? d : state.settings.decimals; n = Number(n || 0); if (!d && Math.abs(n % 1) > 1e-9) return n.toLocaleString(numLoc(), {minimumFractionDigits:given ? 0 : 2, maximumFractionDigits:given ? 3 : 2}); return n.toLocaleString(numLoc(), {minimumFractionDigits:d, maximumFractionDigits:d}); }
 function money(n){ n = Number(n || 0); return (n < 0 ? "−" : "") + esc(state.settings.currency) + " " + fmtN(Math.abs(n)); }
 function pad(n){ return (n < 10 ? "0" : "") + n; }
@@ -2845,6 +2845,7 @@ function debtPayForm(name){
 
 /* ---------- international POS: number format, tax, discounts, receipts, barcodes ---------- */
 var NUMFMTS = [["en","1,234.56","en-US"],["eu","1.234,56","de-DE"],["sp","1 234,56","fr-FR"],["ch","1'234.56","de-CH"],["in","1,23,456.78","en-IN"]];
+window.__spNumFmt = function(){ return state && state.settings && state.settings.numFmt || "en"; }; window.__spDiscPct = function(){ return !!(typeof ui !== "undefined" && ui.discPct); };
 function numLoc(){ var f = state && state.settings && state.settings.numFmt; for (var i = 0; i < NUMFMTS.length; i++) if (NUMFMTS[i][0] === f) return NUMFMTS[i][2]; return "en-US"; }
 function roundM(x){ var d = +state.settings.decimals || 0, m = Math.pow(10, d); return Math.round(x * m) / m; }
 function fmtRate(r){ return String(Math.round(r * 100) / 100).replace(".", (state.settings.numFmt === "eu" || state.settings.numFmt === "sp") ? "," : "."); }
@@ -4004,6 +4005,36 @@ setInterval(function(){ if (!$(".overlay") && !document.activeElement.matches("i
   }
   function scan(root){ (root.querySelectorAll ? root.querySelectorAll('input[type="password"]') : []).forEach(add); }
   function start(){ scan(document); new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if (n.nodeType === 1){ if (n.matches && n.matches('input[type="password"]')) add(n); else scan(n); } }); }); }).observe(document.body, {childList:true, subtree:true}); }
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();
+</script>
+<script>
+/* thousand separators in money boxes while typing, e.g. 10000 -> 10,000 (follows Settings > Number format) */
+(function(){
+  var MONEY = /^(m-cost|m-price|m-rate|m-amount|m-amt|recv|disc)$|^cp-/;
+  function isMoney(el){ return el && el.tagName === "INPUT" && (MONEY.test(el.id || "") || (el.getAttribute("data-scan") === "cost" || el.getAttribute("data-scan") === "price")); }
+  function seps(){ var f = (window.__spNumFmt && window.__spNumFmt()) || "en"; return f === "eu" ? [".", ","] : f === "sp" ? [" ", ","] : f === "ch" ? ["'", "."] : [",", "."]; }
+  function indian(){ return window.__spNumFmt && window.__spNumFmt() === "in"; }
+  function group(intPart, g){
+    if (indian() && intPart.length > 3){ var last = intPart.slice(-3), rest = intPart.slice(0, -3); return rest.replace(/\B(?=(\d{2})+(?!\d))/g, g) + g + last; }
+    return intPart.replace(/\B(?=(\d{3})+(?!\d))/g, g);
+  }
+  function fmt(el){
+    var sp = seps(), g = sp[0], d = sp[1], v = el.value; if (!v) return;
+    var pos = el.selectionStart == null ? v.length : el.selectionStart;
+    var digitsBefore = v.slice(0, pos).replace(/[^\d]/g, "").length;
+    var neg = /^\s*-/.test(v), di = v.lastIndexOf(d);
+    var intPart = (di >= 0 ? v.slice(0, di) : v).replace(/[^\d]/g, ""), dec = di >= 0 ? d + v.slice(di + 1).replace(/[^\d]/g, "").slice(0, 3) : "";
+    if (!intPart && !dec) return;
+    intPart = intPart.replace(/^0+(?=\d)/, "");
+    var out = (neg ? "-" : "") + group(intPart, g) + dec;
+    if (out === v) return;
+    el.value = out;
+    if (document.activeElement === el){ var n = 0, i = 0; while (i < out.length && n < digitsBefore){ if (/\d/.test(out[i])) n++; i++; } try { el.setSelectionRange(i, i); } catch(e){} }
+  }
+  document.addEventListener("input", function(e){ if (isMoney(e.target) && !(e.target.id === "disc" && window.__spDiscPct && window.__spDiscPct())) fmt(e.target); }, true);
+  function scan(root){ (root.querySelectorAll ? root.querySelectorAll("input") : []).forEach(function(el){ if (isMoney(el) && el.value && el !== document.activeElement && el.id !== "disc") fmt(el); }); }
+  function start(){ scan(document); new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if (n.nodeType === 1) scan(n.parentNode || n); }); }); }).observe(document.body, {childList:true, subtree:true}); }
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
 </script>
