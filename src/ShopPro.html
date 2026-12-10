@@ -636,6 +636,7 @@ body.has-bg .top h1,body.has-bg .top .sub{text-shadow:0 1px 2px color-mix(in srg
 .shop-pic{width:96px;height:72px;border-radius:12px;overflow:hidden;background:var(--sunk);display:grid;place-items:center;color:var(--muted);flex:none}.shop-pic img{width:100%;height:100%;object-fit:cover}.shop-pic svg{width:28px;height:28px}
 .hero-shop{width:64px;height:64px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,255,255,.6);margin-bottom:10px;display:block}
 [dir=rtl] .pw-eye{right:auto;left:4px}[dir=rtl] .pw-wrap>input{padding-right:12px!important;padding-left:46px!important}
+.back-start{background:none;border-color:transparent;color:var(--muted);padding-left:4px}.login-card>.back-start{order:-1;align-self:flex-start;margin:-10px 0 -8px -6px}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
@@ -1847,6 +1848,8 @@ function subscribeAuth(){
   }, function(){ authReady = true; clearTimeout(t); render(); });
 }
 
+/* first screens: go back to "owner or worker" and choose again */
+function backStart(){ return window.__spRestart ? '<button type="button" class="btn back-start" data-act="sp-restart">' + ic("back") + '<span>' + T("Back") + '</span></button>' : ""; }
 function vLogin(){
   var sh = readyShops()[0] || state, shopName = readyShops()[0] ? sh.settings.shopName : "ShopPro";
   var head = '<div class="login-brand">' + logoHTML(sh) + '<div><b data-nt>' + (readyShops()[0] ? esc(shopName) : '<span class="wm">Shop<em>Pro</em></span>') + '</b><span>' + (readyShops()[0] ? "ShopPro" : "Manage · Sell · Grow") + '</span></div></div>';
@@ -1867,13 +1870,13 @@ function vLogin(){
       '<div class="field"><label for="oc-pw">Password</label><input class="input" id="oc-pw" name="pw" type="password" autocomplete="new-password" required minlength="6"></div>' +
       '<div class="field"><label for="oc-pw2">Type it again</label><input class="input" id="oc-pw2" name="pw2" type="password" autocomplete="new-password" required></div>' +
       '<div class="err-text" id="login-err"></div><button class="btn primary lg" type="submit">Create sign-in and open</button></form>' +
-      '<p class="small">Username: 3 to 30 letters or numbers, no spaces. Password: at least 6 characters. Keep them to yourself.</p></div></div>');
+      '<p class="small">Username: 3 to 30 letters or numbers, no spaces. Password: at least 6 characters. Keep them to yourself.</p>' + backStart() + '</div></div>');
   }
   var noOwnerUser = amOwner && hasOwner && !authDocs.owner.user;
   var form = '<form class="grid" data-form="login" autocomplete="off"><div class="field"><label for="lg-user">Username</label><input class="input" id="lg-user" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required' + (noOwnerUser ? ' placeholder="Choose your owner username"' : "") + '></div><div class="field"><label for="lg-pw">Password</label><input class="input" id="lg-pw" name="pw" type="password" autocomplete="current-password" required></div><div class="err-text" id="login-err"></div><button class="btn primary lg" type="submit">Sign in</button></form>' +
     (noOwnerUser ? '<p class="small">Your owner account has no username yet. Type the username you want, with your owner password. It is saved for next time.</p>' : !hasOwner && !amOwner ? '<p class="small">The owner has not set up sign-in yet.</p>' : '<p class="small">Workers get their username and password from the shop owner. Forgot it? Ask the owner to set a new one.</p>');
   if (amOwner && ownerNoPw()) form = '<button class="btn primary lg" data-act="owner-open">' + ic("key") + ' Open as owner</button><p class="small center" style="margin:0">or a worker signs in below</p>' + form;
-  return '<div class="login"><div class="login-card card">' + head + '<div class="lang-row">' + langPicker("pref-lang") + '</div><div><h1>Sign in</h1><p class="small">Owner and workers sign in here with their own username and password.</p></div>' + msg + form + '</div></div>';
+  return '<div class="login"><div class="login-card card">' + head + '<div class="lang-row">' + langPicker("pref-lang") + '</div><div><h1>Sign in</h1><p class="small">Owner and workers sign in here with their own username and password.</p></div>' + msg + form + backStart() + '</div></div>';
 }
 function loginErr(m){ var e = $("#login-err"); if (e) e.textContent = m; }
 function busyBtn(f, on){ var b = f.querySelector("button[type=submit]"); if (b){ b.disabled = on; } }
@@ -2440,7 +2443,7 @@ function vSetup(){
       '<div class="field"><label for="su-theme">Theme</label>' + themeSelect("su-theme", "setup-theme") + '</div>' +
       '<div class="field"><label for="su-accent">App colour</label>' + accentSelect("su-accent", "setup-accent") + '</div>' +
     '</div></details>' +
-    '<div class="err-text full" id="su-err"></div><div class="full"><button class="btn primary lg" type="submit">' + (redo ? "Save shop details" : "Open my shop") + '</button></div>' + (readyShops().length && !redo ? '<div class="full"><button class="btn lg" type="button" data-act="setup-cancel">Cancel and go back</button></div>' : "") + '</form></div>';
+    '<div class="err-text full" id="su-err"></div><div class="full"><button class="btn primary lg" type="submit">' + (redo ? "Save shop details" : "Open my shop") + '</button></div>' + (readyShops().length && !redo ? '<div class="full"><button class="btn lg" type="button" data-act="setup-cancel">Cancel and go back</button></div>' : "") + (!redo && !readyShops().length ? '<div class="full">' + backStart() + '</div>' : "") + '</form></div>';
 }
 function gsCompact(){
   var steps = [
@@ -3736,6 +3739,7 @@ document.addEventListener("click", function(ev){
       confirmDelete("Delete this photo?", "The photo is removed for everyone.", "Delete permanently", function(){ state.photos = state.photos.filter(function(x){ return x.id !== id; }); logIt("Deleted a photo" + (pd2.caption ? ": " + pd2.caption : "")); toast("Photo deleted");
         var used = state.products.some(function(x){ return x.photo === pd2.img; }) || state.restocks.some(function(x){ return x.photo === pd2.img; });
         if (assetsApi && !used) assetsApi.delete(pd2.img).catch(function(){}); }); return;
+    case "sp-restart": ev.preventDefault(); if (window.__spRestart) window.__spRestart(); return;
     case "me-photo": ev.preventDefault(); pickImage(320).then(function(pid){ if (!pid) return; if (isWorker()){ var mm = meStaff(); if (!mm) return; mm.photo = pid; } else state.settings.ownerPhoto = pid; commit(); render(); if ($(".more-ov")) openMore(); }); return;
     case "shop-photo": ev.preventDefault(); pickImage(800).then(function(pid){ if (!pid) return; state.settings.shopPhoto = pid; logIt("Changed the shop details"); commit(); render(); if ($(".more-ov")) openMore(); }); return;
     case "shop-photo-clear": state.settings.shopPhoto = ""; logIt("Changed the shop details"); commit(); render(); return;

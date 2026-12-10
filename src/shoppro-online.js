@@ -237,7 +237,7 @@
     }
     function screenCreated(code) {
       ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Your shop is ready</h1><p>This is your shop code. Workers type it when they open ShopPro on their own phone or computer. You can see it again any time from the "Shop code" button.</p>' +
-        '<div class="sp-code">' + prettyCode(code) + '</div><button class="sp-btn sp-pri" data-a="go">Continue</button></div>';
+        '<div class="sp-code">' + prettyCode(code) + '</div><button class="sp-btn sp-pri" data-a="go">Continue</button><button class="sp-btn" style="background:none;color:#4a5670" data-a="back">Back</button></div>';
     }
     function busy(on) { ov.querySelectorAll("button").forEach(function (b) { b.disabled = on; b.style.opacity = on ? ".6" : ""; }); }
     async function join(role) {
@@ -314,6 +314,8 @@
     }
   }
   window.__spShowCode = function () { if (T) showCode(); };
+  /* back to the very first screen (owner or worker); the shop's data stays safe online */
+  window.__spRestart = function () { lsSet(K_TENANT, null); lsSet(K_ROLE, null); clearLocalShopCache(); location.href = location.pathname; };
 
   /* ---------- choosing the shop (first open on each device) ---------- */
   function chooseShop() { return new Promise(function (resolve) {
