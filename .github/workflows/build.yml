@@ -115,14 +115,31 @@ jobs:
         with: { name: android, path: files }
       - uses: actions/download-artifact@v4
         with: { name: windows, path: files }
+      - name: Same file names every time, so download links never change
+        run: |
+          cd files
+          for f in ShopPro-Setup-*.exe; do mv "$f" ShopPro-Setup.exe; done
+          for f in ShopPro-Portable-*.exe; do mv "$f" ShopPro-Portable.exe; done
+          ls -l
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: ShopPro 1.0.${{ github.run_number }}
           make_latest: true
           body: |
-            **Download / Pakua**
-            - Android phone: **ShopPro.apk**
-            - Windows computer: **ShopPro-Setup-….exe** (installs) or **ShopPro-Portable-….exe** (runs without installing)
-            - Website: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+            ## Download ShopPro · Pakua ShopPro
+
+            | | Download | |
+            |---|---|---|
+            | 📱 **Android phone** · Simu | [**ShopPro.apk**](https://github.com/${{ github.repository }}/releases/latest/download/ShopPro.apk) | Open the file and tap Install |
+            | 💻 **Windows computer** · Kompyuta | [**ShopPro-Setup.exe**](https://github.com/${{ github.repository }}/releases/latest/download/ShopPro-Setup.exe) | Installs with a desktop icon |
+            | 💻 **Windows, no install** | [**ShopPro-Portable.exe**](https://github.com/${{ github.repository }}/releases/latest/download/ShopPro-Portable.exe) | Runs straight away |
+            | 🌐 **Browser** · Kivinjari | [**Open the website**](https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/) | Any phone or computer |
+
+            **Easy download page:** https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/download.html
+
+            ### How to install · Jinsi ya kusakinisha
+            1. **Phone:** download the APK, open it, allow "Install unknown apps" if asked, then tap **Install**.
+            2. **Computer:** open the .exe. If Windows says "protected your PC", tap **More info** › **Run anyway**.
+            3. **Already have a shop?** Choose **Join a shop with its code**, type the shop code and sign in with your username and password. All your data comes back from online.
           files: files/*

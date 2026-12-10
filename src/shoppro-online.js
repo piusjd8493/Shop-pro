@@ -215,17 +215,19 @@
     ".sp-err{color:#c0262d;font-size:14px;min-height:18px}.sp-logo{width:56px;height:56px}" +
     ".sp-code{font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;background:#eef2fb;border-radius:12px;padding:12px;margin:8px 0;color:#14307F;user-select:all}" +
     ".sp-chip{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:20px;background:#14307F;color:#fff;font-size:12px;padding:6px 10px;opacity:.75;cursor:pointer}" +
-    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-row .sp-btn{flex:1}";
+    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-dl{display:block;text-align:center;margin-top:14px;color:#1E3FA8;font-weight:600;font-size:14px}.sp-row .sp-btn{flex:1}";
   function addCss() { if (document.getElementById("sp-css")) return; var s = document.createElement("style"); s.id = "sp-css"; s.textContent = CSS; document.head.appendChild(s); }
   var LOGO = '<img class="sp-logo" src="logo.svg" alt="">';
 
+  function isWeb() { return /^https?:/.test(location.protocol) && !window.Capacitor && !/Electron/i.test(navigator.userAgent); }
   function showSetup(fromLink, done) {
     addCss();
     var ov = document.createElement("div"); ov.className = "sp-ov"; document.body.appendChild(ov);
     function screenStart() {
       ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Welcome to ShopPro</h1><p>Karibu! Is this a new shop, or are you joining a shop that already uses ShopPro?</p>' +
         '<button class="sp-btn sp-pri" data-a="new">I am the owner: create my shop<br><small style="font-weight:400">Mimi ni mmiliki: fungua duka jipya</small></button>' +
-        '<button class="sp-btn sp-sec" data-a="join">Join a shop with its code<br><small style="font-weight:400">Ingia kwenye duka kwa namba yake</small></button></div>';
+        '<button class="sp-btn sp-sec" data-a="join">Join a shop with its code<br><small style="font-weight:400">Ingia kwenye duka kwa namba yake</small></button>' +
+        (isWeb() ? '<a class="sp-dl" href="download.html">Download the app for phone or computer · Pakua programu</a>' : "") + '</div>';
     }
     function screenJoin(err, code) {
       ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Join a shop</h1><p>Type the shop code. The owner sees it in ShopPro under the "Shop code" button.</p>' +
