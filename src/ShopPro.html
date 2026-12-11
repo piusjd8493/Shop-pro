@@ -770,6 +770,38 @@ html[data-ds=vivid] .bead{background:rgba(255,255,255,.22);box-shadow:none}
 html[data-ds=soft] .bead-card{border:0;border-radius:22px;background:color-mix(in srgb,var(--tone) 10%,var(--surface));box-shadow:0 10px 28px rgba(20,40,80,.08)}html[data-ds=soft] .bead-card::before{display:none}
 html[data-ds=bold] .bead-card::before{width:10px;background:var(--tone)}html[data-ds=bold] .bead-card .bc-v{font-size:27px}html[data-ds=bold] .bead-card{border-width:2px}
 html[data-ds=flat] .bead-card{box-shadow:none;border-radius:6px;border-top:3px solid var(--tone)}html[data-ds=flat] .bead-card::before{display:none}html[data-ds=flat] .bead{box-shadow:none}
+
+/* video calls, meetings, voice notes */
+.vcall{position:relative;width:min(720px,100%);height:min(88vh,640px);background:#0b1430;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.v-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0b1430}
+.v-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.v-wait .avatar{width:110px;height:110px;font-size:38px}
+.v-local{position:absolute;right:12px;top:12px;width:110px;height:150px;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.7);background:#223;transform:scaleX(-1)}
+.v-top{position:absolute;left:14px;top:14px;color:#fff;display:flex;flex-direction:column;text-shadow:0 1px 4px rgba(0,0,0,.6)}.v-top b{font-size:18px}
+.v-btns{position:absolute;left:0;right:0;bottom:16px;margin:0}
+.meet-ov{position:fixed;inset:0;z-index:20000;background:#08102a;display:flex;flex-direction:column;padding:12px;gap:10px;color:#fff}
+.meet-top{display:flex;justify-content:space-between;align-items:center;padding:4px 6px}.meet-top b{display:flex;gap:8px;align-items:center}.meet-top svg{width:20px;height:20px}
+.meet-grid{flex:1;display:grid;gap:8px;min-height:0;grid-template-columns:1fr}
+.meet-grid.n2{grid-template-columns:1fr}.meet-grid.n3,.meet-grid.n4{grid-template-columns:1fr 1fr}.meet-grid.n5,.meet-grid.n6{grid-template-columns:1fr 1fr}
+@media (min-width:900px){.meet-grid.n2{grid-template-columns:1fr 1fr}.meet-grid.n5,.meet-grid.n6{grid-template-columns:1fr 1fr 1fr}}
+.meet-tile{position:relative;background:#16224a;border-radius:16px;overflow:hidden;min-height:0}
+.meet-tile video{width:100%;height:100%;object-fit:cover;display:block}.meet-tile .v-local-m{transform:scaleX(-1)}
+.meet-av{position:absolute;inset:0;display:none;align-items:center;justify-content:center}.meet-av .avatar{width:84px;height:84px;font-size:30px}
+.meet-tile.novid video{opacity:0}.meet-tile.novid .meet-av{display:flex}
+.meet-nm{position:absolute;left:10px;bottom:8px;background:rgba(0,0,0,.5);padding:3px 9px;border-radius:999px;font-size:13px}
+.meet-btns{margin:0 0 6px}
+.meet-bar{display:flex;align-items:center;gap:10px;background:var(--good-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--good) 30%,transparent);border-radius:12px;padding:10px 14px;margin-bottom:12px}.meet-bar[hidden]{display:none}.meet-bar svg{width:20px;height:20px;color:var(--good)}
+.chat-b .meet-join{margin-top:6px}
+.vn{display:flex;align-items:center;gap:8px;min-width:180px}
+.vn-play{width:36px;height:36px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}.vn-play svg{width:16px;height:16px}.vn-play.on{background:var(--bad)}
+.chat-m.me .vn-play{background:#fff;color:var(--accent)}
+.vn-track{flex:1;height:4px;border-radius:4px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden}.vn-fill{display:block;height:100%;width:0;background:currentColor}
+.vn-bar{position:absolute;inset:0;display:flex;align-items:center;gap:8px;background:var(--surface);padding:10px;z-index:4}
+.vn-dot{width:12px;height:12px;border-radius:50%;background:#E5534B;animation:vnb 1s infinite}@keyframes vnb{50%{opacity:.3}}
+.cam-ov{position:fixed;inset:0;z-index:20000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cam-ov video,.cam-ov img{max-width:100%;max-height:calc(100% - 120px);object-fit:contain}
+.cam-btns{position:absolute;left:0;right:0;bottom:20px;margin:0}
+.cam-snap i{display:block;width:62px;height:62px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box}
+.chat-tools{flex-wrap:nowrap}@media (max-width:520px){.chat-tools .icon-btn{width:30px}.chat-tools .icon-btn svg{width:19px;height:19px}}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
@@ -820,6 +852,10 @@ var ICON = {
   smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.6"/>',
   clip:'<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',
   sticker:'<path d="M20 12a8 8 0 1 1-8-8h3a5 5 0 0 0 5 5z"/><path d="M15 4v2a3 3 0 0 0 3 3h2"/><path d="M8.5 13.5a4 4 0 0 0 6 0"/>',
+  video:'<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/>',
+  flip:'<path d="M4 8h11a5 5 0 0 1 0 10H9"/><path d="M7 5L4 8l3 3"/>',
+  play:'<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>',
+  gallery:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
   chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>',
   bell:'<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
@@ -910,7 +946,7 @@ try { cart = JSON.parse(localStorage.getItem(LS_CART) || "[]") || []; } catch(e)
 /* ---------- language ---------- */
 var prefs = {}; try { prefs = JSON.parse(localStorage.getItem("duka-prefs") || "{}") || {}; } catch(e){ prefs = {}; }
 function savePrefs(){ try { localStorage.setItem("duka-prefs", JSON.stringify(prefs)); } catch(e){} }
-var SW = {"Save picture":"Hifadhi picha","Subscription":"Usajili","Team today":"Timu ya leo","All sales today":"Mauzo yote ya leo","All workers":"Wafanyakazi wote","Customize dashboard":"Panga dashibodi","Show on dashboard":"Onyesha kwenye dashibodi","Layout":"Mpangilio","Detailed":"Kwa kina","Compact":"Kwa ufupi","Reset":"Rudisha kama awali","Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
+var SW = {"Voice note":"Ujumbe wa sauti","Join":"Jiunge","Group voice call":"Simu ya sauti ya kikundi","Voice":"Sauti","Video meeting":"Mkutano wa video","Meeting":"Mkutano","Video call":"Simu ya video","Video":"Video","Take photo":"Piga picha","Switch camera":"Badilisha kamera","This device has only one camera.":"Kifaa hiki kina kamera moja tu.","The camera could not start. Using voice only.":"Kamera haikuweza kuwaka. Tunatumia sauti tu.","started a group voice call. Tap to join.":"ameanzisha simu ya sauti ya kikundi. Gusa ujiunge.","started a video meeting. Tap to join.":"ameanzisha mkutano wa video. Gusa ujiunge.","I started a video meeting. Open Chat and tap Join.":"Nimeanzisha mkutano wa video. Fungua Gumzo ubonyeze Jiunge.","I started a group voice call. Open Chat and tap Join.":"Nimeanzisha simu ya sauti ya kikundi. Fungua Gumzo ubonyeze Jiunge.","This meeting is full (6 people).":"Mkutano huu umejaa (watu 6).","could not connect":"imeshindwa kuunganisha","Leave":"Ondoka","Allow the camera to take photos.":"Ruhusu kamera ili kupiga picha.","Retake":"Piga tena","Voice notes don't work on this device.":"Ujumbe wa sauti haufanyi kazi kwenye kifaa hiki.","Allow the microphone to record voice notes.":"Ruhusu maikrofoni ili kurekodi ujumbe wa sauti.","Recording":"Inarekodi","The voice note is too long. Keep it under 2 minutes.":"Ujumbe wa sauti ni mrefu sana. Usizidi dakika 2.","The voice note was not sent. Try again.":"Ujumbe wa sauti haukutumwa. Jaribu tena.","Could not play the voice note.":"Imeshindwa kucheza ujumbe wa sauti.","Play":"Cheza","in stock":"zipo stoo","Camera on":"Washa kamera","Camera off":"Zima kamera","Video meeting in progress":"Mkutano wa video unaendelea","Group voice call in progress":"Simu ya sauti ya kikundi inaendelea","is video calling you…":"anakupigia simu ya video…","Save picture":"Hifadhi picha","Subscription":"Usajili","Team today":"Timu ya leo","All sales today":"Mauzo yote ya leo","All workers":"Wafanyakazi wote","Customize dashboard":"Panga dashibodi","Show on dashboard":"Onyesha kwenye dashibodi","Layout":"Mpangilio","Detailed":"Kwa kina","Compact":"Kwa ufupi","Reset":"Rudisha kama awali","Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
 "Add to sale":"Ongeza kwenye mauzo","Or amount of money":"Au kiasi cha pesa","Type the quantity or tap one of the buttons.":"Andika kiasi au gusa moja ya vitufe.","item":"bidhaa","items":"bidhaa","More":"Zaidi","Shop code":"Namba ya duka","Small":"Ndogo",
 "Back":"Rudi","products":"bidhaa","owes":"anadaiwa","piece":"kipande","kilogram":"kilo","gram":"gramu","litre":"lita","millilitre":"mililita","packet":"pakiti","bottle":"chupa","box":"boksi","bag":"mfuko","bar":"kipande cha sabuni","tin":"kopo","tray":"trei","roll":"roli","can":"kopo","jar":"chupa ya mdomo mpana","12 pieces":"vipande 12","pair":"jozi","metre":"mita","500 sheets":"karatasi 500","bale":"robota","cup":"kikombe","lorry trip":"safari ya lori",
 "Good morning":"Habari za asubuhi","Good afternoon":"Habari za mchana","Good evening":"Habari za jioni","Today's takings":"Mapato ya leo","sales":"mauzo","sale":"mauzo","vs yesterday":"ukilinganisha na jana","Receive stock":"Pokea mzigo","Reports":"Ripoti","of a usual day":"ya siku ya kawaida","Your shop":"Duka lako","days":"siku","Sales":"Mauzo","Profit":"Faida","owed":"deni","Money coming in":"Pesa zinazoingia","Average per day":"Wastani kwa siku","Latest receipts":"Risiti za karibuni","Best sellers":"Zinazouzwa zaidi","OPEN":"WAZI","OFFLINE":"NJE YA MTANDAO","Saved for everyone":"Imehifadhiwa kwa wote","Saved on this device only":"Imehifadhiwa kwenye kifaa hiki tu","on duty now":"kazini sasa","low on stock":"bidhaa chache","customers owe":"wateja wanadaiwa",
@@ -1533,6 +1569,7 @@ function subscribeShop(sid){
   });
   subs[sid].push(db.collection("shops/" + sid + "/chatSeen").onSnapshot(function(snap){ applySeen(sid, snap); }, function(){ }));
   subs[sid].push(db.collection("shops/" + sid + "/typing").onSnapshot(function(snap){ applyTyping(sid, snap); }, function(){ }));
+  subs[sid].push(db.collection("shops/" + sid + "/meets").orderBy("at", "desc").limit(5).onSnapshot(function(snap){ applyMeets(sid, snap); }, function(){ }));
   subs[sid].push(db.collection("shops/" + sid + "/calls").orderBy("at", "desc").limit(15).onSnapshot(function(snap){ applyCalls(sid, snap); }, function(){ }));
   subs[sid].push(db.collection("shops/" + sid + "/chat").orderBy("at", "desc").limit(400).onSnapshot(function(snap){ applyChat(sid, snap); }, function(){ }));
   subs[sid].push(db.collection("shops/" + sid + "/log").orderBy("d", "desc").limit(14).onSnapshot(function(snap){ applyLog(sid, snap); }, function(){ }));
@@ -2350,7 +2387,7 @@ function chatPhotoOf(id){ if (id === "owner") return state.settings.ownerPhoto; 
 function applyChat(sid, snap){
   var fresh = [];
   snap.docs.forEach(function(d){
-    var m = d.data(); if (!m || !m.c || !(m.text || m.img || m.file || m.stk) || chats[d.id]) return;
+    var m = d.data(); if (!m || !m.c || !(m.text || m.img || m.file || m.stk || m.voice) || chats[d.id]) return;
     m = clone(m); m.id = d.id; m.sid = sid; chats[d.id] = m;
     if (chatLoaded[sid] && m.f !== chatMe() && sid === state.id && chatCanSee(m)) fresh.push(m);
   });
@@ -2371,7 +2408,7 @@ function chatNotify(list){
   t.style.cursor = "pointer"; t.onclick = function(){ t.remove(); ui.chatC = m.c; if (route() === "chat") render(); else location.hash = "chat"; };
   clearTimeout(toastT); toastT = setTimeout(function(){ t.remove(); }, 8000);
 }
-function chatPreview(m){ return m.text || (m.img ? "📷 " + T("Picture") : m.file ? "📎 " + m.file.name : m.stk ? "🙂 " + T("Sticker") : ""); }
+function chatPreview(m){ return m.text || (m.img ? "📷 " + T("Picture") : m.file ? "📎 " + m.file.name : m.stk ? "🙂 " + T("Sticker") : m.voice ? "🎤 " + T("Voice note") : ""); }
 function chatTotalUnread(){ var n = chatUnread("all"); chatPeople().forEach(function(p){ n += chatUnread(chatKey(chatMe(), p.id)); }); return n; }
 function paintChatBadge(){
   var n = chatTotalUnread();
@@ -2401,18 +2438,18 @@ function chatMsgsHTML(c){
     var dk = dayKey(m.at), sep = "";
     if (dk !== last){ last = dk; sep = '<div class="chat-day" data-nt>' + esc(new Date(m.at).toLocaleDateString(LOC(), {weekday:"long", day:"numeric", month:"long"})) + '</div>'; }
     var mine = m.f === me, nm = m.fn || chatNameOf(m.f) || T("Someone");
-    return sep + '<div class="chat-m' + (mine ? " me" : "") + '">' + (mine ? "" : avHTML(nm, chatPhotoOf(m.f))) + '<div class="chat-b' + (m.stk && !m.text ? " stk-b" : "") + '">' + (!mine && c === "all" ? '<b class="chat-who" data-nt>' + esc(nm) + '</b>' : "") + '' + (m.stk ? '<div class="chat-stk">' + stickerSVG(m.stk) + '</div>' : "") + (m.img ? '<button type="button" class="chat-img" data-act="chat-pic" data-v="' + esc(m.img) + '">' + imgTag(m.img, "", "") + '</button>' : "") + (m.file ? '<button type="button" class="chat-file" data-act="chat-file" data-v="' + esc(m.file.id) + '" data-id="' + esc(m.file.name) + '">' + ic("clip") + '<span><b data-nt>' + esc(m.file.name) + '</b><span class="small" data-nt>' + fileSize(m.file.size || 0) + '</span></span>' + ic("download") + '</button>' : "") + (m.text ? '<div class="chat-t" data-nt>' + esc(m.text) + '</div>' : "") + '<span class="chat-time" data-nt>' + fmtTime(m.at) + (mine ? " " + tickHTML(m) : "") + '</span></div></div>';
+    return sep + '<div class="chat-m' + (mine ? " me" : "") + '">' + (mine ? "" : avHTML(nm, chatPhotoOf(m.f))) + '<div class="chat-b' + (m.stk && !m.text ? " stk-b" : "") + '">' + (!mine && c === "all" ? '<b class="chat-who" data-nt>' + esc(nm) + '</b>' : "") + '' + (m.stk ? '<div class="chat-stk">' + stickerSVG(m.stk) + '</div>' : "") + (m.voice ? vnHTML(m.voice) : "") + (m.meet ? '<button type="button" class="btn sm primary meet-join" data-act="meet-join" data-v="' + esc(m.meet) + '">' + ic("video") + T("Join") + '</button>' : "") + (m.img ? '<button type="button" class="chat-img" data-act="chat-pic" data-v="' + esc(m.img) + '">' + imgTag(m.img, "", "") + '</button>' : "") + (m.file ? '<button type="button" class="chat-file" data-act="chat-file" data-v="' + esc(m.file.id) + '" data-id="' + esc(m.file.name) + '">' + ic("clip") + '<span><b data-nt>' + esc(m.file.name) + '</b><span class="small" data-nt>' + fileSize(m.file.size || 0) + '</span></span>' + ic("download") + '</button>' : "") + (m.text ? '<div class="chat-t" data-nt>' + esc(m.text) + '</div>' : "") + '<span class="chat-time" data-nt>' + fmtTime(m.at) + (mine ? " " + tickHTML(m) : "") + '</span></div></div>';
   }).join("");
 }
 function vChat(){
   var c = ui.chatC || "all", conv = chatConvos().find(function(x){ return x.k === c; });
   if (!conv){ c = "all"; ui.chatC = ""; conv = chatConvos()[0]; }
   if (route() === "chat") chatMarkRead(c);
-  var head = '<div class="chat-h"><button type="button" class="icon-btn chat-back" data-act="chat-list" aria-label="Back">' + ic("back") + '</button>' + (conv.group ? '<span class="avatar grp">' + ic("staff") + '</span>' : avHTML(conv.name, conv.photo, conv.on ? "on" : "")) + '<div class="grow"><b' + (conv.group ? "" : " data-nt") + '>' + esc(conv.name) + '</b><div class="small">' + (conv.group ? T("Everyone in the shop sees these messages") : T("Only you two see this chat")) + '</div><div class="small chat-typing" id="chat-typing" data-nt hidden></div></div>' + (conv.group ? "" : (function(){ var oth = c.split("~").filter(function(x){ return x !== chatMe(); })[0] || "", ph = phoneOf(oth); return '<button type="button" class="btn call-btn" data-act="call-start" data-v="' + esc(oth) + '" title="' + esc(T("Voice call in the app")) + '">' + ic("phone") + '<span>' + T("Call") + '</span></button>' + (ph ? '<a class="btn icon-btn tel-btn" href="' + esc(telHref(ph)) + '" title="' + esc(T("Phone call")) + '" aria-label="' + esc(T("Phone call")) + '">' + ic("tel") + '</a>' : ""); })()) + '</div>';
+  var head = '<div class="chat-h"><button type="button" class="icon-btn chat-back" data-act="chat-list" aria-label="Back">' + ic("back") + '</button>' + (conv.group ? '<span class="avatar grp">' + ic("staff") + '</span>' : avHTML(conv.name, conv.photo, conv.on ? "on" : "")) + '<div class="grow"><b' + (conv.group ? "" : " data-nt") + '>' + esc(conv.name) + '</b><div class="small">' + (conv.group ? T("Everyone in the shop sees these messages") : T("Only you two see this chat")) + '</div><div class="small chat-typing" id="chat-typing" data-nt hidden></div></div>' + (conv.group ? '<button type="button" class="btn call-btn" data-act="meet-voice" title="' + esc(T("Group voice call")) + '">' + ic("phone") + '<span>' + T("Voice") + '</span></button><button type="button" class="btn call-btn" data-act="meet-start" title="' + esc(T("Video meeting")) + '">' + ic("video") + '<span>' + T("Meeting") + '</span></button>' : (function(){ var oth = c.split("~").filter(function(x){ return x !== chatMe(); })[0] || "", ph = phoneOf(oth); return '<button type="button" class="btn call-btn" data-act="call-start" data-v="' + esc(oth) + '" title="' + esc(T("Voice call in the app")) + '">' + ic("phone") + '<span>' + T("Call") + '</span></button><button type="button" class="btn call-btn" data-act="call-video" data-v="' + esc(oth) + '" title="' + esc(T("Video call")) + '">' + ic("video") + '<span>' + T("Video") + '</span></button>' + (ph ? '<a class="btn icon-btn tel-btn" href="' + esc(telHref(ph)) + '" title="' + esc(T("Phone call")) + '" aria-label="' + esc(T("Phone call")) + '">' + ic("tel") + '</a>' : ""); })()) + '</div>';
   return (live ? "" : '<div class="banner"><span>' + T("Chat works when the shop is online with a shop code.") + '</span></div>') +
-    '<section class="card chat' + (ui.chatC ? " has-c" : "") + '"><div class="chat-list" id="chat-list">' + chatListHTML() + '</div>' +
+    '<div class="meet-bar" id="meet-bar" hidden></div><section class="card chat' + (ui.chatC ? " has-c" : "") + '"><div class="chat-list" id="chat-list">' + chatListHTML() + '</div>' +
     '<div class="chat-thread">' + head + '<div class="chat-msgs" id="chat-msgs" data-c="' + esc(c) + '">' + chatMsgsHTML(c) + '</div>' +
-    '<form class="chat-f" data-form="chat-send" autocomplete="off">' + emojiPanel() + stickerPanel() + '<div class="chat-tools"><button type="button" class="icon-btn" data-act="chat-emoji" title="' + esc(T("Emoji")) + '" aria-label="' + esc(T("Emoji")) + '">' + ic("smile") + '</button><button type="button" class="icon-btn" data-act="chat-sticker" title="' + esc(T("Stickers")) + '" aria-label="' + esc(T("Stickers")) + '">' + ic("sticker") + '</button><button type="button" class="icon-btn" data-act="chat-photo" title="' + esc(T("Send a picture")) + '" aria-label="' + esc(T("Send a picture")) + '">' + ic("camera") + '</button><button type="button" class="icon-btn" data-act="chat-attach" title="' + esc(T("Send a file")) + '" aria-label="' + esc(T("Send a file")) + '">' + ic("clip") + '</button></div><textarea class="input" id="chat-in" name="text" rows="1" maxlength="1000" data-input="chat-in" placeholder="' + esc(T("Type a message…")) + '">' + esc(ui.chatDraft || "") + '</textarea><button class="btn primary" type="submit" aria-label="' + esc(T("Send")) + '">' + ic("send") + '<span>' + T("Send") + '</span></button></form></div></section>';
+    '<form class="chat-f" data-form="chat-send" autocomplete="off">' + emojiPanel() + stickerPanel() + '<div class="chat-tools"><button type="button" class="icon-btn" data-act="chat-emoji" title="' + esc(T("Emoji")) + '" aria-label="' + esc(T("Emoji")) + '">' + ic("smile") + '</button><button type="button" class="icon-btn" data-act="chat-sticker" title="' + esc(T("Stickers")) + '" aria-label="' + esc(T("Stickers")) + '">' + ic("sticker") + '</button><button type="button" class="icon-btn" data-act="chat-cam" title="' + esc(T("Take photo")) + '" aria-label="' + esc(T("Take photo")) + '">' + ic("camera") + '</button><button type="button" class="icon-btn" data-act="chat-photo" title="' + esc(T("Send a picture")) + '" aria-label="' + esc(T("Send a picture")) + '">' + ic("gallery") + '</button><button type="button" class="icon-btn" data-act="chat-voice" title="' + esc(T("Voice note")) + '" aria-label="' + esc(T("Voice note")) + '">' + ic("mic") + '</button><button type="button" class="icon-btn" data-act="chat-attach" title="' + esc(T("Send a file")) + '" aria-label="' + esc(T("Send a file")) + '">' + ic("clip") + '</button></div><textarea class="input" id="chat-in" name="text" rows="1" maxlength="1000" data-input="chat-in" placeholder="' + esc(T("Type a message…")) + '">' + esc(ui.chatDraft || "") + '</textarea><button class="btn primary" type="submit" aria-label="' + esc(T("Send")) + '">' + ic("send") + '<span>' + T("Send") + '</span></button></form></div></section>';
 }
 function chatScroll(force){ var el = $("#chat-msgs"); if (el && (force || el.scrollHeight - el.scrollTop - el.clientHeight < 160)) el.scrollTop = el.scrollHeight; }
 function paintChat(){
@@ -2584,17 +2621,43 @@ function callUI(){
   var c = CALL; if (!c) { var o0 = $(".call-ov"); if (o0) o0.remove(); return; }
   var o = $(".call-ov"); if (!o){ o = document.createElement("div"); o.className = "call-ov"; document.body.appendChild(o); }
   var nm = chatNameOf(c.other) || c.otherName || T("Someone");
-  var st = c.state === "incoming" ? T("is calling you…") : c.state === "calling" ? T("Calling…") : c.state === "connecting" ? T("Connecting…") : c.state === "live" ? '<span data-nt id="call-t">' + callTime() + '</span>' : esc(c.msg || T("Call ended"));
+  if (c.video && (c.state === "calling" || c.state === "connecting" || c.state === "live")){ o.innerHTML = vidCallHTML(c, nm); paintCallVideo(); return; }
+  var st = c.state === "incoming" ? T(c.video ? "is video calling you…" : "is calling you…") : c.state === "calling" ? T("Calling…") : c.state === "connecting" ? T("Connecting…") : c.state === "live" ? '<span data-nt id="call-t">' + callTime() + '</span>' : esc(c.msg || T("Call ended"));
   o.innerHTML = '<div class="call-card" role="dialog" aria-modal="true">' + avHTML(nm, chatPhotoOf(c.other), "xl") + '<b data-nt class="call-nm">' + esc(nm) + '</b><div class="call-st">' + st + '</div>' +
     '<div class="call-btns">' + (c.state === "incoming" ? '<button type="button" class="call-b no" data-call="decline" aria-label="' + esc(T("Decline")) + '">' + ic("phone") + '<span>' + T("Decline") + '</span></button><button type="button" class="call-b yes" data-call="accept" aria-label="' + esc(T("Answer")) + '">' + ic("phone") + '<span>' + T("Answer") + '</span></button>' :
       c.state === "over" ? '<button type="button" class="call-b" data-call="close">' + ic("x") + '<span>' + T("Close") + '</span></button>' + (phoneOf(c.other) ? '<a class="call-b" href="' + esc(telHref(phoneOf(c.other))) + '">' + ic("phone") + '<span>' + T("Phone call") + '</span></a>' : "") :
       '<button type="button" class="call-b' + (c.muted ? " on" : "") + '" data-call="mute">' + ic("mic") + '<span>' + T(c.muted ? "Unmute" : "Mute") + '</span></button><button type="button" class="call-b no" data-call="hang">' + ic("phone") + '<span>' + T("End call") + '</span></button>') + '</div></div>';
 }
+function vidCallHTML(c, nm){
+  var st = c.state === "calling" ? T("Calling…") : c.state === "connecting" ? T("Connecting…") : '<span data-nt id="call-t">' + callTime() + '</span>';
+  return '<div class="vcall" role="dialog" aria-modal="true"><video id="call-rv" class="v-remote" autoplay playsinline></video>' + (c.remote ? "" : '<div class="v-wait">' + avHTML(nm, chatPhotoOf(c.other), "xl") + '</div>') +
+    '<video id="call-lv" class="v-local" autoplay playsinline muted></video><div class="v-top"><b data-nt>' + esc(nm) + '</b><span>' + st + '</span></div>' +
+    '<div class="call-btns v-btns">' + mediaBtns(c) + '<button type="button" class="call-b no" data-call="hang">' + ic("phone") + '<span>' + T("End call") + '</span></button></div></div>';
+}
+function mediaBtns(c){
+  return '<button type="button" class="call-b' + (c.muted ? " on" : "") + '" data-call="mute">' + ic("mic") + '<span>' + T(c.muted ? "Unmute" : "Mute") + '</span></button>' +
+    (c.stream && c.stream.getVideoTracks().length ? '<button type="button" class="call-b' + (c.camOff ? " on" : "") + '" data-call="cam">' + ic("video") + '<span>' + T(c.camOff ? "Camera on" : "Camera off") + '</span></button><button type="button" class="call-b" data-call="flip">' + ic("flip") + '<span>' + T("Switch camera") + '</span></button>' : "");
+}
+function paintCallVideo(){
+  if (!CALL) return; var rv = $("#call-rv"), lv = $("#call-lv");
+  if (lv && CALL.stream && lv.srcObject !== CALL.stream) lv.srcObject = CALL.stream;
+  if (rv && CALL.remote && rv.srcObject !== CALL.remote){ rv.srcObject = CALL.remote; rv.play().catch(function(){}); var w = $(".v-wait"); if (w) w.remove(); }
+}
+async function flipCam(obj, pcs){
+  var cur = obj.stream && obj.stream.getVideoTracks()[0]; if (!cur) return;
+  obj.facing = obj.facing === "environment" ? "user" : "environment";
+  try {
+    var ns = await navigator.mediaDevices.getUserMedia({video:{facingMode:obj.facing, width:{ideal:640}, height:{ideal:480}}, audio:false}), nt = ns.getVideoTracks()[0];
+    pcs.forEach(function(pc){ pc.getSenders().forEach(function(sn){ if (sn.track && sn.track.kind === "video") sn.replaceTrack(nt); }); });
+    obj.stream.removeTrack(cur); cur.stop(); obj.stream.addTrack(nt); nt.enabled = !obj.camOff;
+    document.querySelectorAll("video.v-local").forEach(function(v){ v.srcObject = null; v.srcObject = obj.stream; });
+  } catch(e){ toast(T("This device has only one camera.")); }
+}
 function callTime(){ if (!CALL || !CALL.start) return "0:00"; var s = Math.floor((Date.now() - CALL.start) / 1000); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
 setInterval(function(){ var e = $("#call-t"); if (e) e.textContent = callTime(); }, 1000);
 function newPeer(){
   var pc = new RTCPeerConnection({iceServers:ICE});
-  pc.ontrack = function(ev){ var a = $("#call-audio"); if (!a){ a = document.createElement("audio"); a.id = "call-audio"; a.autoplay = true; a.setAttribute("playsinline", ""); document.body.appendChild(a); } a.srcObject = ev.streams[0]; a.play().catch(function(){}); };
+  pc.ontrack = function(ev){ if (CALL && CALL.video){ CALL.remote = ev.streams[0]; paintCallVideo(); return; } var a = $("#call-audio"); if (!a){ a = document.createElement("audio"); a.id = "call-audio"; a.autoplay = true; a.setAttribute("playsinline", ""); document.body.appendChild(a); } a.srcObject = ev.streams[0]; a.play().catch(function(){}); };
   pc.onconnectionstatechange = function(){
     if (!CALL) return;
     if (pc.connectionState === "connected"){ if (CALL.state !== "live"){ CALL.state = "live"; CALL.start = Date.now(); clearTimeout(CALL.failT); callUI(); } }
@@ -2602,8 +2665,10 @@ function newPeer(){
   };
   return pc;
 }
-async function getMic(){
-  try { return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}, video:false}); }
+async function getMic(video){
+  var a = {echoCancellation:true, noiseSuppression:true};
+  if (video){ try { return await navigator.mediaDevices.getUserMedia({audio:a, video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}}}); } catch(e){ toast(T("The camera could not start. Using voice only.")); } }
+  try { return await navigator.mediaDevices.getUserMedia({audio:a, video:false}); }
   catch(e){ toast(T("Allow the microphone to make calls.")); return null; }
 }
 function watchCall(id, mine){
@@ -2623,23 +2688,23 @@ function watchCall(id, mine){
 function sendCands(id, field){
   CALL.pc.onicecandidate = function(ev){ if (!ev.candidate || !CALL) return; var o = {}; o[field] = {}; o[field]["k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = ev.candidate.toJSON(); callDoc(id).update(o); };
 }
-async function startCall(to){
+async function startCall(to, video){
   if (CALL) return;
   if (!canCall()){ var p = phoneOf(to); if (p) location.href = telHref(p); else toast(T("Calls work when the shop is online with a shop code.")); return; }
-  var stream = await getMic(); if (!stream) return;
-  var id = uid();
-  CALL = {id:id, sid:state.id, other:to, mine:true, state:"calling", stream:stream, got:{}, pc:newPeer()};
+  var stream = await getMic(video); if (!stream) return;
+  var id = uid(), vid = stream.getVideoTracks().length > 0;
+  CALL = {id:id, sid:state.id, other:to, mine:true, state:"calling", stream:stream, got:{}, pc:newPeer(), video:vid};
   stream.getTracks().forEach(function(t){ CALL.pc.addTrack(t, stream); });
   sendCands(id, "ca");
   callUI(); ringStart();
   var off = await CALL.pc.createOffer(); await CALL.pc.setLocalDescription(off);
-  await callDoc(id).set({id:id, from:chatMe(), fn:meName(), to:to, status:"ringing", at:new Date().toISOString(), offer:{type:off.type, sdp:off.sdp}});
+  await callDoc(id).set({id:id, from:chatMe(), fn:meName(), to:to, status:"ringing", at:new Date().toISOString(), video:vid, offer:{type:off.type, sdp:off.sdp}});
   watchCall(id, true);
   CALL.noAns = setTimeout(function(){ if (CALL && CALL.id === id && CALL.state === "calling"){ callDoc(id).update({status:"missed"}); chatNote(to, T("Missed call")); callEnd(T("No answer")); } }, 40000);
 }
 function chatNote(to, text){ if (!db) return; var m = {id:uid(), at:new Date().toISOString(), f:chatMe(), fn:meName(), c:chatKey(chatMe(), to), text:"📞 " + text, by:myId || ""}; var l = clone(m); l.sid = state.id; chats[m.id] = l; db.doc("shops/" + state.id + "/chat/" + m.id).set(m); paintChat(); }
 function incomingCall(id, c){
-  CALL = {id:id, sid:state.id, other:c.from, otherName:c.fn, mine:false, state:"incoming", offer:c.offer, got:{}};
+  CALL = {id:id, sid:state.id, other:c.from, otherName:c.fn, mine:false, state:"incoming", offer:c.offer, got:{}, video:!!c.video};
   callUI(); ringStart(); phoneAlert((c.fn || T("Someone")) + " · Tanza", T("is calling you…"));
   CALL.unsub = callDoc(id).onSnapshot(function(s){ var d = s.data && s.data(); if (CALL && CALL.id === id && CALL.state === "incoming" && d && d.status !== "ringing") callEnd(T("Missed call")); });
   CALL.noAns = setTimeout(function(){ if (CALL && CALL.id === id && CALL.state === "incoming") callEnd(T("Missed call")); }, 45000);
@@ -2647,7 +2712,7 @@ function incomingCall(id, c){
 async function acceptCall(){
   var c = CALL; if (!c || c.state !== "incoming") return;
   ringStop(); clearTimeout(c.noAns); if (c.unsub) c.unsub();
-  var stream = await getMic(); if (!stream){ declineCall(); return; }
+  var stream = await getMic(c.video); if (!stream){ declineCall(); return; }
   if (CALL !== c) { stream.getTracks().forEach(function(t){ t.stop(); }); return; }
   c.stream = stream; c.pc = newPeer(); c.state = "connecting"; callUI();
   stream.getTracks().forEach(function(t){ c.pc.addTrack(t, stream); });
@@ -2682,6 +2747,232 @@ document.addEventListener("click", function(ev){
   else if (a === "hang") callEnd(T("Call ended"));
   else if (a === "close"){ CALL = null; callUI(); }
   else if (a === "mute" && CALL && CALL.stream){ CALL.muted = !CALL.muted; CALL.stream.getAudioTracks().forEach(function(t){ t.enabled = !CALL.muted; }); callUI(); }
+  else if (a === "cam" && CALL && CALL.stream){ CALL.camOff = !CALL.camOff; CALL.stream.getVideoTracks().forEach(function(t){ t.enabled = !CALL.camOff; }); callUI(); }
+  else if (a === "flip" && CALL && CALL.pc){ flipCam(CALL, [CALL.pc]); }
+});
+
+/* ---------- Group video meetings: everyone in the shop, up to 6 people ---------- */
+var MEET = null, meetsNow = {}, MEET_MAX = 6;
+function meetPath(rid){ return "shops/" + (MEET ? MEET.sid : state.id) + "/meets/" + rid; }
+function liveMembers(m){ var t = Date.now(), out = {}; Object.keys((m && m.mem) || {}).forEach(function(k){ var x = m.mem[k]; if (x && t - (x.t || 0) < 45000) out[k] = x; }); return out; }
+function applyMeets(sid, snap){
+  if (sid !== state.id) return;
+  snap.docs.forEach(function(d){ meetsNow[d.id] = d.data(); });
+  paintMeetBar();
+  var me = chatMe();
+  Object.keys(meetsNow).forEach(function(rid){
+    var m = meetsNow[rid], mem = liveMembers(m);
+    if (!m || !m.on || MEET || Object.keys(mem).some(function(k){ return meetWho(k) === me; }) || !Object.keys(mem).length || meetInvited[rid]) return;
+    meetInvited[rid] = 1;
+    if (Date.now() - new Date(m.at).getTime() > 3 * 3600000) return;
+    var vtx = m.v === false ? T("started a group voice call. Tap to join.") : T("started a video meeting. Tap to join."); beep(true); phoneAlert((m.bn || T("Someone")) + " · Tanza", vtx);
+    var t = $(".toast"); if (!t){ t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
+    t.className = "toast upd-toast chat-toast"; t.innerHTML = ic(m.v === false ? "phone" : "video") + ' <b data-nt></b><br><span>' + vtx + '</span>';
+    t.querySelector("b").textContent = m.bn || T("Someone"); t.style.cursor = "pointer"; t.onclick = function(){ t.remove(); joinMeet(rid); };
+    clearTimeout(toastT); toastT = setTimeout(function(){ t.remove(); }, 15000);
+  });
+}
+var meetInvited = {};
+function meetDev(){ var d = ""; try { d = sessionStorage.getItem("tz-dev") || ""; if (!d){ d = uid().slice(0, 6); sessionStorage.setItem("tz-dev", d); } } catch(e){ d = d || "x"; } return d; }
+function meetWho(k){ return String(k).replace(/-[^-]+$/, ""); }
+function openMeet(){ var t = Date.now(), best = null; Object.keys(meetsNow).forEach(function(rid){ var m = meetsNow[rid]; if (m && m.on && Object.keys(liveMembers(m)).length && (!best || m.at > meetsNow[best].at)) best = rid; }); return best; }
+function paintMeetBar(){
+  var el = $("#meet-bar"); if (!el) return; var rid = openMeet();
+  if (!rid || MEET){ el.hidden = true; return; }
+  var m = meetsNow[rid], n = Object.keys(liveMembers(m)).length;
+  el.hidden = false; el.innerHTML = ic(m.v === false ? "phone" : "video") + '<span class="grow"><b>' + T(m.v === false ? "Group voice call in progress" : "Video meeting in progress") + '</b> <span class="small" data-nt>' + esc(m.bn || "") + ' · ' + n + '/' + MEET_MAX + '</span></span><button type="button" class="btn sm primary" data-act="meet-join" data-v="' + esc(rid) + '">' + T("Join") + '</button>';
+}
+async function startMeet(video){
+  if (MEET || CALL) return;
+  if (!canCall()){ toast(T("Calls work when the shop is online with a shop code.")); return; }
+  var ex = openMeet(); if (ex){ joinMeet(ex); return; }
+  var rid = uid();
+  await db.doc("shops/" + state.id + "/meets/" + rid).set({id:rid, by:chatMe(), bn:meName(), at:new Date().toISOString(), on:true, v:!!video, mem:{}});
+  meetsNow[rid] = {id:rid, on:true, v:!!video, mem:{}};
+  chatPostTo("all", {text:(video ? "🎥 " + T("I started a video meeting. Open Chat and tap Join.") : "📞 " + T("I started a group voice call. Open Chat and tap Join.")), meet:rid});
+  joinMeet(rid);
+}
+function chatPostTo(c, extra){ var keep = ui.chatC; ui.chatC = c; chatPost(extra); ui.chatC = keep; }
+async function joinMeet(rid){
+  if (MEET || CALL) return;
+  var m = meetsNow[rid]; if (m && Object.keys(liveMembers(m)).length >= MEET_MAX){ toast(T("This meeting is full (6 people).")); return; }
+  var vid = !m || m.v !== false;
+  var stream = await getMic(vid); if (!stream) return;
+  var me = chatMe() + "-" + meetDev();
+  MEET = {rid:rid, sid:state.id, me:me, stream:stream, peers:{}, unsubs:[], start:Date.now(), video:stream.getVideoTracks().length > 0};
+  meetUI();
+  var beat = function(){ if (!MEET) return; var o = {mem:{}}; o.mem[me] = {n:meName(), t:Date.now()}; db.doc(meetPath(rid)).update(o); };
+  beat(); MEET.hb = setInterval(beat, 15000);
+  MEET.unsubs.push(db.doc(meetPath(rid)).onSnapshot(function(s){
+    if (!MEET) return; var d = s.data && s.data(); if (!d) return; meetsNow[rid] = d;
+    var mem = liveMembers(d);
+    Object.keys(mem).forEach(function(o){ if (o !== me && !MEET.peers[o] && me < o) meetConnect(o, true); });
+    Object.keys(MEET.peers).forEach(function(o){ if (!mem[o]) meetDrop(o); });
+    MEET.names = {}; Object.keys(mem).forEach(function(k){ MEET.names[k] = mem[k].n; });
+    meetUI();
+  }));
+  MEET.unsubs.push(db.collection(meetPath(rid) + "/p").onSnapshot(function(snap){
+    if (!MEET) return;
+    var seenFrom = {};
+    snap.docs.slice().sort(function(a, b){ return ((b.data() || {}).t || 0) - ((a.data() || {}).t || 0); }).forEach(function(d){
+      var x = d.data(); if (!x) return;
+      if (x.to === me){ if (seenFrom[x.from]) return; seenFrom[x.from] = 1;
+        var pr = MEET.peers[x.from];
+        if (x.offer && Date.now() - (x.t || 0) < 60000 && (!pr || (pr.doc !== d.id && !pr.answered))){ if (pr){ try { pr.pc.close(); } catch(e){} } pr = meetConnect(x.from, false, d.id, x.offer); pr.answered = true; }
+        if (pr && pr.doc === d.id) meetCands(pr, x.ca);
+      } else if (x.from === me){
+        var pr2 = MEET.peers[x.to]; if (!pr2 || pr2.doc !== d.id) return;
+        if (x.answer && !pr2.pc.currentRemoteDescription) pr2.pc.setRemoteDescription(x.answer).then(function(){ meetCands(pr2, x.cb); }).catch(function(){});
+        else meetCands(pr2, x.cb);
+      }
+    });
+  }));
+}
+function meetCands(pr, map){ if (!pr.pc.currentRemoteDescription || !map) return; Object.keys(map).forEach(function(k){ if (pr.got[k]) return; pr.got[k] = 1; pr.pc.addIceCandidate(map[k]).catch(function(){}); }); }
+function meetConnect(other, offerer, docId, offer){
+  var pc = new RTCPeerConnection({iceServers:ICE}), id = docId || (MEET.me + "_" + other + "_" + Date.now().toString(36)), pr = {pc:pc, doc:id, got:{}, stream:null};
+  MEET.peers[other] = pr;
+  MEET.stream.getTracks().forEach(function(t){ pc.addTrack(t, MEET.stream); });
+  pc.ontrack = function(ev){ pr.stream = ev.streams[0]; meetUI(); };
+  pc.onconnectionstatechange = function(){ if (pc.connectionState === "failed"){ pr.failed = true; meetUI(); } };
+  var field = offerer ? "ca" : "cb";
+  pc.onicecandidate = function(ev){ if (!ev.candidate || !MEET) return; var o = {}; o[field] = {}; o[field]["k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = ev.candidate.toJSON(); db.doc(meetPath(MEET.rid) + "/p/" + id).update(o); };
+  (async function(){
+    try {
+      if (offerer){ var off = await pc.createOffer(); await pc.setLocalDescription(off); await db.doc(meetPath(MEET.rid) + "/p/" + id).set({from:MEET.me, to:other, t:Date.now(), offer:{type:off.type, sdp:off.sdp}}); }
+      else { await pc.setRemoteDescription(offer); var ans = await pc.createAnswer(); await pc.setLocalDescription(ans); await db.doc(meetPath(MEET.rid) + "/p/" + id).update({answer:{type:ans.type, sdp:ans.sdp}}); }
+    } catch(e){}
+  })();
+  meetUI();
+  return pr;
+}
+function meetDrop(o){ var pr = MEET && MEET.peers[o]; if (!pr) return; try { pr.pc.close(); } catch(e){} delete MEET.peers[o]; meetUI(); }
+function leaveMeet(){
+  var M = MEET; if (!M) return; MEET = null;
+  clearInterval(M.hb); M.unsubs.forEach(function(u){ try { u(); } catch(e){} });
+  Object.keys(M.peers).forEach(function(o){ try { M.peers[o].pc.close(); } catch(e){} });
+  M.stream.getTracks().forEach(function(t){ t.stop(); });
+  var o = {mem:{}}; o.mem[M.me] = null; db.doc("shops/" + M.sid + "/meets/" + M.rid).update(o);
+  var d = meetsNow[M.rid]; if (d){ var left = Object.keys(liveMembers(d)).filter(function(k){ return k !== M.me; }); if (!left.length) db.doc("shops/" + M.sid + "/meets/" + M.rid).update({on:false}); }
+  var ov = $(".meet-ov"); if (ov) ov.remove();
+  paintMeetBar();
+}
+function meetUI(){
+  if (!MEET){ var o0 = $(".meet-ov"); if (o0) o0.remove(); return; }
+  var o = $(".meet-ov"); if (!o){ o = document.createElement("div"); o.className = "meet-ov"; o.innerHTML = '<div class="meet-top"><b>' + ic(MEET.video ? "video" : "phone") + T(MEET.video ? "Video meeting" : "Group voice call") + '</b><span data-nt id="meet-t"></span></div><div class="meet-grid" id="meet-grid"></div><div class="call-btns meet-btns" id="meet-btns"></div>'; document.body.appendChild(o); }
+  var grid = $("#meet-grid"), ids = ["me"].concat(Object.keys(MEET.peers)), names = MEET.names || {};
+  grid.className = "meet-grid n" + Math.min(ids.length, 6);
+  Array.prototype.slice.call(grid.children).forEach(function(el){ if (ids.indexOf(el.getAttribute("data-p")) < 0) el.remove(); });
+  ids.forEach(function(id){
+    var tile = grid.querySelector('[data-p="' + id + '"]'), isMe = id === "me", pr = MEET.peers[id], nm = isMe ? T("You") : (names[id] || chatNameOf(meetWho(id)) || T("Someone"));
+    if (!tile){ tile = document.createElement("div"); tile.className = "meet-tile"; tile.setAttribute("data-p", id); tile.innerHTML = '<video autoplay playsinline' + (isMe ? ' muted class="v-local-m"' : "") + '></video><div class="meet-av">' + avHTML(nm, isMe ? myPhoto() : chatPhotoOf(meetWho(id)), "xl") + '</div><span class="meet-nm" data-nt></span>'; grid.appendChild(tile); }
+    tile.querySelector(".meet-nm").textContent = nm + (pr && pr.failed ? " · " + T("could not connect") : pr && !pr.stream ? " · " + T("Connecting…") : "");
+    var v = tile.querySelector("video"), src = isMe ? MEET.stream : pr && pr.stream;
+    tile.classList.toggle("novid", !(src && src.getVideoTracks().some(function(t){ return t.enabled && t.readyState === "live"; })) || (isMe && MEET.camOff));
+    if (src && v.srcObject !== src){ v.srcObject = src; v.play().catch(function(){}); }
+  });
+  $("#meet-btns").innerHTML = mediaBtns(MEET) + '<button type="button" class="call-b no" data-meet="leave">' + ic("phone") + '<span>' + T("Leave") + '</span></button>';
+}
+setInterval(function(){ var e = $("#meet-t"); if (e && MEET){ var s = Math.floor((Date.now() - MEET.start) / 1000); e.textContent = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) + " · " + (1 + Object.keys(MEET.peers).length) + "/" + MEET_MAX; } paintMeetBar(); }, 1000);
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest(".meet-ov [data-call], [data-meet]"); if (!b || !MEET) return;
+  var a = b.getAttribute("data-call") || b.getAttribute("data-meet");
+  if (a === "leave") leaveMeet();
+  else if (a === "mute"){ MEET.muted = !MEET.muted; MEET.stream.getAudioTracks().forEach(function(t){ t.enabled = !MEET.muted; }); meetUI(); }
+  else if (a === "cam"){ MEET.camOff = !MEET.camOff; MEET.stream.getVideoTracks().forEach(function(t){ t.enabled = !MEET.camOff; }); meetUI(); }
+  else if (a === "flip"){ flipCam(MEET, Object.keys(MEET.peers).map(function(k){ return MEET.peers[k].pc; })); }
+  ev.stopPropagation();
+}, true);
+window.addEventListener("pagehide", function(){ if (MEET) leaveMeet(); });
+
+/* chat: take a photo with the phone or computer camera */
+var CAM = null;
+async function camOpen(){
+  if (!live || !db){ toast(T("Chat works when the shop is online with a shop code.")); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ chatPickPhoto(); return; }
+  var st; try { st = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment", width:{ideal:1280}, height:{ideal:960}}, audio:false}); } catch(e){ toast(T("Allow the camera to take photos.")); return; }
+  CAM = {st:st, facing:"environment", c:ui.chatC || "all"};
+  var o = document.createElement("div"); o.className = "cam-ov";
+  o.innerHTML = '<video id="cam-v" autoplay playsinline muted></video><canvas id="cam-c" hidden></canvas><img id="cam-shot" hidden alt="">' +
+    '<div class="call-btns cam-btns" id="cam-btns"></div>';
+  document.body.appendChild(o); $("#cam-v").srcObject = st; camBtns(false);
+}
+function camBtns(shot){
+  $("#cam-btns").innerHTML = shot ? '<button type="button" class="call-b" data-cam="retake">' + ic("flip") + '<span>' + T("Retake") + '</span></button><button type="button" class="call-b yes" data-cam="send">' + ic("send") + '<span>' + T("Send") + '</span></button>' :
+    '<button type="button" class="call-b" data-cam="close">' + ic("x") + '<span>' + T("Close") + '</span></button><button type="button" class="call-b cam-snap" data-cam="snap" aria-label="' + esc(T("Take photo")) + '"><i></i><span>' + T("Take photo") + '</span></button><button type="button" class="call-b" data-cam="flip">' + ic("flip") + '<span>' + T("Switch camera") + '</span></button>';
+}
+function camClose(){ if (CAM){ CAM.st.getTracks().forEach(function(t){ t.stop(); }); CAM = null; } var o = $(".cam-ov"); if (o) o.remove(); }
+document.addEventListener("click", async function(ev){
+  var b = ev.target.closest("[data-cam]"); if (!b || !CAM) return;
+  var a = b.getAttribute("data-cam"), v = $("#cam-v"), cv = $("#cam-c"), im = $("#cam-shot");
+  if (a === "close") camClose();
+  else if (a === "snap"){ var w = v.videoWidth, h = v.videoHeight; if (!w) return; var sc = Math.min(1, 1280 / Math.max(w, h)); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc); cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height); im.src = cv.toDataURL("image/jpeg", 0.82); im.hidden = false; v.hidden = true; camBtns(true); }
+  else if (a === "retake"){ im.hidden = true; v.hidden = false; camBtns(false); }
+  else if (a === "flip"){ CAM.facing = CAM.facing === "user" ? "environment" : "user"; try { var ns = await navigator.mediaDevices.getUserMedia({video:{facingMode:CAM.facing, width:{ideal:1280}, height:{ideal:960}}, audio:false}); CAM.st.getTracks().forEach(function(t){ t.stop(); }); CAM.st = ns; v.srcObject = ns; } catch(e){ toast(T("This device has only one camera.")); } }
+  else if (a === "send"){
+    var c = CAM.c; b.disabled = true;
+    cv.toBlob(function(blob){ camClose(); if (!blob) return; toast(T("Sending…")); assetsApi.upload(blob, {type:"image/jpeg"}).then(function(r){ chatPostTo(c, {img:r.id}); }).catch(function(){ toast(T("The picture was not sent. Try again.")); }); }, "image/jpeg", 0.82);
+  }
+});
+
+/* chat: voice notes */
+var REC = null, VN_MAX = 120;
+function vnType(){ var t = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"]; for (var i = 0; i < t.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t[i])) return t[i]; return ""; }
+async function vnStart(){
+  if (REC) return;
+  if (!live || !db){ toast(T("Chat works when the shop is online with a shop code.")); return; }
+  if (!window.MediaRecorder){ toast(T("Voice notes don't work on this device.")); return; }
+  var st; try { st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); } catch(e){ toast(T("Allow the microphone to record voice notes.")); return; }
+  var type = vnType(), mr; try { mr = new MediaRecorder(st, type ? {mimeType:type, audioBitsPerSecond:24000} : {audioBitsPerSecond:24000}); } catch(e){ mr = new MediaRecorder(st); }
+  REC = {mr:mr, st:st, parts:[], t0:Date.now(), c:ui.chatC || "all"};
+  mr.ondataavailable = function(e){ if (e.data && e.data.size) REC && REC.parts.push(e.data); };
+  mr.start(1000); vnBar();
+  REC.timer = setInterval(function(){ if (!REC) return; var s = Math.floor((Date.now() - REC.t0) / 1000); var e = $("#vn-t"); if (e) e.textContent = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); if (s >= VN_MAX) vnStop(true); }, 250);
+}
+function vnBar(){ var f = $(".chat-f"); if (!f) return; var b = $("#vn-bar"); if (!REC){ if (b) b.remove(); return; } if (!b){ b = document.createElement("div"); b.id = "vn-bar"; b.className = "vn-bar"; f.appendChild(b); } b.innerHTML = '<span class="vn-dot"></span><b>' + T("Recording") + '</b> <span id="vn-t" data-nt>0:00</span><span class="grow"></span><button type="button" class="btn sm" data-vn="cancel">' + T("Cancel") + '</button><button type="button" class="btn sm primary" data-vn="send">' + ic("send") + T("Send") + '</button>'; }
+function vnStop(send){
+  var R = REC; if (!R) return; REC = null; clearInterval(R.timer);
+  var dur = Math.round((Date.now() - R.t0) / 1000);
+  R.mr.onstop = function(){
+    R.st.getTracks().forEach(function(t){ t.stop(); });
+    vnBar();
+    if (!send || dur < 1) return;
+    var blob = new Blob(R.parts, {type:(R.mr.mimeType || "audio/webm").split(";")[0]});
+    if (blob.size > 720 * 1024){ toast(T("The voice note is too long. Keep it under 2 minutes.")); return; }
+    var rd = new FileReader();
+    rd.onload = function(){
+      var id = uid(), sid = state.id;
+      db.doc("shops/" + sid + "/files/" + id).set({name:"voice-note", type:blob.type, size:blob.size, d:rd.result, at:Date.now()})
+        .then(function(){ chatPostTo(R.c, {voice:{id:id, dur:dur, type:blob.type}}); })
+        .catch(function(){ toast(T("The voice note was not sent. Try again.")); });
+    };
+    rd.readAsDataURL(blob);
+  };
+  try { R.mr.stop(); } catch(e){ R.st.getTracks().forEach(function(t){ t.stop(); }); vnBar(); }
+}
+var vnCache = {}, vnPlaying = null;
+async function vnPlay(id, btn){
+  if (vnPlaying && vnPlaying.id === id){ vnPlaying.a.pause(); vnPlaying = null; btn.classList.remove("on"); return; }
+  if (vnPlaying){ vnPlaying.a.pause(); var ob = document.querySelector('[data-vplay="' + vnPlaying.id + '"]'); if (ob) ob.classList.remove("on"); vnPlaying = null; }
+  try {
+    var url = vnCache[id];
+    if (!url){ var s = await db.doc("shops/" + state.id + "/files/" + id).get(); var d = s.data && s.data(); if (!d || !d.d){ toast(T("This file is no longer available.")); return; }
+      var bin = atob(d.d.split(",")[1] || ""), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      url = vnCache[id] = URL.createObjectURL(new Blob([arr], {type:d.type || "audio/webm"})); }
+    var a = new Audio(url); vnPlaying = {id:id, a:a}; var dur0 = +btn.getAttribute("data-dur") || 0;
+    var cur = function(){ return document.querySelectorAll('[data-vplay="' + id + '"]'); };
+    var paint = function(on, w){ cur().forEach(function(b){ b.classList.toggle("on", on); var bar = b.parentNode.querySelector(".vn-fill"); if (bar) bar.style.width = w; }); };
+    paint(true, "0");
+    a.onended = function(){ paint(false, "0"); if (vnPlaying && vnPlaying.id === id) vnPlaying = null; };
+    a.onpause = function(){ if (!vnPlaying || vnPlaying.a !== a) paint(false, "0"); };
+    a.ontimeupdate = function(){ var du = (a.duration && isFinite(a.duration)) ? a.duration : dur0; if (du && vnPlaying && vnPlaying.a === a) paint(true, Math.min(100, 100 * a.currentTime / du) + "%"); };
+    await a.play();
+  } catch(e){ btn.classList.remove("on"); toast(T("Could not play the voice note.")); }
+}
+function vnHTML(v){ var d = v.dur || 0; return '<div class="vn"><button type="button" class="vn-play" data-vplay="' + esc(v.id) + '" data-dur="' + (d || 0) + '" aria-label="' + esc(T("Play")) + '">' + ic("play") + '</button><span class="vn-track"><span class="vn-fill"></span></span><span class="small" data-nt>' + Math.floor(d / 60) + ":" + ("0" + d % 60).slice(-2) + '</span></div>'; }
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-vn]"); if (b){ vnStop(b.getAttribute("data-vn") === "send"); return; }
+  var p = ev.target.closest("[data-vplay]"); if (p){ vnPlay(p.getAttribute("data-vplay"), p); }
 });
 
 /* Owner: everything that happened, who did it and when */
@@ -2920,7 +3211,7 @@ function renderMain(){
     '<div class="top-actions">' + (isBoss() ? '<label class="top-search">' + ic("search") + '<input id="top-q" placeholder="Search products…" autocomplete="off" aria-label="Search products"></label>' : "") + switcher + (isBoss() ? '<button class="btn bell" data-act="updates" aria-label="Updates" title="Updates">' + ic("bell") + '<span class="badge" id="bell-n" hidden></span></button>' : "") + '<span id="save-status" class="status" role="status"></span>' + (r !== "sell" ? '<a class="btn primary" href="#sell">' + ic("plus") + 'New sale</a>' : "") + (who ? '<div class="top-me">' + who + '</div>' : "") + '<div class="top-lang">' + langPicker("pref-lang") + '</div>' + '</div></div>' + '<div class="banner i18n" id="i18n-bar" hidden></div>' + ro + ex + body + '</main></div>';
   paintI18n();
   paintStatus($("#save-status")); paintBell(); paintChatBadge();
-  if (r === "chat"){ chatScroll(true); var ci = $("#chat-in"); if (ci && ui.chatC && window.matchMedia && matchMedia("(pointer:fine)").matches && !$(".overlay")) ci.focus(); }
+  if (r === "chat"){ paintMeetBar(); chatScroll(true); var ci = $("#chat-in"); if (ci && ui.chatC && window.matchMedia && matchMedia("(pointer:fine)").matches && !$(".overlay")) ci.focus(); }
   if (r === "sell"){ drawProducts(); drawCart(); var sq = $("#sell-q"); if (sq && !$(".overlay") && window.matchMedia && matchMedia("(pointer:fine)").matches && (!document.activeElement || document.activeElement === document.body)) sq.focus(); }
 }
 
@@ -3403,7 +3694,7 @@ function queuePurge(sid){
   Object.keys(logs).forEach(function(k){ if (logs[k].sid === sid) delete logs[k]; });
   if (!live || !db || readOnly) return;
   writeChain = writeChain.then(async function(){
-    var cols = KINDS.concat(["log", "chat", "calls", "files", "chatSeen", "typing"]);
+    var cols = KINDS.concat(["log", "chat", "calls", "files", "chatSeen", "typing", "meets"]);
     for (var i = 0; i < cols.length; i++){
       try {
         var snap = await db.collection("shops/" + sid + "/" + cols[i]).get();
@@ -4565,6 +4856,12 @@ document.addEventListener("click", function(ev){
     case "chat-pic-save": chatPicSave(v); return;
     case "chat-file": chatOpenFile(v, id); return;
     case "call-start": startCall(v); return;
+    case "call-video": startCall(v, true); return;
+    case "meet-start": startMeet(true); return;
+    case "meet-voice": startMeet(false); return;
+    case "meet-join": joinMeet(v); return;
+    case "chat-voice": vnStart(); return;
+    case "chat-cam": camOpen(); return;
     case "send-fill": case "send-pick": case "send-all": case "send-none": case "send-group": case "send-copy": case "send-share": case "send-sms": case "send-wa-all": case "send-wa-one": case "send-c-del": case "send-group-new": case "send-group-del": sendAct(a, v); return;
     case "team-more": ui.teamN = (ui.teamN || 15) + 30; render(); return;
     case "subscription": ev.preventDefault(); closeModal(false, true); if (window.__spSubscription) window.__spSubscription(); return;
