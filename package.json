@@ -39,7 +39,8 @@
     "files": [
       "electron/**",
       "www/**",
-      "package.json"
+      "package.json",
+      "!node_modules/**"
     ],
     "win": {
       "target": [
@@ -67,6 +68,19 @@
     },
     "portable": {
       "artifactName": "Tanza-Portable-${version}.exe"
-    }
+    },
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US",
+      "sw",
+      "fr",
+      "ar",
+      "de",
+      "es",
+      "hi",
+      "pt-BR",
+      "pt-PT",
+      "zh-CN"
+    ]
   }
 }
