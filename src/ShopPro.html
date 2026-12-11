@@ -716,6 +716,60 @@ body.has-bg .top h1,body.has-bg .top .sub{text-shadow:0 1px 2px color-mix(in srg
 @media (max-width:820px){.call-btn span{display:none}.chat-tools .icon-btn{width:36px}}
 .tick{font-size:11px;letter-spacing:-3px;margin-left:3px;opacity:.85}.tick.read{color:#7FD3FF;opacity:1;font-weight:700}.chat-typing{color:var(--accent);font-style:italic}.chat-typing[hidden]{display:none}
 .send-p{cursor:pointer;align-items:center}.send-p input{width:20px;height:20px;flex:0 0 auto}.send-wa{background:var(--sunk);border-radius:10px;padding:10px}.btn.done{opacity:.6}
+.stk-p{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));max-height:280px}.stk-p .stk{width:68px;height:68px;display:block}
+.chat-stk .stk{width:120px;height:120px;display:block}.chat-b.stk-b,.chat-m.me .chat-b.stk-b{background:none;border:0;padding:0}.chat-m.me .chat-b.stk-b .chat-time{color:var(--muted)}
+
+/* ready-made styles for dashboard, reports and forms */
+.ds-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.ds-opt{display:flex;flex-direction:column;gap:6px;align-items:stretch;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:8px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
+.ds-opt.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.ds-prev{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;height:46px;padding:5px;border-radius:8px;background:var(--sunk)}
+.ds-prev i{border-radius:4px;background:var(--surface);border:1px solid var(--line)}.ds-prev b{grid-column:1/-1;border-radius:4px;background:var(--surface);border:1px solid var(--line)}
+.ds-vivid i:nth-child(1){background:linear-gradient(135deg,#2F6BFF,#5CA8FF)}.ds-vivid i:nth-child(2){background:linear-gradient(135deg,#12A27B,#4FD19C)}.ds-vivid i:nth-child(3){background:linear-gradient(135deg,#F2762E,#FFB25B)}.ds-vivid i{border:0}
+.ds-soft i,.ds-soft b{border:0;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.12)}.ds-soft i:nth-child(1){background:#E8F0FF}.ds-soft i:nth-child(2){background:#E6F7EF}.ds-soft i:nth-child(3){background:#FFF1E4}
+.ds-bold b{background:var(--accent);border:0}.ds-bold i{border-left:4px solid var(--accent)}
+.ds-flat{background:var(--surface);border:1px solid var(--line)}.ds-flat i,.ds-flat b{border-radius:0;border-width:0 0 1px}
+/* Colourful */
+html[data-ds=vivid] .tiles .tile{border:0;color:#fff;background:linear-gradient(135deg,#2F6BFF,#5CA8FF);box-shadow:0 8px 20px rgba(47,107,255,.25)}
+html[data-ds=vivid] .tiles .tile:nth-child(4n+2){background:linear-gradient(135deg,#12A27B,#4FD19C);box-shadow:0 8px 20px rgba(18,162,123,.25)}
+html[data-ds=vivid] .tiles .tile:nth-child(4n+3){background:linear-gradient(135deg,#F2762E,#FFB25B);box-shadow:0 8px 20px rgba(242,118,46,.25)}
+html[data-ds=vivid] .tiles .tile:nth-child(4n+4){background:linear-gradient(135deg,#8A4DFF,#C08BFF);box-shadow:0 8px 20px rgba(138,77,255,.25)}
+html[data-ds=vivid] .tiles .tile .k,html[data-ds=vivid] .tiles .tile .v,html[data-ds=vivid] .tiles .tile .d{color:#fff!important}
+html[data-ds=vivid] .card-h{background:linear-gradient(90deg,var(--accent-soft),transparent)}
+html[data-ds=vivid] thead th{background:var(--accent-soft);color:var(--accent)}
+html[data-ds=vivid] .input:focus{box-shadow:0 0 0 3px var(--accent-soft);border-color:var(--accent)}
+/* Soft and round */
+html[data-ds=soft]{--radius:22px}
+html[data-ds=soft] .card,html[data-ds=soft] .tile,html[data-ds=soft] details.sec{border:0;box-shadow:0 10px 28px rgba(20,40,80,.09)}
+html[data-ds=soft] .tiles .tile:nth-child(4n+1){background:color-mix(in srgb,#2F6BFF 9%,var(--surface))}
+html[data-ds=soft] .tiles .tile:nth-child(4n+2){background:color-mix(in srgb,#12A27B 10%,var(--surface))}
+html[data-ds=soft] .tiles .tile:nth-child(4n+3){background:color-mix(in srgb,#F2762E 10%,var(--surface))}
+html[data-ds=soft] .tiles .tile:nth-child(4n+4){background:color-mix(in srgb,#8A4DFF 9%,var(--surface))}
+html[data-ds=soft] .card-h{border-bottom:0}
+html[data-ds=soft] .input{border-radius:14px;background:var(--sunk);border-color:transparent}
+html[data-ds=soft] .btn{border-radius:999px}
+/* Bold headers */
+html[data-ds=bold] .card-h{background:var(--accent);color:#fff;border-radius:var(--radius) var(--radius) 0 0}
+html[data-ds=bold] .card-h h2,html[data-ds=bold] .card-h h2 svg,html[data-ds=bold] .card-h .hint,html[data-ds=bold] .card-h .small{color:#fff}
+html[data-ds=bold] .card-h .btn{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)}
+html[data-ds=bold] .tile{border-left:6px solid var(--accent)}
+html[data-ds=bold] .tile .v{font-weight:800}
+html[data-ds=bold] .input{border-width:2px}
+html[data-ds=bold] thead th{text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+/* Clean and flat */
+html[data-ds=flat]{--radius:6px}
+html[data-ds=flat] .card,html[data-ds=flat] .tile,html[data-ds=flat] details.sec{box-shadow:none!important}
+html[data-ds=flat] .tiles{gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+html[data-ds=flat] .tiles .tile{border:0;border-right:1px solid var(--line);border-radius:0}
+html[data-ds=flat] tbody tr:nth-child(even) td{background:var(--sunk)}
+html[data-ds=flat] .input{border-width:0 0 2px;border-radius:0;background:transparent}
+html[data-ds=flat] .btn{border-radius:4px}
+html[data-ds=vivid] .bead-card{border:0;background:linear-gradient(135deg,var(--tone),color-mix(in srgb,var(--tone) 55%,#fff));color:#fff;box-shadow:0 10px 24px color-mix(in srgb,var(--tone) 30%,transparent)}
+html[data-ds=vivid] .bead-card::before{display:none}html[data-ds=vivid] .bead-card .bc-l,html[data-ds=vivid] .bead-card .bc-n,html[data-ds=vivid] .bead-card .chg,html[data-ds=vivid] .bead-card .small{color:#fff!important}
+html[data-ds=vivid] .bead{background:rgba(255,255,255,.22);box-shadow:none}
+html[data-ds=soft] .bead-card{border:0;border-radius:22px;background:color-mix(in srgb,var(--tone) 10%,var(--surface));box-shadow:0 10px 28px rgba(20,40,80,.08)}html[data-ds=soft] .bead-card::before{display:none}
+html[data-ds=bold] .bead-card::before{width:10px;background:var(--tone)}html[data-ds=bold] .bead-card .bc-v{font-size:27px}html[data-ds=bold] .bead-card{border-width:2px}
+html[data-ds=flat] .bead-card{box-shadow:none;border-radius:6px;border-top:3px solid var(--tone)}html[data-ds=flat] .bead-card::before{display:none}html[data-ds=flat] .bead{box-shadow:none}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
@@ -765,6 +819,7 @@ var ICON = {
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
   smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.6"/>',
   clip:'<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',
+  sticker:'<path d="M20 12a8 8 0 1 1-8-8h3a5 5 0 0 0 5 5z"/><path d="M15 4v2a3 3 0 0 0 3 3h2"/><path d="M8.5 13.5a4 4 0 0 0 6 0"/>',
   chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>',
   bell:'<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
@@ -2295,7 +2350,7 @@ function chatPhotoOf(id){ if (id === "owner") return state.settings.ownerPhoto; 
 function applyChat(sid, snap){
   var fresh = [];
   snap.docs.forEach(function(d){
-    var m = d.data(); if (!m || !m.c || !(m.text || m.img || m.file) || chats[d.id]) return;
+    var m = d.data(); if (!m || !m.c || !(m.text || m.img || m.file || m.stk) || chats[d.id]) return;
     m = clone(m); m.id = d.id; m.sid = sid; chats[d.id] = m;
     if (chatLoaded[sid] && m.f !== chatMe() && sid === state.id && chatCanSee(m)) fresh.push(m);
   });
@@ -2316,7 +2371,7 @@ function chatNotify(list){
   t.style.cursor = "pointer"; t.onclick = function(){ t.remove(); ui.chatC = m.c; if (route() === "chat") render(); else location.hash = "chat"; };
   clearTimeout(toastT); toastT = setTimeout(function(){ t.remove(); }, 8000);
 }
-function chatPreview(m){ return m.text || (m.img ? "📷 " + T("Picture") : m.file ? "📎 " + m.file.name : ""); }
+function chatPreview(m){ return m.text || (m.img ? "📷 " + T("Picture") : m.file ? "📎 " + m.file.name : m.stk ? "🙂 " + T("Sticker") : ""); }
 function chatTotalUnread(){ var n = chatUnread("all"); chatPeople().forEach(function(p){ n += chatUnread(chatKey(chatMe(), p.id)); }); return n; }
 function paintChatBadge(){
   var n = chatTotalUnread();
@@ -2346,7 +2401,7 @@ function chatMsgsHTML(c){
     var dk = dayKey(m.at), sep = "";
     if (dk !== last){ last = dk; sep = '<div class="chat-day" data-nt>' + esc(new Date(m.at).toLocaleDateString(LOC(), {weekday:"long", day:"numeric", month:"long"})) + '</div>'; }
     var mine = m.f === me, nm = m.fn || chatNameOf(m.f) || T("Someone");
-    return sep + '<div class="chat-m' + (mine ? " me" : "") + '">' + (mine ? "" : avHTML(nm, chatPhotoOf(m.f))) + '<div class="chat-b">' + (!mine && c === "all" ? '<b class="chat-who" data-nt>' + esc(nm) + '</b>' : "") + '' + (m.img ? '<button type="button" class="chat-img" data-act="chat-pic" data-v="' + esc(m.img) + '">' + imgTag(m.img, "", "") + '</button>' : "") + (m.file ? '<button type="button" class="chat-file" data-act="chat-file" data-v="' + esc(m.file.id) + '" data-id="' + esc(m.file.name) + '">' + ic("clip") + '<span><b data-nt>' + esc(m.file.name) + '</b><span class="small" data-nt>' + fileSize(m.file.size || 0) + '</span></span>' + ic("download") + '</button>' : "") + (m.text ? '<div class="chat-t" data-nt>' + esc(m.text) + '</div>' : "") + '<span class="chat-time" data-nt>' + fmtTime(m.at) + (mine ? " " + tickHTML(m) : "") + '</span></div></div>';
+    return sep + '<div class="chat-m' + (mine ? " me" : "") + '">' + (mine ? "" : avHTML(nm, chatPhotoOf(m.f))) + '<div class="chat-b' + (m.stk && !m.text ? " stk-b" : "") + '">' + (!mine && c === "all" ? '<b class="chat-who" data-nt>' + esc(nm) + '</b>' : "") + '' + (m.stk ? '<div class="chat-stk">' + stickerSVG(m.stk) + '</div>' : "") + (m.img ? '<button type="button" class="chat-img" data-act="chat-pic" data-v="' + esc(m.img) + '">' + imgTag(m.img, "", "") + '</button>' : "") + (m.file ? '<button type="button" class="chat-file" data-act="chat-file" data-v="' + esc(m.file.id) + '" data-id="' + esc(m.file.name) + '">' + ic("clip") + '<span><b data-nt>' + esc(m.file.name) + '</b><span class="small" data-nt>' + fileSize(m.file.size || 0) + '</span></span>' + ic("download") + '</button>' : "") + (m.text ? '<div class="chat-t" data-nt>' + esc(m.text) + '</div>' : "") + '<span class="chat-time" data-nt>' + fmtTime(m.at) + (mine ? " " + tickHTML(m) : "") + '</span></div></div>';
   }).join("");
 }
 function vChat(){
@@ -2357,7 +2412,7 @@ function vChat(){
   return (live ? "" : '<div class="banner"><span>' + T("Chat works when the shop is online with a shop code.") + '</span></div>') +
     '<section class="card chat' + (ui.chatC ? " has-c" : "") + '"><div class="chat-list" id="chat-list">' + chatListHTML() + '</div>' +
     '<div class="chat-thread">' + head + '<div class="chat-msgs" id="chat-msgs" data-c="' + esc(c) + '">' + chatMsgsHTML(c) + '</div>' +
-    '<form class="chat-f" data-form="chat-send" autocomplete="off">' + emojiPanel() + '<div class="chat-tools"><button type="button" class="icon-btn" data-act="chat-emoji" title="' + esc(T("Emoji")) + '" aria-label="' + esc(T("Emoji")) + '">' + ic("smile") + '</button><button type="button" class="icon-btn" data-act="chat-photo" title="' + esc(T("Send a picture")) + '" aria-label="' + esc(T("Send a picture")) + '">' + ic("camera") + '</button><button type="button" class="icon-btn" data-act="chat-attach" title="' + esc(T("Send a file")) + '" aria-label="' + esc(T("Send a file")) + '">' + ic("clip") + '</button></div><textarea class="input" id="chat-in" name="text" rows="1" maxlength="1000" data-input="chat-in" placeholder="' + esc(T("Type a message…")) + '">' + esc(ui.chatDraft || "") + '</textarea><button class="btn primary" type="submit" aria-label="' + esc(T("Send")) + '">' + ic("send") + '<span>' + T("Send") + '</span></button></form></div></section>';
+    '<form class="chat-f" data-form="chat-send" autocomplete="off">' + emojiPanel() + stickerPanel() + '<div class="chat-tools"><button type="button" class="icon-btn" data-act="chat-emoji" title="' + esc(T("Emoji")) + '" aria-label="' + esc(T("Emoji")) + '">' + ic("smile") + '</button><button type="button" class="icon-btn" data-act="chat-sticker" title="' + esc(T("Stickers")) + '" aria-label="' + esc(T("Stickers")) + '">' + ic("sticker") + '</button><button type="button" class="icon-btn" data-act="chat-photo" title="' + esc(T("Send a picture")) + '" aria-label="' + esc(T("Send a picture")) + '">' + ic("camera") + '</button><button type="button" class="icon-btn" data-act="chat-attach" title="' + esc(T("Send a file")) + '" aria-label="' + esc(T("Send a file")) + '">' + ic("clip") + '</button></div><textarea class="input" id="chat-in" name="text" rows="1" maxlength="1000" data-input="chat-in" placeholder="' + esc(T("Type a message…")) + '">' + esc(ui.chatDraft || "") + '</textarea><button class="btn primary" type="submit" aria-label="' + esc(T("Send")) + '">' + ic("send") + '<span>' + T("Send") + '</span></button></form></div></section>';
 }
 function chatScroll(force){ var el = $("#chat-msgs"); if (el && (force || el.scrollHeight - el.scrollTop - el.clientHeight < 160)) el.scrollTop = el.scrollHeight; }
 function paintChat(){
@@ -2418,6 +2473,37 @@ function typingText(c){
 function paintTyping(){ var el = $("#chat-typing"), ms = $("#chat-msgs"); if (!el || !ms) return; var t = typingText(ms.getAttribute("data-c")); el.textContent = t; el.hidden = !t; }
 setInterval(paintTyping, 2000);
 document.addEventListener("visibilitychange", function(){ if (!document.hidden) paintChat(); });
+
+/* chat stickers: Tanza's own little characters, drawn here */
+var STICKERS = [
+  ["hello","smile","#FFB547","Habari!"],["thanks","love","#FF7A9A","Asante!"],["ok","wink","#4CC38A","Sawa!"],["welcome","smile","#5AA9FF","Karibu!"],
+  ["congrats","laugh","#B07CFF","Hongera!"],["sorry","sad","#8FA3BF","Pole!"],["hurry","wow","#FF6B4A","Haraka!"],["arrived","smile","#2BB3A3","Nimefika"],
+  ["stock","wow","#F2A33A","Mzigo umefika"],["money","laugh","#3DBA5F","Pesa imeingia"],["out","sad","#E5534B","Imeisha!"],["price","think","#5B7CFA","Bei gani?"],
+  ["lunch","smile","#FFC94D","Chakula!"],["night","sleep","#3A4A8C","Usiku mwema"],["morning","smile","#FF9F43","Habari za asubuhi"],["lol","laugh","#FF5FA2","Hahaha!"]
+];
+function stickerSVG(k){
+  var s = STICKERS.find(function(x){ return x[0] === k; }); if (!s) return "";
+  var f = s[1], c = s[2], eyes, mouth, extra = "";
+  var E = function(x){ return '<ellipse cx="' + x + '" cy="52" rx="5" ry="7" fill="#1d2433"/><circle cx="' + (x + 1.6) + '" cy="49.5" r="1.8" fill="#fff"/>'; };
+  eyes = E(46) + E(74);
+  mouth = '<path d="M47 70q13 12 26 0" stroke="#1d2433" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  if (f === "laugh"){ eyes = '<path d="M40 53q6-8 12 0M68 53q6-8 12 0" stroke="#1d2433" stroke-width="4" fill="none" stroke-linecap="round"/>'; mouth = '<path d="M44 66h32q-2 16-16 16t-16-16z" fill="#1d2433"/><path d="M50 76q10 6 20 0" fill="#ff6f7d"/>'; }
+  if (f === "wink"){ eyes = E(46) + '<path d="M68 53q6-6 12 0" stroke="#1d2433" stroke-width="4" fill="none" stroke-linecap="round"/>'; }
+  if (f === "sad"){ mouth = '<path d="M48 76q12-10 24 0" stroke="#1d2433" stroke-width="4" fill="none" stroke-linecap="round"/>'; extra = '<path d="M80 58q4 8 0 12q-4-4 0-12z" fill="#7fd3ff"/>'; }
+  if (f === "wow"){ mouth = '<ellipse cx="60" cy="74" rx="7" ry="9" fill="#1d2433"/>'; }
+  if (f === "love"){ eyes = '<path d="M46 58l-7-7a4.5 4.5 0 0 1 7-6 4.5 4.5 0 0 1 7 6zM74 58l-7-7a4.5 4.5 0 0 1 7-6 4.5 4.5 0 0 1 7 6z" fill="#e8344e"/>'; }
+  if (f === "think"){ mouth = '<path d="M50 74h18" stroke="#1d2433" stroke-width="4" stroke-linecap="round"/>'; extra = '<text x="88" y="34" font-size="22" font-weight="800" fill="#1d2433" font-family="system-ui,sans-serif">?</text>'; }
+  if (f === "sleep"){ eyes = '<path d="M40 53q6 5 12 0M68 53q6 5 12 0" stroke="#1d2433" stroke-width="4" fill="none" stroke-linecap="round"/>'; mouth = '<circle cx="60" cy="72" r="4" fill="#1d2433"/>'; extra = '<text x="84" y="32" font-size="16" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">z z</text>'; }
+  var cheeks = '<ellipse cx="38" cy="64" rx="6" ry="4" fill="#fff" opacity=".35"/><ellipse cx="82" cy="64" rx="6" ry="4" fill="#fff" opacity=".35"/>';
+  var label = s[3], fs = label.length > 12 ? 13 : 16;
+  return '<svg class="stk" viewBox="0 0 120 120" role="img" aria-label="' + esc(label) + '"><circle cx="60" cy="56" r="40" fill="' + c + '" stroke="#fff" stroke-width="5"/>' + cheeks + eyes + mouth + extra +
+    '<rect x="' + (60 - (label.length * fs * 0.32) - 8) + '" y="92" rx="11" width="' + (label.length * fs * 0.64 + 16) + '" height="24" fill="#fff" stroke="' + c + '" stroke-width="3"/><text x="60" y="' + (fs > 13 ? 110 : 109) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#1d2433" font-family="system-ui,sans-serif">' + esc(label) + '</text></svg>';
+}
+function stickerPanel(){ return '<div class="emoji-p stk-p" id="stk-p" hidden>' + STICKERS.map(function(s){ return '<button type="button" data-sticker="' + s[0] + '" title="' + esc(s[3]) + '">' + stickerSVG(s[0]) + '</button>'; }).join("") + '</div>'; }
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-sticker]"); if (b){ var p = $("#stk-p"); if (p) p.hidden = true; chatPost({stk:b.getAttribute("data-sticker")}); return; }
+  var p2 = $("#stk-p"); if (p2 && !p2.hidden && !ev.target.closest("#stk-p") && !ev.target.closest("[data-act=chat-sticker]")) p2.hidden = true;
+});
 
 /* chat: emoji, pictures and files */
 var EMOJI = "😀 😁 😂 🤣 😊 😍 😘 😎 🤔 😮 😢 😭 😡 🙏 👍 👎 👌 👏 🙌 💪 🤝 👋 ❤️ 💔 🔥 ⭐ 🎉 ✅ ❌ ⚠️ 💰 💵 🛒 📦 🧾 📞 ⏰ 🚚 🍞 🥤 🍚 🧴 ☕ 🌙 ☀️ 🌧️ 😴 🤒 🏃 🙂 😅 😉 🤗 🥳 😇 🤞 ✌️ 👀 💯".split(" ");
@@ -2772,7 +2858,7 @@ function effectiveDark(){
 function applyTheme(){
   var root = document.documentElement, dark = effectiveDark(), a = ACCENTS[state.settings.accent] || ACCENTS.shoppro, v = dark ? a.d : a.l;
   root.classList.add("forced"); root.classList.toggle("app-dark", dark); root.classList.toggle("app-light", !dark);
-  root.setAttribute("data-skin", prefs.theme || state.settings.theme || "system"); applySize(); applyBg();
+  root.setAttribute("data-skin", prefs.theme || state.settings.theme || "system"); root.setAttribute("data-ds", prefs.ds || "classic"); applySize(); applyBg();
   root.style.setProperty("--accent", v[0]); root.style.setProperty("--accent-soft", v[1]); root.style.setProperty("--accent-ink", v[2]);
 }
 if (mq && mq.addEventListener) mq.addEventListener("change", applyTheme);
@@ -4089,12 +4175,14 @@ function dashApply(html){
   var wrap = document.createElement("div"); wrap.className = "dash-wrap" + (d.layout === "compact" ? " compact" : ""); wrap.appendChild(c);
   return wrap.outerHTML;
 }
+var DS_STYLES = [["classic","Classic"],["vivid","Colourful"],["soft","Soft and round"],["bold","Bold headers"],["flat","Clean and flat"]];
 function openDashSheet(){
   var d = dashPrefs(), o = $(".dash-ov");
   if (!o){ closeModal(false, true); o = document.createElement("div"); o.className = "overlay more-ov dash-ov"; document.body.appendChild(o); }
   o.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(T("Customize dashboard")) + '"><div class="sheet-h"><b>' + T("Customize dashboard") + '</b><button type="button" class="icon-btn" data-act="modal-close" aria-label="Close">' + ic("x") + '</button></div>' +
     '<div class="sheet-sec"><label>' + T("Show on dashboard") + '</label><div class="dash-toggles">' + DASH_PARTS.map(function(x){ var on = !d.hide[x[0]]; return '<button type="button" class="dash-tog' + (on ? " on" : "") + '" data-act="dash-show" data-v="' + x[0] + '" aria-pressed="' + on + '"><span class="tick">' + (on ? ic("check") : "") + '</span><span>' + T(x[1]) + '</span></button>'; }).join("") + '</div></div>' +
     '<div class="sheet-sec"><label>' + T("Layout") + '</label><div class="seg">' + [["detailed", "Detailed"], ["compact", "Compact"]].map(function(x){ return '<button type="button" class="' + (d.layout === x[0] ? "on" : "") + '" data-act="dash-layout" data-v="' + x[0] + '">' + T(x[1]) + '</button>'; }).join("") + '</div></div>' +
+    '<div class="sheet-sec"><label>' + T("Style for dashboard, reports and forms") + '</label><div class="ds-pick">' + DS_STYLES.map(function(x){ var on = (prefs.ds || "classic") === x[0]; return '<button type="button" class="ds-opt' + (on ? " on" : "") + '" data-act="dash-style" data-v="' + x[0] + '" aria-pressed="' + on + '"><span class="ds-prev ds-' + x[0] + '"><i></i><i></i><i></i><b></b></span><span>' + T(x[1]) + '</span></button>'; }).join("") + '</div></div>' +
     '<div class="sheet-sec"><label>' + T("Theme") + '</label>' + skinPicker() + '</div>' +
     '<div class="sheet-sec"><label>' + T("Colour") + '</label>' + swatchesHTML(state.settings.accent, "pick-accent") + '</div>' +
     '<div class="sheet-sec"><label>' + T("Background") + '</label>' + bgPicker() + '</div>' +
@@ -4469,7 +4557,8 @@ document.addEventListener("click", function(ev){
     case "debt-pay": debtPayForm(t.getAttribute("data-name")); return;
     case "chat-open": ui.chatC = v; render(); return;
     case "chat-list": ui.chatC = ""; render(); return;
-    case "chat-emoji": var ep = $("#emoji-p"); if (ep) ep.hidden = !ep.hidden; return;
+    case "chat-emoji": var ep = $("#emoji-p"); if (ep) ep.hidden = !ep.hidden; var sp0 = $("#stk-p"); if (sp0) sp0.hidden = true; return;
+    case "chat-sticker": var sp = $("#stk-p"); if (sp) sp.hidden = !sp.hidden; var ep0 = $("#emoji-p"); if (ep0) ep0.hidden = true; return;
     case "chat-photo": chatPickPhoto(); return;
     case "chat-attach": chatPickFile(); return;
     case "chat-pic": chatPicView(v); return;
@@ -4483,6 +4572,7 @@ document.addEventListener("click", function(ev){
     case "shift-more": ui.shiftN = (ui.shiftN || 30) + 50; render(); return;
     case "dash-custom": ev.preventDefault(); openDashSheet(); return;
     case "dash-show": ev.preventDefault(); var dd = dashPrefs(); dd.hide[v] = !dd.hide[v]; prefs.dash = dd; savePrefs(); render(); return;
+    case "dash-style": ev.preventDefault(); prefs.ds = v; savePrefs(); applyTheme(); render(); openDashSheet(); return;
     case "dash-layout": ev.preventDefault(); var dl = dashPrefs(); dl.layout = v; prefs.dash = dl; savePrefs(); render(); return;
     case "dash-reset": ev.preventDefault(); prefs.dash = {hide:{}, layout:"detailed"}; savePrefs(); render(); return;
     case "rep-range": ui.repRange = v; if (v === "custom" && !ui.repFrom){ ui.repFrom = dayKey(addDays(new Date(), -6)); ui.repTo = dayKey(new Date()); } render(); return;
