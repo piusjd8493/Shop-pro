@@ -694,6 +694,27 @@ body.has-bg .top h1,body.has-bg .top .sub{text-shadow:0 1px 2px color-mix(in srg
 @media (max-width:700px){.shift-tbl thead{display:none}.shift-tbl,.shift-tbl tbody{display:block}.shift-tbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:12px 14px;border-bottom:1px solid var(--line)}.shift-tbl td{border:0!important;padding:0!important}
 .shift-tbl td:nth-child(1){font-weight:600}.shift-tbl td:nth-child(2){color:var(--muted);font-size:13px}.shift-tbl td:nth-child(5){margin-left:auto;font-weight:700}.shift-tbl td:nth-child(3){flex-basis:auto;order:2}.shift-tbl td:nth-child(4){order:3}.shift-tbl td:nth-child(4)::before{content:"– "}.shift-tbl td:nth-child(6){order:5;flex:1 1 100%}.shift-tbl td:nth-child(7){order:4;margin-left:auto}
 .shift-tbl td:nth-child(3)::after{content:""}.shift-tbl tr::after{content:"";order:1;flex-basis:100%}}
+
+/* chat extras + calls */
+.chat-f{position:relative;flex-wrap:nowrap}
+.chat-tools{display:flex;gap:2px}.chat-tools .icon-btn{width:40px;height:44px}
+.emoji-p{position:absolute;bottom:calc(100% + 6px);left:8px;right:8px;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px;max-height:220px;overflow-y:auto;z-index:5}
+.emoji-p[hidden]{display:none}.emoji-p button{border:0;background:none;font-size:24px;padding:4px;border-radius:8px;cursor:pointer}.emoji-p button:hover{background:var(--sunk)}
+.chat-img{display:block;border:0;padding:0;background:none;cursor:zoom-in;margin:2px 0}.chat-img img{display:block;max-width:240px;max-height:260px;border-radius:10px}
+.chat-file{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;text-align:left;max-width:260px}
+.chat-m.me .chat-file{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)}
+.chat-file svg{width:18px;height:18px;flex:0 0 auto}.chat-file b{display:block;word-break:break-all;font-size:13.5px}
+.chat-full{max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:10px}
+.call-btn svg,.tel-btn svg{width:18px;height:18px}
+.call-ov{position:fixed;inset:0;z-index:20000;background:rgba(10,20,50,.86);display:flex;align-items:center;justify-content:center;padding:20px}
+.call-card{background:linear-gradient(160deg,#1E3FA8,#0F2466);color:#fff;border-radius:24px;padding:30px 24px;width:min(360px,100%);display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center}
+.call-card .avatar{width:96px;height:96px;font-size:34px;margin-bottom:6px}.call-nm{font-size:22px}.call-st{opacity:.85;min-height:22px}
+.call-btns{display:flex;gap:18px;margin-top:18px;justify-content:center;flex-wrap:wrap}
+.call-b{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.call-b svg{width:58px;height:58px;padding:16px;border-radius:50%;background:rgba(255,255,255,.16);box-sizing:border-box}
+.call-b.on svg{background:#fff;color:#0F2466}.call-b.yes svg{background:#1F9D55}.call-b.no svg{background:#D64545}.call-b.no svg{transform:rotate(135deg)}
+@media (max-width:820px){.call-btn span{display:none}.chat-tools .icon-btn{width:36px}}
+.tick{font-size:11px;letter-spacing:-3px;margin-left:3px;opacity:.85}.tick.read{color:#7FD3FF;opacity:1;font-weight:700}.chat-typing{color:var(--accent);font-style:italic}.chat-typing[hidden]{display:none}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
@@ -738,6 +759,11 @@ var ICON = {
   set:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
   pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  tel:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.6"/>',
+  clip:'<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',
   chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>',
   bell:'<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
@@ -828,7 +854,7 @@ try { cart = JSON.parse(localStorage.getItem(LS_CART) || "[]") || []; } catch(e)
 /* ---------- language ---------- */
 var prefs = {}; try { prefs = JSON.parse(localStorage.getItem("duka-prefs") || "{}") || {}; } catch(e){ prefs = {}; }
 function savePrefs(){ try { localStorage.setItem("duka-prefs", JSON.stringify(prefs)); } catch(e){} }
-var SW = {"Subscription":"Usajili","Team today":"Timu ya leo","All sales today":"Mauzo yote ya leo","All workers":"Wafanyakazi wote","Customize dashboard":"Panga dashibodi","Show on dashboard":"Onyesha kwenye dashibodi","Layout":"Mpangilio","Detailed":"Kwa kina","Compact":"Kwa ufupi","Reset":"Rudisha kama awali","Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
+var SW = {"Save picture":"Hifadhi picha","Subscription":"Usajili","Team today":"Timu ya leo","All sales today":"Mauzo yote ya leo","All workers":"Wafanyakazi wote","Customize dashboard":"Panga dashibodi","Show on dashboard":"Onyesha kwenye dashibodi","Layout":"Mpangilio","Detailed":"Kwa kina","Compact":"Kwa ufupi","Reset":"Rudisha kama awali","Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
 "Add to sale":"Ongeza kwenye mauzo","Or amount of money":"Au kiasi cha pesa","Type the quantity or tap one of the buttons.":"Andika kiasi au gusa moja ya vitufe.","item":"bidhaa","items":"bidhaa","More":"Zaidi","Shop code":"Namba ya duka","Small":"Ndogo",
 "Back":"Rudi","products":"bidhaa","owes":"anadaiwa","piece":"kipande","kilogram":"kilo","gram":"gramu","litre":"lita","millilitre":"mililita","packet":"pakiti","bottle":"chupa","box":"boksi","bag":"mfuko","bar":"kipande cha sabuni","tin":"kopo","tray":"trei","roll":"roli","can":"kopo","jar":"chupa ya mdomo mpana","12 pieces":"vipande 12","pair":"jozi","metre":"mita","500 sheets":"karatasi 500","bale":"robota","cup":"kikombe","lorry trip":"safari ya lori",
 "Good morning":"Habari za asubuhi","Good afternoon":"Habari za mchana","Good evening":"Habari za jioni","Today's takings":"Mapato ya leo","sales":"mauzo","sale":"mauzo","vs yesterday":"ukilinganisha na jana","Receive stock":"Pokea mzigo","Reports":"Ripoti","of a usual day":"ya siku ya kawaida","Your shop":"Duka lako","days":"siku","Sales":"Mauzo","Profit":"Faida","owed":"deni","Money coming in":"Pesa zinazoingia","Average per day":"Wastani kwa siku","Latest receipts":"Risiti za karibuni","Best sellers":"Zinazouzwa zaidi","OPEN":"WAZI","OFFLINE":"NJE YA MTANDAO","Saved for everyone":"Imehifadhiwa kwa wote","Saved on this device only":"Imehifadhiwa kwenye kifaa hiki tu","on duty now":"kazini sasa","low on stock":"bidhaa chache","customers owe":"wateja wanadaiwa",
@@ -1449,6 +1475,9 @@ function subscribeShop(sid){
   KINDS.forEach(function(kind){
     subs[sid].push(db.collection("shops/" + sid + "/" + kind).onSnapshot(function(snap){ applyKind(sid, kind, snapDocs(snap)); scheduleRender(); }, function(){ }));
   });
+  subs[sid].push(db.collection("shops/" + sid + "/chatSeen").onSnapshot(function(snap){ applySeen(sid, snap); }, function(){ }));
+  subs[sid].push(db.collection("shops/" + sid + "/typing").onSnapshot(function(snap){ applyTyping(sid, snap); }, function(){ }));
+  subs[sid].push(db.collection("shops/" + sid + "/calls").orderBy("at", "desc").limit(15).onSnapshot(function(snap){ applyCalls(sid, snap); }, function(){ }));
   subs[sid].push(db.collection("shops/" + sid + "/chat").orderBy("at", "desc").limit(400).onSnapshot(function(snap){ applyChat(sid, snap); }, function(){ }));
   subs[sid].push(db.collection("shops/" + sid + "/log").orderBy("d", "desc").limit(14).onSnapshot(function(snap){ applyLog(sid, snap); }, function(){ }));
 }
@@ -2172,34 +2201,35 @@ function chatPeople(){
 function chatList(c){ return Object.keys(chats).map(function(k){ return chats[k]; }).filter(function(m){ return m.sid === state.id && chatCanSee(m) && (!c || m.c === c); }).sort(function(a, b){ return a.at < b.at ? -1 : 1; }); }
 function chatReadKey(){ return "tz-chat-read|" + state.id + "|" + chatMe(); }
 function chatRead(){ try { return JSON.parse(localStorage.getItem(chatReadKey()) || "{}"); } catch(e){ return {}; } }
-function chatMarkRead(c){ var r = chatRead(); r[c] = Date.now(); try { localStorage.setItem(chatReadKey(), JSON.stringify(r)); } catch(e){} }
+function chatMarkRead(c){ var r = chatRead(); r[c] = Date.now(); try { localStorage.setItem(chatReadKey(), JSON.stringify(r)); } catch(e){} if (!document.hidden) chatReadWrite(c); }
 function chatUnread(c){ var r = chatRead(), me = chatMe(); return chatList(c).filter(function(m){ return m.f !== me && new Date(m.at).getTime() > (r[m.c] || 0); }).length; }
 function chatNameOf(id){ if (id === "owner") return state.settings.owner || T("Owner"); var w = state.staff.find(function(s){ return s.id === id; }); return w ? w.name : ""; }
 function chatPhotoOf(id){ if (id === "owner") return state.settings.ownerPhoto; var w = state.staff.find(function(s){ return s.id === id; }); return w && w.photo; }
 function applyChat(sid, snap){
   var fresh = [];
   snap.docs.forEach(function(d){
-    var m = d.data(); if (!m || !m.c || !m.text || chats[d.id]) return;
+    var m = d.data(); if (!m || !m.c || !(m.text || m.img || m.file) || chats[d.id]) return;
     m = clone(m); m.id = d.id; m.sid = sid; chats[d.id] = m;
     if (chatLoaded[sid] && m.f !== chatMe() && sid === state.id && chatCanSee(m)) fresh.push(m);
   });
   chatLoaded[sid] = true;
   if (fresh.length) chatNotify(fresh);
-  paintChat(); paintChatBadge();
+  paintChat(); paintChatBadge(); chatDelivered();
 }
 function chatNotify(list){
   var m = list[list.length - 1], viewing = route() === "chat" && (ui.chatC || "all") === m.c && !document.hidden;
   if (viewing) return;
   var nm = (m.fn || chatNameOf(m.f) || T("Someone")) + (m.c === "all" ? " · " + T("Everyone") : "");
-  beep(false); phoneAlert(nm, m.text);
+  var mt = chatPreview(m); beep(false); phoneAlert(nm, mt);
   var t = $(".toast");
   if (!t){ t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
   t.className = "toast upd-toast chat-toast";
   t.innerHTML = ic("chat") + ' <b data-nt></b><br><span data-nt class="ttext"></span>';
-  t.querySelector("b").textContent = nm; t.querySelector(".ttext").textContent = m.text.length > 120 ? m.text.slice(0, 120) + "…" : m.text;
+  t.querySelector("b").textContent = nm; t.querySelector(".ttext").textContent = mt.length > 120 ? mt.slice(0, 120) + "…" : mt;
   t.style.cursor = "pointer"; t.onclick = function(){ t.remove(); ui.chatC = m.c; if (route() === "chat") render(); else location.hash = "chat"; };
   clearTimeout(toastT); toastT = setTimeout(function(){ t.remove(); }, 8000);
 }
+function chatPreview(m){ return m.text || (m.img ? "📷 " + T("Picture") : m.file ? "📎 " + m.file.name : ""); }
 function chatTotalUnread(){ var n = chatUnread("all"); chatPeople().forEach(function(p){ n += chatUnread(chatKey(chatMe(), p.id)); }); return n; }
 function paintChatBadge(){
   var n = chatTotalUnread();
@@ -2214,7 +2244,7 @@ function chatConvos(){
 function chatListHTML(){
   var cur = ui.chatC || "all";
   return chatConvos().map(function(c){
-    var last = c.last ? (c.last.f === chatMe() ? T("You") + ": " : (c.group ? (c.last.fn || chatNameOf(c.last.f)) + ": " : "")) + c.last.text : c.sub;
+    var last = c.last ? (c.last.f === chatMe() ? T("You") + ": " : (c.group ? (c.last.fn || chatNameOf(c.last.f)) + ": " : "")) + chatPreview(c.last) : c.sub;
     return '<button type="button" class="chat-c' + (c.k === cur ? " on" : "") + '" data-act="chat-open" data-v="' + esc(c.k) + '">' +
       (c.group ? '<span class="avatar grp">' + ic("staff") + '</span>' : avHTML(c.name, c.photo, c.on ? "on" : "")) +
       '<span class="grow"><b' + (c.group ? "" : " data-nt") + '>' + esc(c.name) + '</b><span class="small chat-last" data-nt>' + esc(last) + '</span></span>' +
@@ -2229,18 +2259,18 @@ function chatMsgsHTML(c){
     var dk = dayKey(m.at), sep = "";
     if (dk !== last){ last = dk; sep = '<div class="chat-day" data-nt>' + esc(new Date(m.at).toLocaleDateString(LOC(), {weekday:"long", day:"numeric", month:"long"})) + '</div>'; }
     var mine = m.f === me, nm = m.fn || chatNameOf(m.f) || T("Someone");
-    return sep + '<div class="chat-m' + (mine ? " me" : "") + '">' + (mine ? "" : avHTML(nm, chatPhotoOf(m.f))) + '<div class="chat-b">' + (!mine && c === "all" ? '<b class="chat-who" data-nt>' + esc(nm) + '</b>' : "") + '<div class="chat-t" data-nt>' + esc(m.text) + '</div><span class="chat-time" data-nt>' + fmtTime(m.at) + (m.pend ? " · …" : "") + '</span></div></div>';
+    return sep + '<div class="chat-m' + (mine ? " me" : "") + '">' + (mine ? "" : avHTML(nm, chatPhotoOf(m.f))) + '<div class="chat-b">' + (!mine && c === "all" ? '<b class="chat-who" data-nt>' + esc(nm) + '</b>' : "") + '' + (m.img ? '<button type="button" class="chat-img" data-act="chat-pic" data-v="' + esc(m.img) + '">' + imgTag(m.img, "", "") + '</button>' : "") + (m.file ? '<button type="button" class="chat-file" data-act="chat-file" data-v="' + esc(m.file.id) + '" data-id="' + esc(m.file.name) + '">' + ic("clip") + '<span><b data-nt>' + esc(m.file.name) + '</b><span class="small" data-nt>' + fileSize(m.file.size || 0) + '</span></span>' + ic("download") + '</button>' : "") + (m.text ? '<div class="chat-t" data-nt>' + esc(m.text) + '</div>' : "") + '<span class="chat-time" data-nt>' + fmtTime(m.at) + (mine ? " " + tickHTML(m) : "") + '</span></div></div>';
   }).join("");
 }
 function vChat(){
   var c = ui.chatC || "all", conv = chatConvos().find(function(x){ return x.k === c; });
   if (!conv){ c = "all"; ui.chatC = ""; conv = chatConvos()[0]; }
   if (route() === "chat") chatMarkRead(c);
-  var head = '<div class="chat-h"><button type="button" class="icon-btn chat-back" data-act="chat-list" aria-label="Back">' + ic("back") + '</button>' + (conv.group ? '<span class="avatar grp">' + ic("staff") + '</span>' : avHTML(conv.name, conv.photo, conv.on ? "on" : "")) + '<div class="grow"><b' + (conv.group ? "" : " data-nt") + '>' + esc(conv.name) + '</b><div class="small">' + (conv.group ? T("Everyone in the shop sees these messages") : T("Only you two see this chat")) + '</div></div></div>';
+  var head = '<div class="chat-h"><button type="button" class="icon-btn chat-back" data-act="chat-list" aria-label="Back">' + ic("back") + '</button>' + (conv.group ? '<span class="avatar grp">' + ic("staff") + '</span>' : avHTML(conv.name, conv.photo, conv.on ? "on" : "")) + '<div class="grow"><b' + (conv.group ? "" : " data-nt") + '>' + esc(conv.name) + '</b><div class="small">' + (conv.group ? T("Everyone in the shop sees these messages") : T("Only you two see this chat")) + '</div><div class="small chat-typing" id="chat-typing" data-nt hidden></div></div>' + (conv.group ? "" : (function(){ var oth = c.split("~").filter(function(x){ return x !== chatMe(); })[0] || "", ph = phoneOf(oth); return '<button type="button" class="btn call-btn" data-act="call-start" data-v="' + esc(oth) + '" title="' + esc(T("Voice call in the app")) + '">' + ic("phone") + '<span>' + T("Call") + '</span></button>' + (ph ? '<a class="btn icon-btn tel-btn" href="' + esc(telHref(ph)) + '" title="' + esc(T("Phone call")) + '" aria-label="' + esc(T("Phone call")) + '">' + ic("tel") + '</a>' : ""); })()) + '</div>';
   return (live ? "" : '<div class="banner"><span>' + T("Chat works when the shop is online with a shop code.") + '</span></div>') +
     '<section class="card chat' + (ui.chatC ? " has-c" : "") + '"><div class="chat-list" id="chat-list">' + chatListHTML() + '</div>' +
     '<div class="chat-thread">' + head + '<div class="chat-msgs" id="chat-msgs" data-c="' + esc(c) + '">' + chatMsgsHTML(c) + '</div>' +
-    '<form class="chat-f" data-form="chat-send" autocomplete="off"><textarea class="input" id="chat-in" name="text" rows="1" maxlength="1000" data-input="chat-in" placeholder="' + esc(T("Type a message…")) + '">' + esc(ui.chatDraft || "") + '</textarea><button class="btn primary" type="submit" aria-label="' + esc(T("Send")) + '">' + ic("send") + '<span>' + T("Send") + '</span></button></form></div></section>';
+    '<form class="chat-f" data-form="chat-send" autocomplete="off">' + emojiPanel() + '<div class="chat-tools"><button type="button" class="icon-btn" data-act="chat-emoji" title="' + esc(T("Emoji")) + '" aria-label="' + esc(T("Emoji")) + '">' + ic("smile") + '</button><button type="button" class="icon-btn" data-act="chat-photo" title="' + esc(T("Send a picture")) + '" aria-label="' + esc(T("Send a picture")) + '">' + ic("camera") + '</button><button type="button" class="icon-btn" data-act="chat-attach" title="' + esc(T("Send a file")) + '" aria-label="' + esc(T("Send a file")) + '">' + ic("clip") + '</button></div><textarea class="input" id="chat-in" name="text" rows="1" maxlength="1000" data-input="chat-in" placeholder="' + esc(T("Type a message…")) + '">' + esc(ui.chatDraft || "") + '</textarea><button class="btn primary" type="submit" aria-label="' + esc(T("Send")) + '">' + ic("send") + '<span>' + T("Send") + '</span></button></form></div></section>';
 }
 function chatScroll(force){ var el = $("#chat-msgs"); if (el && (force || el.scrollHeight - el.scrollTop - el.clientHeight < 160)) el.scrollTop = el.scrollHeight; }
 function paintChat(){
@@ -2262,6 +2292,224 @@ function chatSend(text){
   db.doc("shops/" + sid + "/chat/" + m.id).set(m).then(function(){ if (chats[m.id]) delete chats[m.id].pend; paintChat(); }).catch(function(){ toast(T("Message not sent. Check the internet and try again.")); });
   return true;
 }
+
+/* chat: sent / delivered / read ticks and "typing…" */
+var chatSeen = {}, typingNow = {}, typingSent = 0, seenSent = {};
+function applySeen(sid, snap){ if (sid !== state.id) return; snap.docs.forEach(function(d){ chatSeen[d.id] = d.data() || {}; }); paintChat(); }
+function applyTyping(sid, snap){
+  if (sid !== state.id) return;
+  snap.docChanges ? snap.docChanges().forEach(function(ch){ var d = ch.doc.data() || {}; if (ch.doc.id === chatMe()) return; typingNow[ch.doc.id] = d.c ? {c:d.c, t:Date.now(), n:d.n || ""} : null; }) : null;
+  paintTyping();
+}
+function chatMembers(c){ if (c !== "all") return c.split("~"); return ["owner"].concat(state.staff.filter(function(w){ return w.active !== false; }).map(function(w){ return w.id; })); }
+function msgState(m){
+  if (m.pend) return "pend";
+  var others = chatMembers(m.c).filter(function(x){ return x !== m.f; }); if (!others.length) return "sent";
+  var rd = others.every(function(o){ var s = chatSeen[o]; return s && s.r && s.r[m.c] && s.r[m.c] >= m.at; });
+  if (rd) return "read";
+  var dv = others.every(function(o){ var s = chatSeen[o]; return s && s.d && s.d[m.c] && s.d[m.c] >= m.at; });
+  return dv ? "deliv" : "sent";
+}
+function tickHTML(m){ var st = msgState(m); return st === "pend" ? '<span class="tick" title="' + esc(T("Sending…")) + '">🕓</span>' : '<span class="tick ' + st + '" title="' + esc(T(st === "read" ? "Read" : st === "deliv" ? "Delivered" : "Sent")) + '">' + (st === "sent" ? "✓" : "✓✓") + '</span>'; }
+function seenWrite(kind, c, at){
+  if (!db || !live || !at) return; var me = chatMe(), k = kind + "|" + c, cur = (chatSeen[me] && chatSeen[me][kind] && chatSeen[me][kind][c]) || "";
+  if (at <= cur || at <= (seenSent[k] || "")) return; seenSent[k] = at;
+  var o = {}; o[kind] = {}; o[kind][c] = at;
+  db.doc("shops/" + state.id + "/chatSeen/" + me).update(o);
+}
+function chatDelivered(){ var me = chatMe(), last = {}; chatList().forEach(function(m){ if (m.f !== me && !m.pend && (!last[m.c] || m.at > last[m.c])) last[m.c] = m.at; }); Object.keys(last).forEach(function(c){ seenWrite("d", c, last[c]); }); }
+function chatReadWrite(c){ var me = chatMe(), l = chatList(c).filter(function(m){ return m.f !== me; }), at = l.length ? l[l.length - 1].at : ""; if (at){ seenWrite("d", c, at); seenWrite("r", c, at); } }
+function typingPing(){
+  if (!db || !live) return; var n = Date.now(); if (n - typingSent < 3000) return; typingSent = n;
+  db.doc("shops/" + state.id + "/typing/" + chatMe()).set({c:ui.chatC || "all", n:meName(), at:n});
+}
+function typingStop(){ if (!db || !live || !typingSent) return; typingSent = 0; db.doc("shops/" + state.id + "/typing/" + chatMe()).set({c:"", at:Date.now()}); }
+function typingText(c){
+  var n = Date.now(), who = Object.keys(typingNow).filter(function(k){ var x = typingNow[k]; return x && x.c === c && n - x.t < 7000 && chatCanSee({c:c}); }).map(function(k){ return chatNameOf(k) || typingNow[k].n; });
+  return who.length ? (c === "all" ? who.join(", ") + " " : "") + T("is typing…") : "";
+}
+function paintTyping(){ var el = $("#chat-typing"), ms = $("#chat-msgs"); if (!el || !ms) return; var t = typingText(ms.getAttribute("data-c")); el.textContent = t; el.hidden = !t; }
+setInterval(paintTyping, 2000);
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) paintChat(); });
+
+/* chat: emoji, pictures and files */
+var EMOJI = "😀 😁 😂 🤣 😊 😍 😘 😎 🤔 😮 😢 😭 😡 🙏 👍 👎 👌 👏 🙌 💪 🤝 👋 ❤️ 💔 🔥 ⭐ 🎉 ✅ ❌ ⚠️ 💰 💵 🛒 📦 🧾 📞 ⏰ 🚚 🍞 🥤 🍚 🧴 ☕ 🌙 ☀️ 🌧️ 😴 🤒 🏃 🙂 😅 😉 🤗 🥳 😇 🤞 ✌️ 👀 💯".split(" ");
+function emojiPanel(){ return '<div class="emoji-p" id="emoji-p" hidden>' + EMOJI.map(function(e){ return '<button type="button" data-emoji="' + e + '">' + e + '</button>'; }).join("") + '</div>'; }
+function insertAtCursor(el, s){ var a = el.selectionStart != null ? el.selectionStart : el.value.length, b = el.selectionEnd != null ? el.selectionEnd : el.value.length; el.value = el.value.slice(0, a) + s + el.value.slice(b); el.selectionStart = el.selectionEnd = a + s.length; ui.chatDraft = el.value; }
+document.addEventListener("click", function(ev){
+  var e = ev.target.closest("[data-emoji]"); if (e){ var ta = $("#chat-in"); if (ta){ insertAtCursor(ta, e.getAttribute("data-emoji")); if (window.matchMedia && matchMedia("(pointer:fine)").matches) ta.focus(); } return; }
+  var p = $("#emoji-p"); if (p && !p.hidden && !ev.target.closest("#emoji-p") && !ev.target.closest("[data-act=chat-emoji]")) p.hidden = true;
+});
+function chatPost(extra){
+  if (!live || !db){ toast(T("Chat works when the shop is online with a shop code.")); return; }
+  var m = Object.assign({id:uid(), at:new Date().toISOString(), f:chatMe(), fn:meName(), c:ui.chatC || "all", text:"", by:myId || ""}, extra);
+  var sid = state.id, l = clone(m); l.sid = sid; l.pend = true; chats[m.id] = l; paintChat(); chatScroll(true);
+  db.doc("shops/" + sid + "/chat/" + m.id).set(m).then(function(){ if (chats[m.id]) delete chats[m.id].pend; paintChat(); }).catch(function(){ toast(T("Message not sent. Check the internet and try again.")); });
+}
+async function chatPickPhoto(){ var id = await pickImage(1280); if (id) chatPost({img:id}); }
+var FILE_MAX = 700 * 1024;
+function fileSize(n){ return n < 1024 ? n + " B" : n < 1048576 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
+function chatPickFile(){
+  if (!live || !db){ toast(T("Chat works when the shop is online with a shop code.")); return; }
+  var inp = document.createElement("input"); inp.type = "file"; inp.style.display = "none"; document.body.appendChild(inp);
+  inp.onchange = function(){
+    var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+    if (/^image\/(png|jpe?g|webp|gif)$/.test(f.type)){ shrinkImage(f, 1280).then(function(b){ return assetsApi.upload(b, {type:b.type || "image/jpeg"}); }).then(function(r){ chatPost({img:r.id}); }).catch(function(){ toast(T("The picture was not sent. Try again.")); }); return; }
+    if (f.size > FILE_MAX){ toast(T("That file is too big. Files up to 700 KB can be sent.")); return; }
+    toast(T("Sending file…"));
+    var rd = new FileReader();
+    rd.onload = function(){
+      var id = uid(), sid = state.id;
+      db.doc("shops/" + sid + "/files/" + id).set({name:f.name, type:f.type || "application/octet-stream", size:f.size, d:rd.result, at:Date.now()})
+        .then(function(){ chatPost({file:{id:id, name:f.name.slice(0, 120), size:f.size, type:f.type || ""}}); })
+        .catch(function(){ toast(T("The file was not sent. Try again.")); });
+    };
+    rd.readAsDataURL(f);
+  };
+  inp.click();
+}
+async function chatOpenFile(id, name){
+  try {
+    toast(T("Opening file…"));
+    var s = await db.doc("shops/" + state.id + "/files/" + id).get(); var d = s.data && s.data(); if (!d || !d.d){ toast(T("This file is no longer available.")); return; }
+    var bin = atob(d.d.split(",")[1] || ""), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var blob = new Blob([arr], {type:d.type || "application/octet-stream"});
+    if (dlApi) await dlApi.save({filename:name || d.name, data:blob, mimeType:d.type});
+    else { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name || d.name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+  } catch(e){ toast(T("Could not open the file. Try again.")); }
+}
+function chatPicView(id){ var u = imgUrl(id); if (!u) return; modal("Picture", '<img class="chat-full" src="' + esc(u) + '" alt=""><div class="toolbar" style="margin-top:10px"><button type="button" class="btn" data-act="chat-pic-save" data-v="' + esc(id) + '">' + ic("download") + T("Save picture") + '</button></div>', "Close", function(){ return true; }); var sub = $(".modal-f .btn.primary"); if (sub && sub.previousElementSibling) sub.previousElementSibling.hidden = true; }
+async function chatPicSave(id){
+  try { var url = (window.__spImg && window.__spImg(id)) || ""; if (!url){ var r = await fetch(imgUrl(id)); var bl0 = await r.blob(); url = await new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.readAsDataURL(bl0); }); }
+    var bin = atob(url.split(",")[1] || ""), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var type = (url.match(/^data:([^;]+)/) || [])[1] || "image/jpeg", blob = new Blob([arr], {type:type}), name = "Tanza-picture-" + dayKey(new Date().toISOString()) + "-" + id.slice(0, 6) + (type === "image/png" ? ".png" : ".jpg");
+    if (dlApi) await dlApi.save({filename:name, data:blob, mimeType:type}); else { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); }, 2000); }
+  } catch(e){ toast(T("Could not open the file. Try again.")); } }
+
+/* ---------- Calls: voice calls inside the app, owner and workers ---------- */
+var CALL = null, callSeen = {}, callSubStart = Date.now();
+var ICE = [{urls:["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"]}];
+function canCall(){ return !!(live && db && window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+function phoneOf(id){ if (id === "owner") return state.settings.phone || ""; var w = state.staff.find(function(s){ return s.id === id; }); return (w && w.phone) || ""; }
+function telHref(p){ return "tel:" + String(p).replace(/[^0-9+]/g, ""); }
+function callOther(c){ var me = chatMe(); return c.from === me ? c.to : c.from; }
+function applyCalls(sid, snap){
+  if (sid !== state.id) return;
+  var me = chatMe(), t = Date.now();
+  snap.docs.forEach(function(d){
+    var c = d.data(); if (!c || c.to !== me || callSeen[d.id]) return;
+    callSeen[d.id] = 1;
+    if (c.status !== "ringing" || t - new Date(c.at).getTime() > 45000) return;
+    if (CALL){ db.doc("shops/" + sid + "/calls/" + d.id).update({status:"busy"}); return; }
+    incomingCall(d.id, c);
+  });
+}
+function callDoc(id){ return db.doc("shops/" + (CALL ? CALL.sid : state.id) + "/calls/" + id); }
+function ringStart(){ ringStop(); var n = 0; CALL.ring = setInterval(function(){ if (prefs.sound !== false){ beep(n % 2 === 0); } n++; }, 900); }
+function ringStop(){ if (CALL && CALL.ring){ clearInterval(CALL.ring); CALL.ring = null; } }
+function callUI(){
+  var c = CALL; if (!c) { var o0 = $(".call-ov"); if (o0) o0.remove(); return; }
+  var o = $(".call-ov"); if (!o){ o = document.createElement("div"); o.className = "call-ov"; document.body.appendChild(o); }
+  var nm = chatNameOf(c.other) || c.otherName || T("Someone");
+  var st = c.state === "incoming" ? T("is calling you…") : c.state === "calling" ? T("Calling…") : c.state === "connecting" ? T("Connecting…") : c.state === "live" ? '<span data-nt id="call-t">' + callTime() + '</span>' : esc(c.msg || T("Call ended"));
+  o.innerHTML = '<div class="call-card" role="dialog" aria-modal="true">' + avHTML(nm, chatPhotoOf(c.other), "xl") + '<b data-nt class="call-nm">' + esc(nm) + '</b><div class="call-st">' + st + '</div>' +
+    '<div class="call-btns">' + (c.state === "incoming" ? '<button type="button" class="call-b no" data-call="decline" aria-label="' + esc(T("Decline")) + '">' + ic("phone") + '<span>' + T("Decline") + '</span></button><button type="button" class="call-b yes" data-call="accept" aria-label="' + esc(T("Answer")) + '">' + ic("phone") + '<span>' + T("Answer") + '</span></button>' :
+      c.state === "over" ? '<button type="button" class="call-b" data-call="close">' + ic("x") + '<span>' + T("Close") + '</span></button>' + (phoneOf(c.other) ? '<a class="call-b" href="' + esc(telHref(phoneOf(c.other))) + '">' + ic("phone") + '<span>' + T("Phone call") + '</span></a>' : "") :
+      '<button type="button" class="call-b' + (c.muted ? " on" : "") + '" data-call="mute">' + ic("mic") + '<span>' + T(c.muted ? "Unmute" : "Mute") + '</span></button><button type="button" class="call-b no" data-call="hang">' + ic("phone") + '<span>' + T("End call") + '</span></button>') + '</div></div>';
+}
+function callTime(){ if (!CALL || !CALL.start) return "0:00"; var s = Math.floor((Date.now() - CALL.start) / 1000); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+setInterval(function(){ var e = $("#call-t"); if (e) e.textContent = callTime(); }, 1000);
+function newPeer(){
+  var pc = new RTCPeerConnection({iceServers:ICE});
+  pc.ontrack = function(ev){ var a = $("#call-audio"); if (!a){ a = document.createElement("audio"); a.id = "call-audio"; a.autoplay = true; a.setAttribute("playsinline", ""); document.body.appendChild(a); } a.srcObject = ev.streams[0]; a.play().catch(function(){}); };
+  pc.onconnectionstatechange = function(){
+    if (!CALL) return;
+    if (pc.connectionState === "connected"){ if (CALL.state !== "live"){ CALL.state = "live"; CALL.start = Date.now(); clearTimeout(CALL.failT); callUI(); } }
+    else if (pc.connectionState === "failed") callEnd(T("Could not connect. The internet may be blocking calls. Try again or use a phone call."), true);
+  };
+  return pc;
+}
+async function getMic(){
+  try { return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}, video:false}); }
+  catch(e){ toast(T("Allow the microphone to make calls.")); return null; }
+}
+function watchCall(id, mine){
+  var other = mine ? "cb" : "ca";
+  CALL.unsub = callDoc(id).onSnapshot(function(s){
+    if (!CALL || CALL.id !== id) return;
+    var c = s.data && s.data(); if (!c) return;
+    if (mine && c.answer && !CALL.pc.currentRemoteDescription){ CALL.state = "connecting"; ringStop(); clearTimeout(CALL.noAns); callUI(); CALL.pc.setRemoteDescription(c.answer).catch(function(){}); CALL.failT = setTimeout(function(){ if (CALL && CALL.state === "connecting") callEnd(T("Could not connect. The internet may be blocking calls. Try again or use a phone call."), true); }, 25000); }
+    var cands = c[other] || {};
+    if (CALL.pc.currentRemoteDescription) Object.keys(cands).forEach(function(k){ if (CALL.got[k]) return; CALL.got[k] = 1; try { CALL.pc.addIceCandidate(cands[k]).catch(function(){}); } catch(e){} });
+    if (c.status === "declined") callEnd(T("Busy. They declined the call."));
+    else if (c.status === "busy") callEnd(T("They are on another call."));
+    else if (c.status === "ended") callEnd(T("Call ended"));
+    else if (c.status === "missed" && !mine) callEnd(T("Missed call"));
+  });
+}
+function sendCands(id, field){
+  CALL.pc.onicecandidate = function(ev){ if (!ev.candidate || !CALL) return; var o = {}; o[field] = {}; o[field]["k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = ev.candidate.toJSON(); callDoc(id).update(o); };
+}
+async function startCall(to){
+  if (CALL) return;
+  if (!canCall()){ var p = phoneOf(to); if (p) location.href = telHref(p); else toast(T("Calls work when the shop is online with a shop code.")); return; }
+  var stream = await getMic(); if (!stream) return;
+  var id = uid();
+  CALL = {id:id, sid:state.id, other:to, mine:true, state:"calling", stream:stream, got:{}, pc:newPeer()};
+  stream.getTracks().forEach(function(t){ CALL.pc.addTrack(t, stream); });
+  sendCands(id, "ca");
+  callUI(); ringStart();
+  var off = await CALL.pc.createOffer(); await CALL.pc.setLocalDescription(off);
+  await callDoc(id).set({id:id, from:chatMe(), fn:meName(), to:to, status:"ringing", at:new Date().toISOString(), offer:{type:off.type, sdp:off.sdp}});
+  watchCall(id, true);
+  CALL.noAns = setTimeout(function(){ if (CALL && CALL.id === id && CALL.state === "calling"){ callDoc(id).update({status:"missed"}); chatNote(to, T("Missed call")); callEnd(T("No answer")); } }, 40000);
+}
+function chatNote(to, text){ if (!db) return; var m = {id:uid(), at:new Date().toISOString(), f:chatMe(), fn:meName(), c:chatKey(chatMe(), to), text:"📞 " + text, by:myId || ""}; var l = clone(m); l.sid = state.id; chats[m.id] = l; db.doc("shops/" + state.id + "/chat/" + m.id).set(m); paintChat(); }
+function incomingCall(id, c){
+  CALL = {id:id, sid:state.id, other:c.from, otherName:c.fn, mine:false, state:"incoming", offer:c.offer, got:{}};
+  callUI(); ringStart(); phoneAlert((c.fn || T("Someone")) + " · Tanza", T("is calling you…"));
+  CALL.unsub = callDoc(id).onSnapshot(function(s){ var d = s.data && s.data(); if (CALL && CALL.id === id && CALL.state === "incoming" && d && d.status !== "ringing") callEnd(T("Missed call")); });
+  CALL.noAns = setTimeout(function(){ if (CALL && CALL.id === id && CALL.state === "incoming") callEnd(T("Missed call")); }, 45000);
+}
+async function acceptCall(){
+  var c = CALL; if (!c || c.state !== "incoming") return;
+  ringStop(); clearTimeout(c.noAns); if (c.unsub) c.unsub();
+  var stream = await getMic(); if (!stream){ declineCall(); return; }
+  if (CALL !== c) { stream.getTracks().forEach(function(t){ t.stop(); }); return; }
+  c.stream = stream; c.pc = newPeer(); c.state = "connecting"; callUI();
+  stream.getTracks().forEach(function(t){ c.pc.addTrack(t, stream); });
+  sendCands(c.id, "cb");
+  await c.pc.setRemoteDescription(c.offer);
+  var ans = await c.pc.createAnswer(); await c.pc.setLocalDescription(ans);
+  await callDoc(c.id).update({answer:{type:ans.type, sdp:ans.sdp}, status:"accepted"});
+  watchCall(c.id, false);
+  c.failT = setTimeout(function(){ if (CALL === c && c.state === "connecting") callEnd(T("Could not connect. The internet may be blocking calls. Try again or use a phone call."), true); }, 25000);
+}
+function declineCall(){ if (!CALL) return; callDoc(CALL.id).update({status:"declined"}); callEnd("", false, true); }
+function callEnd(msg, failed, quiet){
+  var c = CALL; if (!c) return;
+  ringStop(); clearTimeout(c.noAns); clearTimeout(c.failT);
+  if (c.unsub) try { c.unsub(); } catch(e){}
+  if (c.pc) try { c.pc.close(); } catch(e){}
+  if (c.stream) c.stream.getTracks().forEach(function(t){ t.stop(); });
+  var a = $("#call-audio"); if (a){ a.srcObject = null; a.remove(); }
+  if (c.state === "live" || c.state === "connecting" || c.state === "calling") callDoc(c.id).update({status:"ended"});
+  var dur = c.start ? callTime() : "";
+  if (c.mine && c.start) chatNote(c.other, T("Call") + " · " + dur);
+  if (quiet){ CALL = null; callUI(); return; }
+  c.state = "over"; c.msg = (msg || T("Call ended")) + (dur ? " · " + dur : ""); c.pc = null; c.stream = null; c.unsub = null;
+  callUI();
+  setTimeout(function(){ if (CALL === c){ CALL = null; callUI(); } }, failed ? 15000 : 4000);
+}
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-call]"); if (!b) return;
+  var a = b.getAttribute("data-call");
+  if (a === "accept") acceptCall();
+  else if (a === "decline") declineCall();
+  else if (a === "hang") callEnd(T("Call ended"));
+  else if (a === "close"){ CALL = null; callUI(); }
+  else if (a === "mute" && CALL && CALL.stream){ CALL.muted = !CALL.muted; CALL.stream.getAudioTracks().forEach(function(t){ t.enabled = !CALL.muted; }); callUI(); }
+});
 
 /* Owner: everything that happened, who did it and when */
 var actNames = {};
@@ -2981,7 +3229,7 @@ function queuePurge(sid){
   Object.keys(logs).forEach(function(k){ if (logs[k].sid === sid) delete logs[k]; });
   if (!live || !db || readOnly) return;
   writeChain = writeChain.then(async function(){
-    var cols = KINDS.concat(["log", "chat"]);
+    var cols = KINDS.concat(["log", "chat", "calls", "files", "chatSeen", "typing"]);
     for (var i = 0; i < cols.length; i++){
       try {
         var snap = await db.collection("shops/" + sid + "/" + cols[i]).get();
@@ -4133,6 +4381,13 @@ document.addEventListener("click", function(ev){
     case "debt-pay": debtPayForm(t.getAttribute("data-name")); return;
     case "chat-open": ui.chatC = v; render(); return;
     case "chat-list": ui.chatC = ""; render(); return;
+    case "chat-emoji": var ep = $("#emoji-p"); if (ep) ep.hidden = !ep.hidden; return;
+    case "chat-photo": chatPickPhoto(); return;
+    case "chat-attach": chatPickFile(); return;
+    case "chat-pic": chatPicView(v); return;
+    case "chat-pic-save": chatPicSave(v); return;
+    case "chat-file": chatOpenFile(v, id); return;
+    case "call-start": startCall(v); return;
     case "team-more": ui.teamN = (ui.teamN || 15) + 30; render(); return;
     case "subscription": ev.preventDefault(); closeModal(false, true); if (window.__spSubscription) window.__spSubscription(); return;
     case "rep-more": ui.repN = (ui.repN || 30) + 50; render(); return;
@@ -4186,7 +4441,7 @@ document.addEventListener("submit", function(ev){
   var f = ev.target, kind = f.getAttribute("data-form"); if (!kind) return;
   ev.preventDefault();
   var v = fd(f);
-  if (kind === "chat-send"){ if (chatSend(v.text)){ var ta = f.querySelector("textarea"); ta.value = ""; ta.style.height = ""; ui.chatDraft = ""; ta.focus(); } return; }
+  if (kind === "chat-send"){ typingStop(); if (chatSend(v.text)){ var ta = f.querySelector("textarea"); ta.value = ""; ta.style.height = ""; ui.chatDraft = ""; ta.focus(); } return; }
   if (kind === "owner-create"){ doOwnerCreate(f, v); return; }
   if (kind === "owner-nopw"){ (async function(){
       busyBtn(f, true); loginErr("Saving…");
@@ -4250,7 +4505,7 @@ document.addEventListener("input", function(ev){
   if (sk && scan){ var si = +ev.target.getAttribute("data-i"), row = scan.rows[si]; if (row){ if (sk === "on") row.on = ev.target.checked; else row[sk] = ev.target.value; } return; }
   var t = ev.target, k = t.getAttribute && t.getAttribute("data-input"); if (!k) return;
   var i = +t.getAttribute("data-i");
-  if (k === "chat-in"){ ui.chatDraft = t.value; t.style.height = ""; t.style.height = Math.min(t.scrollHeight + 2, 140) + "px"; return; }
+  if (k === "chat-in"){ ui.chatDraft = t.value; if (t.value) typingPing(); else typingStop(); t.style.height = ""; t.style.height = Math.min(t.scrollHeight + 2, 140) + "px"; return; }
   if (k === "sellQ"){ ui.sellQ = t.value; drawProducts(); return; }
   if (k === "cart-qty"){ cart[i].qty = num(t.value); saveCart(); refreshCartTotals(); return; }
   if (k === "wp-qty"){ wpPaint("qty"); return; }

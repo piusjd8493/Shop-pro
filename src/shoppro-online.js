@@ -174,6 +174,7 @@
     delete: function (id) { delete imgs[id]; return write(fs.doc(P("assets/" + id)).delete()); }
   };
 
+  function phoneToast(t) { var d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30000;background:#14203a;color:#fff;padding:10px 14px;border-radius:12px;font:14px system-ui,sans-serif;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)"; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 4500); }
   /* ---------- saving files (backups, reports) ---------- */
   var dlApi = {
     save: function (o) {
@@ -182,12 +183,16 @@
       if (Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.Filesystem) {
         var toText = typeof data === "string" ? Promise.resolve({ data: data, enc: "utf8" })
           : blobToDataUrl(data instanceof Blob ? data : new Blob([data])).then(function (u) { return { data: u.split(",")[1], enc: null }; });
+        var FSP = Cap.Plugins.Filesystem, path = "Tanza/" + String(name).replace(/[\\/:*?"<>|]+/g, "_");
         return toText.then(function (x) {
-          var args = { path: name, data: x.data, directory: "DOCUMENTS", recursive: true };
+          /* phone storage: Documents › Tanza. Older phones ask for storage permission first. */
+          var args = { path: path, data: x.data, directory: "DOCUMENTS", recursive: true };
           if (x.enc) args.encoding = x.enc;
-          return Cap.Plugins.Filesystem.writeFile(args);
+          var ask = FSP.requestPermissions ? FSP.requestPermissions().catch(function () {}) : Promise.resolve();
+          return ask.then(function () { return FSP.writeFile(args); }).then(function (r) { phoneToast("Saved on this phone: Documents › Tanza › " + name); return r; })
+            .catch(function () { var a2 = { path: name, data: x.data, directory: "CACHE", recursive: true }; if (x.enc) a2.encoding = x.enc; return FSP.writeFile(a2); });
         }).then(function (r) {
-          if (Cap.Plugins.Share && r && r.uri) return Cap.Plugins.Share.share({ title: name, url: r.uri }).catch(function () {});
+          if (Cap.Plugins.Share && r && r.uri) return Cap.Plugins.Share.share({ title: name, url: r.uri, dialogTitle: "Open or send " + name }).catch(function () {});
         });
       }
       var blob = data instanceof Blob ? data : new Blob([data], { type: "text/plain;charset=utf-8" });
