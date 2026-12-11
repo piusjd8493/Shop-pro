@@ -88,7 +88,7 @@
 
 <nav class="tabs" id="tabs" hidden>
   <button data-tab="home" class="on">Home</button>
-  <button data-tab="shops">Shops</button>
+  <button data-tab="shops">Businesses</button>
   <button data-tab="pays">Payments<span class="dot" id="d-pays" hidden></span></button>
   <button data-tab="msgs">Messages<span class="dot" id="d-msgs" hidden></span></button>
   <button data-tab="owners">Owners</button>
@@ -120,12 +120,12 @@
   <!-- SHOPS -->
   <div class="tab" id="t-shops">
     <section class="card">
-      <h2>Shops</h2>
-      <p class="muted">Each customer can have several shops. Type a number, pick days, months or years, then tap <b>Add</b>, <b>Remove</b> or <b>Set</b>. Tick <b>Free</b> to give free time.</p>
-      <div class="row"><div style="flex:3 1 220px"><label for="q">Find</label><input id="q" placeholder="Shop name, owner, phone, place or shop code"></div>
+      <h2>Businesses</h2>
+      <p class="muted">Each customer can have several businesses. Type a number, pick days, months or years, then tap <b>Add</b>, <b>Remove</b> or <b>Set</b>. Tick <b>Free</b> to give free time.</p>
+      <div class="row"><div style="flex:3 1 220px"><label for="q">Find</label><input id="q" placeholder="Business name, owner, phone, place or business code"></div>
         <div style="flex:0 0 auto"><button class="sec" id="reload">Refresh</button></div></div>
       <div class="chips" id="chips">
-        <button data-f="all" class="on">All</button><button data-f="pay">Waiting payment</button><button data-f="soon">Ending in 7 days</button><button data-f="ended">Ended</button><button data-f="trial">Free trial</button><button data-f="free">Free time</button><button data-f="paid">Paid</button><button data-f="multi">More than 1 shop</button>
+        <button data-f="all" class="on">All</button><button data-f="pay">Waiting payment</button><button data-f="soon">Ending in 7 days</button><button data-f="ended">Ended</button><button data-f="trial">Free trial</button><button data-f="free">Free time</button><button data-f="paid">Paid</button><button data-f="multi">More than 1 business</button>
       </div>
       <div class="msg" id="sh-msg"></div>
       <label class="pick-all"><input type="checkbox" id="sel-all"> Select all shown</label>
@@ -133,10 +133,10 @@
       <div id="shops" class="shops"></div>
     </section>
     <section class="card">
-      <h2>Add time with a shop code</h2>
-      <p class="muted">For a shop that is not in the list yet. The customer sees the shop code in Tanza under "Shop code".</p>
+      <h2>Add time with a business code</h2>
+      <p class="muted">For a business that is not in the list yet. The customer sees the business code in Tanza under "Business code".</p>
       <div class="row">
-        <div style="flex:2 1 200px"><label for="d-shop">Shop code</label><input id="d-shop" class="code" placeholder="XXXX-XXXX-XXXX"></div>
+        <div style="flex:2 1 200px"><label for="d-shop">Business code</label><input id="d-shop" class="code" placeholder="XXXX-XXXX-XXXX"></div>
         <div><label for="d-n">How many</label><input id="d-n" type="number" min="1" value="1"></div>
         <div><label for="d-u">Unit</label><select id="d-u"><option value="30">Months</option><option value="1">Days</option><option value="365">Years</option></select></div>
         <div style="flex:0 0 auto"><button id="d-go">Add time</button></div>
@@ -149,7 +149,7 @@
   <div class="tab" id="t-pays">
     <section class="card">
       <h2>Payments waiting for you</h2>
-      <p class="muted">When a shop owner pays, they send the payment code from the app. Check it on your phone, then tap <b>Approve</b>. The days are added and their app opens by itself.</p>
+      <p class="muted">When a business owner pays, they send the payment code from the app. Check it on your phone, then tap <b>Approve</b>. The days are added and their app opens by itself.</p>
       <div id="pays" class="shops"></div>
     </section>
     <section class="card"><h2>Recent payments</h2><div class="tw"><table><thead><tr><th>Shop</th><th>What</th><th>Code</th><th>When</th><th>Status</th></tr></thead><tbody id="pays-h"></tbody></table></div></section>
@@ -158,10 +158,10 @@
   <!-- MESSAGES -->
   <div class="tab" id="t-msgs">
     <section class="card">
-      <h2>Messages from shops</h2>
+      <h2>Messages from businesses</h2>
       <div class="conv" id="conv">
         <div class="conv-l" id="conv-l"></div>
-        <div class="conv-r" id="conv-r"><div class="msgs"><p class="muted" style="margin:auto">Pick a shop on the left.</p></div></div>
+        <div class="conv-r" id="conv-r"><div class="msgs"><p class="muted" style="margin:auto">Pick a business on the left.</p></div></div>
       </div>
     </section>
   </div>
@@ -169,7 +169,7 @@
   <!-- MAP -->
   <div class="tab" id="t-map">
     <section class="card">
-      <h2>Where the shops are</h2>
+      <h2>Where the businesses are</h2>
       <p class="muted">Each shop is put on the map by itself when the owner opens Tanza with location (GPS) on. Tap a pin to see the shop and call the owner. Use the layers button at the top right to switch between street, satellite, terrain, light and dark maps.</p>
       <div class="row"><div style="flex:1 1 auto"><b id="map-n"></b></div><div style="flex:0 0 auto"><button class="sec" id="map-fit">Show all</button></div></div>
       <div id="smap"></div>
@@ -180,8 +180,8 @@
   <!-- OWNERS -->
   <div class="tab" id="t-owners">
     <section class="card">
-      <h2>Shop owners</h2>
-      <p class="muted">Names and phone numbers come in by themselves when owners fill in their shop details in Tanza.</p>
+      <h2>Business owners</h2>
+      <p class="muted">Names and phone numbers come in by themselves when owners fill in their business details in Tanza.</p>
       <div class="row"><div style="flex:3 1 220px"><input id="oq" placeholder="Find a name, phone or place"></div><div style="flex:0 0 auto"><button class="sec" id="o-copy">Copy all numbers</button></div></div>
       <div class="msg" id="o-msg"></div>
       <div class="tw"><table><thead><tr><th>Owner</th><th>Phone</th><th>Shops</th><th>Place</th><th>Status</th><th></th></tr></thead><tbody id="owners"></tbody></table></div>
@@ -192,7 +192,7 @@
   <div class="tab" id="t-codes">
     <section class="card">
       <h2>Make activation codes</h2>
-      <p class="muted">A code adds time to whichever shop types it in. If the shop still has time left, the new time is added after it.</p>
+      <p class="muted">A code adds time to whichever business types it in. If the business still has time left, the new time is added after it.</p>
       <div class="row">
         <div><label for="g-n">Length</label><input id="g-n" type="number" min="1" value="1"></div>
         <div><label for="g-u">Unit</label><select id="g-u"><option value="30">Months</option><option value="1">Days</option><option value="365">Years</option></select></div>
@@ -242,8 +242,8 @@
       <label for="c-pay">Extra note for customers (optional)</label><textarea id="c-pay" rows="2" placeholder="e.g. After paying, wait a few minutes for confirmation."></textarea>
     </section>
     <section class="card">
-      <h2>Free days for new shops</h2>
-      <p class="muted">How many free days a new shop gets before it must pay. Put 0 to make every new shop pay first. To give free time to one shop, use <b>Free</b> in the Shops tab.</p>
+      <h2>Free days for new businesses</h2>
+      <p class="muted">How many free days a new business gets before it must pay. Put 0 to make every new business pay first. To give free time to one business, use <b>Free</b> in the Businesses tab.</p>
       <div class="row"><div style="flex:0 1 200px"><label for="c-trial">Free days</label><input id="c-trial" type="number" min="0" max="365" value="14"></div></div>
     </section>
     <section class="card">
@@ -288,7 +288,7 @@
     var LN = plug("LocalNotifications");
     if (LN){ try { var p = await LN.checkPermissions(); if (p.display !== "granted" && ask) p = await LN.requestPermissions(); nativeOk = p.display === "granted";
         if (nativeOk){ try { await LN.createChannel({id:"tanza-alerts", name:"Tanza Admin alerts", importance:5, visibility:1, vibration:true}); } catch(e){}
-          var FS = plug("ForegroundService"); if (FS){ try { await FS.createNotificationChannel({id:"tanza-run", name:"Tanza Admin running", importance:2}); } catch(e){} try { await FS.startForegroundService({id:4243, title:"Tanza Admin", body:"On: you get alerts when a shop writes or pays.", smallIcon:"ic_stat_tanza", silent:true, notificationChannelId:"tanza-run"}); } catch(e){} } } } catch(e){} paintAlerts(); return nativeOk; }
+          var FS = plug("ForegroundService"); if (FS){ try { await FS.createNotificationChannel({id:"tanza-run", name:"Tanza Admin running", importance:2}); } catch(e){} try { await FS.startForegroundService({id:4243, title:"Tanza Admin", body:"On: you get alerts when a business writes or pays.", smallIcon:"ic_stat_tanza", silent:true, notificationChannelId:"tanza-run"}); } catch(e){} } } } catch(e){} paintAlerts(); return nativeOk; }
     if ("Notification" in window && Notification.permission !== "granted" && ask){ try { await Notification.requestPermission(); } catch(e){} }
     paintAlerts(); return "Notification" in window && Notification.permission === "granted";
   }
@@ -328,7 +328,7 @@
   /* ---------- shops ---------- */
   var SEL = {}, SHOWN = [];
   function selIds(){ return Object.keys(SEL).filter(function(k){ return SEL[k] && rowOf(k); }); }
-  function paintBulk(){ var n = selIds().length, b = $("bulk"); b.hidden = !n; $("bulk-n").textContent = n + (n === 1 ? " shop selected" : " shops selected"); $("sel-all").checked = SHOWN.length > 0 && SHOWN.every(function(k){ return SEL[k]; }); }
+  function paintBulk(){ var n = selIds().length, b = $("bulk"); b.hidden = !n; $("bulk-n").textContent = n + (n === 1 ? " business selected" : " businesses selected"); $("sel-all").checked = SHOWN.length > 0 && SHOWN.every(function(k){ return SEL[k]; }); }
   var SHOPS = [], SELLER = {}, TRIAL = 14, LEGACY = Date.UTC(2027, 1, 1), FILTER = "all", listed = true;
   function statusOf(r){
     var t = Date.now(), end, kind;
@@ -339,7 +339,7 @@
   }
   async function loadShops(){
     var lics = {}, rows = [];
-    msg("sh-msg", "Loading shops…", true);
+    msg("sh-msg", "Loading businesses…", true);
     try { (await db.collection("licenses").get()).docs.forEach(function(d){ lics[d.id] = d.data(); }); } catch(e){}
     var GONE = {}; Object.keys(lics).forEach(function(k){ if (lics[k] && lics[k].gone){ GONE[k] = 1; delete lics[k]; } }); window.__GONE = GONE;
     listed = true;
@@ -356,7 +356,7 @@
   async function loadDetails(r){
     try { var s = await db.collection("tenants/" + r.id + "/shops").get(); r.list = []; r.owner = ""; r.phone = ""; r.places = [];
       s.docs.forEach(function(d){ var x = d.data() || {}; if (x.deleted) return; var st = x.settings || {};
-        r.list.push({sid:d.id, name:st.shopName || "Shop", place:[st.location, st.city].filter(Boolean).join(", "), geo:st.geo || null, phone:st.phone || ""});
+        r.list.push({sid:d.id, name:st.shopName || "Business", place:[st.location, st.city].filter(Boolean).join(", "), geo:st.geo || null, phone:st.phone || ""});
         if (!r.owner && st.owner) r.owner = st.owner; if (!r.phone && st.phone) r.phone = st.phone; });
       r.name = r.list.map(function(x){ return x.name; }).join(" · ") || r.nm || ""; r.n = r.list.length; if (!r.phone) r.phone = r.ph || ""; if (!r.owner) r.owner = r.own || "";
     } catch(e){ r.list = r.list || []; }
@@ -370,7 +370,7 @@
     $("s-ended").textContent = SHOPS.filter(function(r){ return !r.st.on; }).length;
     var pl = {}; SHOPS.forEach(function(r){ (r.list || []).forEach(function(s){ var k = (s.place || "").split(",").pop().trim() || "Place not set"; pl[k] = (pl[k] || 0) + 1; }); });
     var keys = Object.keys(pl).sort(function(a, b){ return pl[b] - pl[a]; });
-    $("places").innerHTML = keys.length ? keys.map(function(k){ return '<span>' + esc(k) + ' · <b>' + pl[k] + '</b></span>'; }).join("") : '<span class="muted">No shops yet.</span>';
+    $("places").innerHTML = keys.length ? keys.map(function(k){ return '<span>' + esc(k) + ' · <b>' + pl[k] + '</b></span>'; }).join("") : '<span class="muted">No businesses yet.</span>';
     drawShops(); drawPays(); drawConvs(); drawOwners(); drawMap(); badges();
   }
   function paintChips(){ document.querySelectorAll("#chips button").forEach(function(b){ b.classList.toggle("on", b.dataset.f === FILTER); }); }
@@ -385,7 +385,7 @@
       var s = r.st; return f === "all" || (f === "soon" && s.on && s.left <= 7) || (f === "ended" && !s.on) || (f === "trial" && s.kind === "trial") || (f === "paid" && s.kind === "paid") || (f === "free" && (s.kind === "free" || s.kind === "legacy")) || (f === "pay" && pendingPay(r)) || (f === "multi" && (r.n || 0) > 1);
     }).sort(function(a, b){ return (pendingPay(b) ? 1 : 0) - (pendingPay(a) ? 1 : 0) || a.st.end - b.st.end; });
     SHOWN = list.map(function(r){ return r.id; });
-    $("shops").innerHTML = list.length ? list.map(shopHTML).join("") : '<p class="muted">No shops match.</p>';
+    $("shops").innerHTML = list.length ? list.map(shopHTML).join("") : '<p class="muted">No businesses match.</p>';
     paintBulk();
   }
   function shopHTML(r){
@@ -394,7 +394,7 @@
     var n = r.n || (r.list ? r.list.length : 0);
     var shopsL = (r.list || []).map(function(x){ var m = mapLink(x); return '<div class="muted">🏪 ' + esc(x.name) + (x.place ? " · " + esc(x.place) : "") + (m ? ' · <a href="' + m + '" target="_blank" rel="noopener">Map</a>' : "") + '</div>'; }).join("");
     var ph = r.phone;
-    return '<div class="shop' + (SEL[r.id] ? " sel" : "") + '" id="sh-' + r.id + '"><div class="shop-h"><div><label class="pick"><input type="checkbox" data-sel="' + r.id + '"' + (SEL[r.id] ? " checked" : "") + ' aria-label="Select"></label><b>' + esc(r.name || "Shop not set up yet") + '</b> ' + (n > 1 ? '<span class="pill">' + n + ' shops</span>' : "") + (pendingPay(r) ? ' <span class="pill warn">Payment waiting</span>' : "") +
+    return '<div class="shop' + (SEL[r.id] ? " sel" : "") + '" id="sh-' + r.id + '"><div class="shop-h"><div><label class="pick"><input type="checkbox" data-sel="' + r.id + '"' + (SEL[r.id] ? " checked" : "") + ' aria-label="Select"></label><b>' + esc(r.name || "Shop not set up yet") + '</b> ' + (n > 1 ? '<span class="pill">' + n + ' businesses</span>' : "") + (pendingPay(r) ? ' <span class="pill warn">Payment waiting</span>' : "") +
       '<div class="owner-l">👤 <b>' + esc(r.owner || "Owner name not added yet") + '</b>' + (ph ? ' · 📞 <a href="tel:' + esc(ph) + '">' + esc(ph) + '</a>' : ' · <span class="muted">no phone yet</span>') + '</div>' +
       '<div class="muted"><span class="code">' + pretty(r.id) + '</span></div>' + shopsL + '</div>' +
       '<div style="text-align:right">' + pill + '<div class="muted">' + kind + (s.on ? " · until " + day(s.end) : "") + '</div></div></div>' +
@@ -408,7 +408,7 @@
   }
   function amountOf(id){ var n = Math.max(1, Math.floor(+document.querySelector('[data-n="' + id + '"]').value || 1)), u = +document.querySelector('[data-u="' + id + '"]').value; return {days:n * u, label:label(n, u), free:document.querySelector('[data-free="' + id + '"]').checked}; }
   function rowOf(id){ return SHOPS.find(function(x){ return x.id === id; }); }
-  function nameOf(id){ var r = rowOf(id); return r && r.name ? r.name : "shop " + pretty(id); }
+  function nameOf(id){ var r = rowOf(id); return r && r.name ? r.name : "business " + pretty(id); }
   /* mode: add | sub | set */
   async function changeTime(shop, days, lbl, mode, free){
     var ref = db.doc("licenses/" + shop), cur = await ref.get(), t = Date.now(), r = rowOf(shop);
@@ -451,10 +451,10 @@
     await db.doc("tenants/" + T).delete();
   }
   function moreHTML(id){
-    return '<b>Delete history for good</b><div class="muted">Pick what to delete from all shops of this customer. This cannot be undone.</div>' +
+    return '<b>Delete history for good</b><div class="muted">Pick what to delete from all businesses of this customer. This cannot be undone.</div>' +
       '<div class="chips" style="margin:6px 0"><label style="margin:0"><input type="checkbox" data-h="log" style="width:auto"> Activity history</label> <label style="margin:0"><input type="checkbox" data-h="money" style="width:auto"> Sales, shifts and expenses</label> <label style="margin:0"><input type="checkbox" data-h="chat" style="width:auto"> Chat, calls and files</label></div>' +
       '<button class="sm danger" data-act="hist" data-id="' + id + '">Delete history</button>' +
-      '<hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><b>Delete this customer and all their shops</b><div class="muted">Everything goes: shops, products, sales, workers, chat and their time. Type <b>DELETE</b> to confirm.</div>' +
+      '<hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><b>Delete this customer and all their businesses</b><div class="muted">Everything goes: businesses, products, sales, workers, chat and their time. Type <b>DELETE</b> to confirm.</div>' +
       '<div class="row" style="margin-top:6px"><div><input data-confirm="' + id + '" placeholder="DELETE"></div><div style="flex:0 0 auto"><button class="sm danger" data-act="kill" data-id="' + id + '">Delete for good</button></div></div><div class="msg" id="sxm-' + id + '"></div>';
   }
 
@@ -499,7 +499,7 @@
     if (TAB !== "map") return;
     var pins = mapPins(), none = [];
     SHOPS.forEach(function(r){ (r.list || []).forEach(function(sh){ if (!sh.geo) none.push({r:r, sh:sh}); }); });
-    $("map-n").textContent = pins.length + (pins.length === 1 ? " shop on the map" : " shops on the map");
+    $("map-n").textContent = pins.length + (pins.length === 1 ? " business on the map" : " businesses on the map");
     $("nomap").innerHTML = none.length ? '<h3 style="margin:14px 0 4px">Not on the map yet (' + none.length + ')</h3><p class="muted" style="margin:0 0 6px">These owners have not opened Tanza with location on yet. You can still look up the place they wrote.</p><ul class="nomap">' + none.map(function(x){ var q = [x.sh.name, x.sh.place].filter(Boolean).join(", ");
       return '<li><b>' + esc(x.sh.name) + '</b>' + (x.sh.place ? ' · ' + esc(x.sh.place) + ' · <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Search map</a>' : ' · <span class="muted">no place written</span>') + (x.r.phone ? ' · <a href="tel:' + esc(x.r.phone) + '">Call ' + esc(x.r.owner || "owner") + '</a>' : "") + '</li>'; }).join("") + '</ul>' : "";
     if (!window.L){ $("smap").innerHTML = '<p class="muted" style="padding:16px">The map could not load. Check the internet and open this tab again.</p>'; return; }
@@ -520,7 +520,7 @@
       var pick = ""; try { pick = localStorage.getItem("tz-map-layer") || ""; } catch(e){}
       (BASE[pick] || BASE["🗺️ Street"]).addTo(MAP);
       MAPL = L.layerGroup().addTo(MAP);
-      L.control.layers(BASE, {"📍 Shops": MAPL}, {collapsed:true, position:"topright"}).addTo(MAP);
+      L.control.layers(BASE, {"📍 Businesses": MAPL}, {collapsed:true, position:"topright"}).addTo(MAP);
       MAP.on("baselayerchange", function(e){ try { localStorage.setItem("tz-map-layer", e.name); } catch(err){} });
       L.control.scale({imperial:false}).addTo(MAP); }
     setTimeout(function(){ MAP.invalidateSize(); }, 50);
@@ -578,7 +578,7 @@
   var OPEN = null, convUnsub = null;
   function drawConvs(){
     var list = SHOPS.filter(function(r){ return r.sup; }).sort(function(a, b){ return ms(b.sup.at) - ms(a.sup.at); });
-    $("conv-l").innerHTML = list.length ? list.map(function(r){ return '<button class="conv-i' + (OPEN === r.id ? " on" : "") + '" data-conv="' + r.id + '"><b>' + esc(r.name || pretty(r.id)) + (r.sup.unread ? '<span class="dot">new</span>' : "") + (r.sup.pay ? ' <span class="pill warn">pay</span>' : "") + '</b><small>' + esc(r.sup.last || "") + '</small><small>' + (r.sup.at ? when(ms(r.sup.at)) : "") + '</small></button>'; }).join("") : '<p class="muted" style="padding:10px">No messages yet. When a shop writes from "Help and payments", it shows here.</p>';
+    $("conv-l").innerHTML = list.length ? list.map(function(r){ return '<button class="conv-i' + (OPEN === r.id ? " on" : "") + '" data-conv="' + r.id + '"><b>' + esc(r.name || pretty(r.id)) + (r.sup.unread ? '<span class="dot">new</span>' : "") + (r.sup.pay ? ' <span class="pill warn">pay</span>' : "") + '</b><small>' + esc(r.sup.last || "") + '</small><small>' + (r.sup.at ? when(ms(r.sup.at)) : "") + '</small></button>'; }).join("") : '<p class="muted" style="padding:10px">No messages yet. When a business writes from "Help and payments", it shows here.</p>';
   }
   function openConv(id){
     OPEN = id; go("msgs"); $("conv").classList.add("open"); drawConvs();
@@ -607,7 +607,7 @@
     var snap = await db.collection("codes").get(), unused = 0;
     var rows = snap.docs.map(function(d){ return {id:d.id, d:d.data()}; }).sort(function(a, b){ return ms(b.d.at) - ms(a.d.at); });
     $("codes").innerHTML = rows.length ? rows.map(function(r){ if (!r.d.used) unused++;
-      return '<tr><td class="code">' + pretty(r.id) + '</td><td>' + esc(r.d.label || (r.d.days + " days")) + '</td><td>' + esc(r.d.note || "") + '</td><td>' + (r.d.at ? day(ms(r.d.at)) : "") + '</td><td>' + (r.d.used ? '<span class="pill good">Used</span><div class="muted">shop ' + pretty(r.d.used) + (r.d.usedAt ? ", " + day(ms(r.d.usedAt)) : "") + '</div>' : '<span class="pill">Not used</span>') + '</td><td style="white-space:nowrap">' + (r.d.used ? "" : '<button class="sm sec" data-copy="' + r.id + '">Copy</button> <button class="sm danger" data-del="' + r.id + '">Delete</button>') + '</td></tr>';
+      return '<tr><td class="code">' + pretty(r.id) + '</td><td>' + esc(r.d.label || (r.d.days + " days")) + '</td><td>' + esc(r.d.note || "") + '</td><td>' + (r.d.at ? day(ms(r.d.at)) : "") + '</td><td>' + (r.d.used ? '<span class="pill good">Used</span><div class="muted">business ' + pretty(r.d.used) + (r.d.usedAt ? ", " + day(ms(r.d.usedAt)) : "") + '</div>' : '<span class="pill">Not used</span>') + '</td><td style="white-space:nowrap">' + (r.d.used ? "" : '<button class="sm sec" data-copy="' + r.id + '">Copy</button> <button class="sm danger" data-del="' + r.id + '">Delete</button>') + '</td></tr>';
     }).join("") : '<tr><td colspan="6" class="muted">No codes yet.</td></tr>';
     $("s-codes").textContent = unused;
   }
@@ -629,10 +629,10 @@
   });
   $("d-go").addEventListener("click", async function(){
     var shop = clean($("d-shop").value), n = Math.max(1, Math.floor(+$("d-n").value || 1)), u = +$("d-u").value;
-    if (shop.length < 10) return msg("d-msg", "Type the full shop code.");
+    if (shop.length < 10) return msg("d-msg", "Type the full business code.");
     this.disabled = true;
-    try { var t = await db.doc("tenants/" + shop).get(); if (!t.exists){ this.disabled = false; return msg("d-msg", "No shop has this code."); }
-      var until = await changeTime(shop, n * u, label(n, u), "add", false); msg("d-msg", "Shop " + pretty(shop) + " now active until " + day(until) + ".", true); loadShops(); }
+    try { var t = await db.doc("tenants/" + shop).get(); if (!t.exists){ this.disabled = false; return msg("d-msg", "No business has this code."); }
+      var until = await changeTime(shop, n * u, label(n, u), "add", false); msg("d-msg", "Business " + pretty(shop) + " now active until " + day(until) + ".", true); loadShops(); }
     catch(e){ msg("d-msg", "Could not save: " + (e.message || e)); }
     this.disabled = false;
   });
@@ -675,15 +675,15 @@
   $("bulk-x").addEventListener("click", function(){ SEL = {}; drawShops(); });
   $("bulk-del").addEventListener("click", async function(){
     var ids = selIds(); if (!ids.length) return;
-    if ($("bulk-c").value.trim().toUpperCase() !== "DELETE") return msg("bulk-msg", "Type DELETE first. This removes the shops and all their data for good.");
-    if (!confirm("Delete " + ids.length + (ids.length === 1 ? " shop" : " shops") + " and all their data for good?")) return;
+    if ($("bulk-c").value.trim().toUpperCase() !== "DELETE") return msg("bulk-msg", "Type DELETE first. This removes the businesses and all their data for good.");
+    if (!confirm("Delete " + ids.length + (ids.length === 1 ? " business" : " businesses") + " and all their data for good?")) return;
     this.disabled = true; var done = 0, fail = 0;
     for (var i = 0; i < ids.length; i++){
       msg("bulk-msg", "Deleting " + (i + 1) + " of " + ids.length + ": " + nameOf(ids[i]) + "…", true);
       try { await deleteAccount(ids[i]); SHOPS = SHOPS.filter(function(r){ return r.id !== ids[i]; }); delete SEL[ids[i]]; done++; } catch(e){ fail++; }
     }
     this.disabled = false; $("bulk-c").value = "";
-    drawAll(); msg("sh-msg", done + (done === 1 ? " shop deleted." : " shops deleted.") + (fail ? " " + fail + " could not be deleted. If it says permission, publish the new rules in Firebase." : ""), !fail);
+    drawAll(); msg("sh-msg", done + (done === 1 ? " business deleted." : " businesses deleted.") + (fail ? " " + fail + " could not be deleted. If it says permission, publish the new rules in Firebase." : ""), !fail);
   });
   $("q").addEventListener("input", drawShops); $("reload").addEventListener("click", function(){ loadShops(); loadCodes(); });
   document.addEventListener("click", async function(ev){
@@ -701,7 +701,7 @@
     if (a === "code"){ var L2 = amountOf(id), r2 = rowOf(id), c = newCode(), box = $("sx-" + id);
       b.disabled = true;
       try { await db.doc("codes/" + c).set({days:L2.days, label:L2.label, note:(r2 && r2.name ? r2.name : "") + " (" + pretty(id) + ")", used:"", at:FV.serverTimestamp()});
-        var text = "Tanza code for " + (r2 && r2.name ? r2.name : "your shop") + ": " + pretty(c) + " (" + L2.label + ")";
+        var text = "Tanza code for " + (r2 && r2.name ? r2.name : "your business") + ": " + pretty(c) + " (" + L2.label + ")";
         box.style.display = "block"; box.innerHTML = '<span class="code" style="font-size:18px">' + pretty(c) + '</span> <span class="muted">' + esc(L2.label) + '</span> <button class="sm sec" data-copytext="' + esc(text) + '">Copy</button>' + (r2 && r2.phone ? ' <a class="btnl" href="https://wa.me/' + waNum(r2.phone) + '?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' : "") + ' <button class="sm sec" data-sendcode="' + id + '" data-text="' + esc(text) + '">Send in app</button>';
         loadCodes(); } catch(e){ alert("Could not make the code: " + (e.message || e)); }
       b.disabled = false; }
@@ -715,7 +715,7 @@
     if (a === "more"){ var bx = $("sx-" + id); bx.style.display = bx.style.display === "block" && bx.querySelector("[data-h]") ? "none" : "block"; bx.innerHTML = moreHTML(id); }
     if (a === "hist"){ var bx2 = $("sx-" + id), cols = []; bx2.querySelectorAll("[data-h]:checked").forEach(function(x){ cols = cols.concat(HIST[x.dataset.h]); });
       if (!cols.length) return msg("sxm-" + id, "Tick what to delete first.");
-      if (!confirm("Delete this history from all shops of " + nameOf(id) + " for good? This cannot be undone.")) return;
+      if (!confirm("Delete this history from all businesses of " + nameOf(id) + " for good? This cannot be undone.")) return;
       b.disabled = true; msg("sxm-" + id, "Deleting…", true);
       try { var n = await wipeShopCols(id, cols, function(k){ msg("sxm-" + id, "Deleting… " + k, true); }); msg("sxm-" + id, "Done. " + n + " records deleted.", true); } catch(e){ msg("sxm-" + id, "Stopped: " + (e.message || e)); }
       b.disabled = false; }
