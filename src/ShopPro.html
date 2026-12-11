@@ -797,6 +797,7 @@ html[data-ds=flat] .bead-card{box-shadow:none;border-radius:6px;border-top:3px s
 .vn-track{flex:1;height:4px;border-radius:4px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden}.vn-fill{display:block;height:100%;width:0;background:currentColor}
 .vn-bar{position:absolute;inset:0;display:flex;align-items:center;gap:8px;background:var(--surface);padding:10px;z-index:4}
 .vn-dot{width:12px;height:12px;border-radius:50%;background:#E5534B;animation:vnb 1s infinite}@keyframes vnb{50%{opacity:.3}}
+.pick-ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}.pick-sh{background:var(--card,#fff);color:inherit;width:min(420px,100%);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.pick-sh b{font-size:16px;margin:2px 2px 4px}.pick-sh .btn{justify-content:center;min-height:48px;font-size:15px}@media(min-width:700px){.pick-ov{align-items:center}.pick-sh{border-radius:18px}}
 .cam-ov{position:fixed;inset:0;z-index:20000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .cam-ov video,.cam-ov img{max-width:100%;max-height:calc(100% - 120px);object-fit:contain}
 .cam-btns{position:absolute;left:0;right:0;bottom:20px;margin:0}
@@ -946,7 +947,7 @@ try { cart = JSON.parse(localStorage.getItem(LS_CART) || "[]") || []; } catch(e)
 /* ---------- language ---------- */
 var prefs = {}; try { prefs = JSON.parse(localStorage.getItem("duka-prefs") || "{}") || {}; } catch(e){ prefs = {}; }
 function savePrefs(){ try { localStorage.setItem("duka-prefs", JSON.stringify(prefs)); } catch(e){} }
-var SW = {"Voice note":"Ujumbe wa sauti","Join":"Jiunge","Group voice call":"Simu ya sauti ya kikundi","Voice":"Sauti","Video meeting":"Mkutano wa video","Meeting":"Mkutano","Video call":"Simu ya video","Video":"Video","Take photo":"Piga picha","Switch camera":"Badilisha kamera","This device has only one camera.":"Kifaa hiki kina kamera moja tu.","The camera could not start. Using voice only.":"Kamera haikuweza kuwaka. Tunatumia sauti tu.","started a group voice call. Tap to join.":"ameanzisha simu ya sauti ya kikundi. Gusa ujiunge.","started a video meeting. Tap to join.":"ameanzisha mkutano wa video. Gusa ujiunge.","I started a video meeting. Open Chat and tap Join.":"Nimeanzisha mkutano wa video. Fungua Gumzo ubonyeze Jiunge.","I started a group voice call. Open Chat and tap Join.":"Nimeanzisha simu ya sauti ya kikundi. Fungua Gumzo ubonyeze Jiunge.","This meeting is full (6 people).":"Mkutano huu umejaa (watu 6).","could not connect":"imeshindwa kuunganisha","Leave":"Ondoka","Allow the camera to take photos.":"Ruhusu kamera ili kupiga picha.","Retake":"Piga tena","Voice notes don't work on this device.":"Ujumbe wa sauti haufanyi kazi kwenye kifaa hiki.","Allow the microphone to record voice notes.":"Ruhusu maikrofoni ili kurekodi ujumbe wa sauti.","Recording":"Inarekodi","The voice note is too long. Keep it under 2 minutes.":"Ujumbe wa sauti ni mrefu sana. Usizidi dakika 2.","The voice note was not sent. Try again.":"Ujumbe wa sauti haukutumwa. Jaribu tena.","Could not play the voice note.":"Imeshindwa kucheza ujumbe wa sauti.","Play":"Cheza","in stock":"zipo stoo","Camera on":"Washa kamera","Camera off":"Zima kamera","Video meeting in progress":"Mkutano wa video unaendelea","Group voice call in progress":"Simu ya sauti ya kikundi inaendelea","is video calling you…":"anakupigia simu ya video…","Save picture":"Hifadhi picha","Subscription":"Usajili","Team today":"Timu ya leo","All sales today":"Mauzo yote ya leo","All workers":"Wafanyakazi wote","Customize dashboard":"Panga dashibodi","Show on dashboard":"Onyesha kwenye dashibodi","Layout":"Mpangilio","Detailed":"Kwa kina","Compact":"Kwa ufupi","Reset":"Rudisha kama awali","Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
+var SW = {"Choose picture":"Chagua picha","Use photo":"Tumia picha","The picture was not saved. Try again.":"Picha haikuhifadhiwa. Jaribu tena.","Voice note":"Ujumbe wa sauti","Join":"Jiunge","Group voice call":"Simu ya sauti ya kikundi","Voice":"Sauti","Video meeting":"Mkutano wa video","Meeting":"Mkutano","Video call":"Simu ya video","Video":"Video","Take photo":"Piga picha","Switch camera":"Badilisha kamera","This device has only one camera.":"Kifaa hiki kina kamera moja tu.","The camera could not start. Using voice only.":"Kamera haikuweza kuwaka. Tunatumia sauti tu.","started a group voice call. Tap to join.":"ameanzisha simu ya sauti ya kikundi. Gusa ujiunge.","started a video meeting. Tap to join.":"ameanzisha mkutano wa video. Gusa ujiunge.","I started a video meeting. Open Chat and tap Join.":"Nimeanzisha mkutano wa video. Fungua Gumzo ubonyeze Jiunge.","I started a group voice call. Open Chat and tap Join.":"Nimeanzisha simu ya sauti ya kikundi. Fungua Gumzo ubonyeze Jiunge.","This meeting is full (6 people).":"Mkutano huu umejaa (watu 6).","could not connect":"imeshindwa kuunganisha","Leave":"Ondoka","Allow the camera to take photos.":"Ruhusu kamera ili kupiga picha.","Retake":"Piga tena","Voice notes don't work on this device.":"Ujumbe wa sauti haufanyi kazi kwenye kifaa hiki.","Allow the microphone to record voice notes.":"Ruhusu maikrofoni ili kurekodi ujumbe wa sauti.","Recording":"Inarekodi","The voice note is too long. Keep it under 2 minutes.":"Ujumbe wa sauti ni mrefu sana. Usizidi dakika 2.","The voice note was not sent. Try again.":"Ujumbe wa sauti haukutumwa. Jaribu tena.","Could not play the voice note.":"Imeshindwa kucheza ujumbe wa sauti.","Play":"Cheza","in stock":"zipo stoo","Camera on":"Washa kamera","Camera off":"Zima kamera","Video meeting in progress":"Mkutano wa video unaendelea","Group voice call in progress":"Simu ya sauti ya kikundi inaendelea","is video calling you…":"anakupigia simu ya video…","Save picture":"Hifadhi picha","Subscription":"Usajili","Team today":"Timu ya leo","All sales today":"Mauzo yote ya leo","All workers":"Wafanyakazi wote","Customize dashboard":"Panga dashibodi","Show on dashboard":"Onyesha kwenye dashibodi","Layout":"Mpangilio","Detailed":"Kwa kina","Compact":"Kwa ufupi","Reset":"Rudisha kama awali","Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
 "Add to sale":"Ongeza kwenye mauzo","Or amount of money":"Au kiasi cha pesa","Type the quantity or tap one of the buttons.":"Andika kiasi au gusa moja ya vitufe.","item":"bidhaa","items":"bidhaa","More":"Zaidi","Shop code":"Namba ya duka","Small":"Ndogo",
 "Back":"Rudi","products":"bidhaa","owes":"anadaiwa","piece":"kipande","kilogram":"kilo","gram":"gramu","litre":"lita","millilitre":"mililita","packet":"pakiti","bottle":"chupa","box":"boksi","bag":"mfuko","bar":"kipande cha sabuni","tin":"kopo","tray":"trei","roll":"roli","can":"kopo","jar":"chupa ya mdomo mpana","12 pieces":"vipande 12","pair":"jozi","metre":"mita","500 sheets":"karatasi 500","bale":"robota","cup":"kikombe","lorry trip":"safari ya lori",
 "Good morning":"Habari za asubuhi","Good afternoon":"Habari za mchana","Good evening":"Habari za jioni","Today's takings":"Mapato ya leo","sales":"mauzo","sale":"mauzo","vs yesterday":"ukilinganisha na jana","Receive stock":"Pokea mzigo","Reports":"Ripoti","of a usual day":"ya siku ya kawaida","Your shop":"Duka lako","days":"siku","Sales":"Mauzo","Profit":"Faida","owed":"deni","Money coming in":"Pesa zinazoingia","Average per day":"Wastani kwa siku","Latest receipts":"Risiti za karibuni","Best sellers":"Zinazouzwa zaidi","OPEN":"WAZI","OFFLINE":"NJE YA MTANDAO","Saved for everyone":"Imehifadhiwa kwa wote","Saved on this device only":"Imehifadhiwa kwenye kifaa hiki tu","on duty now":"kazini sasa","low on stock":"bidhaa chache","customers owe":"wateja wanadaiwa",
@@ -1834,9 +1835,33 @@ async function shrinkImage(file, maxDim){
     return blob || file;
   } catch(e){ return file; }
 }
-function pickImage(maxDim, keepPng){
+function camOK(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+function pickSource(){
   return new Promise(function(resolve){
-    if (!assetsApi){ toast("Pictures can't be added here. Open the app on claude.ai while signed in."); resolve(null); return; }
+    var o = document.createElement("div"); o.className = "pick-ov";
+    o.innerHTML = '<div class="pick-sh" role="dialog" aria-label="' + esc(T("Add picture")) + '"><b>' + esc(T("Add picture")) + '</b>' +
+      '<button type="button" class="btn primary" data-psrc="cam">' + ic("camera") + T("Take photo") + '</button>' +
+      '<button type="button" class="btn" data-psrc="file">' + ic("gallery") + T("Choose picture") + '</button>' +
+      '<button type="button" class="btn ghost" data-psrc="">' + T("Cancel") + '</button></div>';
+    o.addEventListener("click", function(ev){ var b = ev.target.closest("[data-psrc]"); if (!b && ev.target !== o) return; o.remove(); resolve(b ? b.getAttribute("data-psrc") : ""); });
+    document.body.appendChild(o);
+  });
+}
+async function pickImage(maxDim, keepPng, fileOnly){
+  if (!assetsApi){ toast("Pictures can't be added here. Open the app on claude.ai while signed in."); return null; }
+  if (!fileOnly && camOK()){
+    var src = await pickSource(); if (!src) return null;
+    if (src === "cam"){
+      var shot = await camOpen(null, maxDim <= 320 ? "user" : "environment"); if (!shot) return null;
+      toast("Uploading picture…");
+      try { var sb = await shrinkImage(shot, maxDim); var rr = await assetsApi.upload(sb, {type: sb.type || "image/jpeg"}); toast("Picture added"); return rr.id; }
+      catch(e){ toast("The picture was not saved. Try again."); return null; }
+    }
+  }
+  return pickFile(maxDim, keepPng);
+}
+function pickFile(maxDim, keepPng){
+  return new Promise(function(resolve){
     var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/png,image/jpeg,image/webp,image/gif"; inp.style.display = "none";
     document.body.appendChild(inp);
     inp.onchange = async function(){
@@ -2556,7 +2581,7 @@ function chatPost(extra){
   var sid = state.id, l = clone(m); l.sid = sid; l.pend = true; chats[m.id] = l; paintChat(); chatScroll(true);
   db.doc("shops/" + sid + "/chat/" + m.id).set(m).then(function(){ if (chats[m.id]) delete chats[m.id].pend; paintChat(); }).catch(function(){ toast(T("Message not sent. Check the internet and try again.")); });
 }
-async function chatPickPhoto(){ var id = await pickImage(1280); if (id) chatPost({img:id}); }
+async function chatPickPhoto(){ var id = await pickImage(1280, false, true); if (id) chatPost({img:id}); }
 var FILE_MAX = 700 * 1024;
 function fileSize(n){ return n < 1024 ? n + " B" : n < 1048576 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
 function chatPickFile(){
@@ -2887,21 +2912,25 @@ window.addEventListener("pagehide", function(){ if (MEET) leaveMeet(); });
 
 /* chat: take a photo with the phone or computer camera */
 var CAM = null;
-async function camOpen(){
-  if (!live || !db){ toast(T("Chat works when the shop is online with a shop code.")); return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ chatPickPhoto(); return; }
-  var st; try { st = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment", width:{ideal:1280}, height:{ideal:960}}, audio:false}); } catch(e){ toast(T("Allow the camera to take photos.")); return; }
-  CAM = {st:st, facing:"environment", c:ui.chatC || "all"};
+function camOpen(cap, facing){
+  return new Promise(async function(resolve){
+  facing = facing || "environment";
+  if (cap !== null && (!live || !db)){ toast(T("Chat works when the shop is online with a shop code.")); return resolve(null); }
+  if (!camOK()){ if (cap !== null) chatPickPhoto(); return resolve(null); }
+  if (CAM) camClose();
+  var st; try { st = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing, width:{ideal:1280}, height:{ideal:960}}, audio:false}); } catch(e){ toast(T("Allow the camera to take photos.")); return resolve(null); }
+  CAM = {st:st, facing:facing, c:ui.chatC || "all", cap:cap === null, done:resolve};
   var o = document.createElement("div"); o.className = "cam-ov";
   o.innerHTML = '<video id="cam-v" autoplay playsinline muted></video><canvas id="cam-c" hidden></canvas><img id="cam-shot" hidden alt="">' +
     '<div class="call-btns cam-btns" id="cam-btns"></div>';
   document.body.appendChild(o); $("#cam-v").srcObject = st; camBtns(false);
+  });
 }
 function camBtns(shot){
-  $("#cam-btns").innerHTML = shot ? '<button type="button" class="call-b" data-cam="retake">' + ic("flip") + '<span>' + T("Retake") + '</span></button><button type="button" class="call-b yes" data-cam="send">' + ic("send") + '<span>' + T("Send") + '</span></button>' :
+  $("#cam-btns").innerHTML = shot ? '<button type="button" class="call-b" data-cam="retake">' + ic("flip") + '<span>' + T("Retake") + '</span></button><button type="button" class="call-b yes" data-cam="send">' + ic(CAM && CAM.cap ? "check" : "send") + '<span>' + T(CAM && CAM.cap ? "Use photo" : "Send") + '</span></button>' :
     '<button type="button" class="call-b" data-cam="close">' + ic("x") + '<span>' + T("Close") + '</span></button><button type="button" class="call-b cam-snap" data-cam="snap" aria-label="' + esc(T("Take photo")) + '"><i></i><span>' + T("Take photo") + '</span></button><button type="button" class="call-b" data-cam="flip">' + ic("flip") + '<span>' + T("Switch camera") + '</span></button>';
 }
-function camClose(){ if (CAM){ CAM.st.getTracks().forEach(function(t){ t.stop(); }); CAM = null; } var o = $(".cam-ov"); if (o) o.remove(); }
+function camClose(blob){ if (CAM){ CAM.st.getTracks().forEach(function(t){ t.stop(); }); var dn = CAM.done; CAM = null; if (dn) dn(blob || null); } var o = $(".cam-ov"); if (o) o.remove(); }
 document.addEventListener("click", async function(ev){
   var b = ev.target.closest("[data-cam]"); if (!b || !CAM) return;
   var a = b.getAttribute("data-cam"), v = $("#cam-v"), cv = $("#cam-c"), im = $("#cam-shot");
@@ -2910,8 +2939,8 @@ document.addEventListener("click", async function(ev){
   else if (a === "retake"){ im.hidden = true; v.hidden = false; camBtns(false); }
   else if (a === "flip"){ CAM.facing = CAM.facing === "user" ? "environment" : "user"; try { var ns = await navigator.mediaDevices.getUserMedia({video:{facingMode:CAM.facing, width:{ideal:1280}, height:{ideal:960}}, audio:false}); CAM.st.getTracks().forEach(function(t){ t.stop(); }); CAM.st = ns; v.srcObject = ns; } catch(e){ toast(T("This device has only one camera.")); } }
   else if (a === "send"){
-    var c = CAM.c; b.disabled = true;
-    cv.toBlob(function(blob){ camClose(); if (!blob) return; toast(T("Sending…")); assetsApi.upload(blob, {type:"image/jpeg"}).then(function(r){ chatPostTo(c, {img:r.id}); }).catch(function(){ toast(T("The picture was not sent. Try again.")); }); }, "image/jpeg", 0.82);
+    var c = CAM.c, cap = CAM.cap; b.disabled = true;
+    cv.toBlob(function(blob){ if (cap){ camClose(blob); return; } camClose(); if (!blob) return; toast(T("Sending…")); assetsApi.upload(blob, {type:"image/jpeg"}).then(function(r){ chatPostTo(c, {img:r.id}); }).catch(function(){ toast(T("The picture was not sent. Try again.")); }); }, "image/jpeg", 0.82);
   }
 });
 
