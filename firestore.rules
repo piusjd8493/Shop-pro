@@ -36,7 +36,8 @@ service cloud.firestore {
       allow create: if signedIn() && shop.size() >= 10
         && (shop.matches('LOGIN-.*') || request.resource.data.created == request.time);
       allow update: if signedIn() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['created']);
-      allow list, delete: if false;
+      allow list: if isAdmin();               // the developer's admin app lists every shop
+      allow delete: if false;
 
       match /{sub}/{rest=**} {
         allow read, write: if signedIn() && (isAdmin() || active(shop));

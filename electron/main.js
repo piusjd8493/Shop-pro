@@ -1,6 +1,10 @@
 // ShopPro for Windows (and Mac/Linux): opens the same app as the website, from files on the computer.
 const { app, BrowserWindow, shell, Menu, session } = require("electron");
 const path = require("path");
+// the same program opens the shop app, or the developer's admin app when built with tanzaPage = admin.html
+let PKG = {}; try { PKG = require("../package.json"); } catch (e) {}
+const PAGE = PKG.tanzaPage || "index.html";
+const TITLE = PKG.tanzaTitle || "Tanza";
 
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
@@ -11,14 +15,14 @@ function createWindow() {
     height: 820,
     minWidth: 360,
     minHeight: 560,
-    title: "Tanza",
+    title: TITLE,
     icon: path.join(__dirname, "..", "www", "icon-512.png"),
     backgroundColor: "#0F2466",
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, spellcheck: false }
   });
   Menu.setApplicationMenu(null);
-  win.loadFile(path.join(__dirname, "..", "www", "index.html"));
+  win.loadFile(path.join(__dirname, "..", "www", PAGE));
 
   // Links to other sites (WhatsApp, maps) open in the normal browser.
   win.webContents.setWindowOpenHandler(({ url }) => {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>ShopPro · Developer</title>
+<title>Tanza Admin</title>
 <link rel="icon" href="icon-192.png">
 <style>
   :root{--navy:#0F2466;--blue:#1E3FA8;--orange:#F26B1D;--ink:#17201C;--muted:#5D6964;--line:#DCE2DE;--bg:#F2F4F1;--good:#157a3d;--bad:#c0262d}
@@ -34,10 +34,16 @@
   .muted{color:var(--muted);font-size:13px}
   .login{max-width:380px;margin:40px auto}
   .stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{flex:1 1 120px;background:#F7F8F6;border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:22px}
+  .shops{display:grid;gap:10px;margin-top:10px}
+  .shop{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+  .shop-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .shop-h b{font-size:16px}
+  .shop-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.shop-a select{width:auto;flex:1 1 120px;padding:8px 10px}
+  .shop-code{background:#F7F8F6;border-radius:10px;padding:8px 10px;display:none}
 </style>
 </head>
 <body>
-<header><img src="logo.svg" alt=""><div class="sp"><b>ShopPro · Developer</b><span>Subscriptions and activation codes</span></div><button class="sm sec" id="out" hidden>Sign out</button></header>
+<header><img src="logo.svg" alt=""><div class="sp"><b>Tanza Admin</b><span>Subscriptions and activation codes</span></div><button class="sm sec" id="out" hidden>Sign out</button></header>
 
 <div id="login" class="card login" hidden>
   <h2>Developer sign in</h2>
@@ -49,7 +55,7 @@
 
 <main id="app" hidden>
   <section class="card">
-    <div class="stat"><div><span class="muted">Shops with a subscription</span><b id="s-shops">–</b></div><div><span class="muted">Active now</span><b id="s-active">–</b></div><div><span class="muted">Unused codes</span><b id="s-codes">–</b></div></div>
+    <div class="stat"><div><span class="muted">Shops</span><b id="s-shops">–</b></div><div><span class="muted">Active now</span><b id="s-active">–</b></div><div><span class="muted">Unused codes</span><b id="s-codes">–</b></div></div>
   </section>
 
   <section class="card">
@@ -80,8 +86,12 @@
 
   <section class="card">
     <h2>Shops</h2>
-    <div class="tw"><table><thead><tr><th>Shop code</th><th>Plan</th><th>Until</th><th>Status</th><th></th></tr></thead><tbody id="shops"></tbody></table></div>
-    <p class="muted">Shops without a row here are on their 14-day free trial (or were made before subscriptions, free until 1 Feb 2027).</p>
+    <p class="muted">Pick a shop, choose how long, then tap <b>Give time</b>. Or tap <b>Code</b> to make a code to send to that shop.</p>
+    <div class="row"><div style="flex:3 1 220px"><label for="q">Find a shop</label><input id="q" placeholder="Shop name, owner or shop code"></div>
+      <div><label for="f">Show</label><select id="f"><option value="all">All shops</option><option value="soon">Ending in 7 days</option><option value="ended">Ended</option><option value="trial">On free trial</option><option value="paid">Paid</option></select></div>
+      <div style="flex:0 0 auto"><button class="sec" id="reload">Refresh</button></div></div>
+    <div class="msg" id="sh-msg"></div>
+    <div id="shops" class="shops"></div>
   </section>
 
   <section class="card">
@@ -136,15 +146,55 @@
 
   async function loadAll(){ await Promise.all([loadShops(), loadCodes(), loadContact()]); }
 
-  async function loadShops(){
-    var snap = await db.collection("licenses").get(), t = Date.now(), act = 0;
-    var rows = snap.docs.map(function(d){ return {id:d.id, d:d.data()}; }).sort(function(a, b){ return (a.d.until ? a.d.until.toMillis() : 0) - (b.d.until ? b.d.until.toMillis() : 0); });
-    $("shops").innerHTML = rows.length ? rows.map(function(r){ var u = r.d.until ? r.d.until.toMillis() : 0, left = Math.ceil((u - t) / DAY); if (u > t) act++;
-      var st = u <= t ? '<span class="pill bad">Ended</span>' : left <= 7 ? '<span class="pill warn">' + left + ' days left</span>' : '<span class="pill good">' + left + ' days left</span>';
-      return '<tr><td class="code">' + pretty(r.id) + '</td><td>' + esc(r.d.plan || "") + (r.d.code ? '<div class="muted">code ' + pretty(r.d.code) + '</div>' : "") + '</td><td>' + (u ? day(u) : "–") + '</td><td>' + st + '</td><td style="white-space:nowrap"><button class="sm sec" data-add="' + r.id + '" data-days="30">+1 month</button> <button class="sm sec" data-add="' + r.id + '" data-days="365">+1 year</button> <button class="sm danger" data-stop="' + r.id + '">Stop</button></td></tr>';
-    }).join("") : '<tr><td colspan="5" class="muted">No shops yet.</td></tr>';
-    $("s-shops").textContent = rows.length; $("s-active").textContent = act;
+  var SHOPS = [], TRIAL = 14 * DAY, LEGACY = Date.UTC(2027, 1, 1);
+  var LENS = [[7,"1 week"],[30,"1 month"],[90,"3 months"],[180,"6 months"],[365,"1 year"]];
+  function statusOf(r){
+    var t = Date.now(), end, kind;
+    if (r.lic){ end = r.lic.until ? r.lic.until.toMillis() : 0; kind = "paid"; }
+    else if (r.created){ end = r.created + TRIAL; kind = "trial"; }
+    else { end = LEGACY; kind = "free"; }
+    var left = Math.ceil((end - t) / DAY);
+    return {end:end, kind:kind, left:left, on:end > t};
   }
+  async function loadShops(){
+    var t = Date.now(), lics = {}, rows = [], listed = true;
+    msg("sh-msg", "Loading shops…", true);
+    try { (await db.collection("licenses").get()).docs.forEach(function(d){ lics[d.id] = d.data(); }); } catch(e){}
+    try {
+      var ts = await db.collection("tenants").get();
+      ts.docs.forEach(function(d){ if (/^LOGIN-/.test(d.id)) return; var x = d.data() || {}; rows.push({id:d.id, created:x.created && x.created.toMillis ? x.created.toMillis() : 0, lic:lics[d.id]}); });
+    } catch(e){ listed = false; Object.keys(lics).forEach(function(id){ rows.push({id:id, created:0, lic:lics[id]}); }); }
+    await Promise.all(rows.map(async function(r){
+      try { var s = await db.collection("tenants/" + r.id + "/shops").limit(5).get(); var names = [], owner = "";
+        s.docs.forEach(function(d){ var st = (d.data() || {}).settings || {}; if (st.shopName) names.push(st.shopName); if (!owner && st.owner) owner = st.owner; if (!r.phone && st.phone) r.phone = st.phone; if (!r.place && (st.city || st.location)) r.place = [st.location, st.city].filter(Boolean).join(", "); });
+        r.name = names.join(" · "); r.owner = owner; } catch(e){}
+    }));
+    rows.forEach(function(r){ r.st = statusOf(r); });
+    rows.sort(function(a, b){ return a.st.end - b.st.end; });
+    SHOPS = rows;
+    $("s-shops").textContent = rows.length; $("s-active").textContent = rows.filter(function(r){ return r.st.on; }).length;
+    msg("sh-msg", listed ? "" : "Showing only shops that already have time. To see every shop, publish the new rules in Firebase (see the setup steps).", !listed && false);
+    if (listed) $("sh-msg").textContent = "";
+    drawShops();
+  }
+  function drawShops(){
+    var q = $("q").value.trim().toLowerCase(), f = $("f").value, qc = clean(q);
+    var list = SHOPS.filter(function(r){
+      if (q && !((r.name || "").toLowerCase().includes(q) || (r.owner || "").toLowerCase().includes(q) || (qc && r.id.includes(qc)))) return false;
+      var s = r.st; return f === "all" || (f === "soon" && s.on && s.left <= 7) || (f === "ended" && !s.on) || (f === "trial" && s.kind === "trial") || (f === "paid" && s.kind === "paid");
+    });
+    $("shops").innerHTML = list.length ? list.map(function(r){
+      var s = r.st, pill = !s.on ? '<span class="pill bad">Ended ' + day(s.end) + '</span>' : '<span class="pill ' + (s.left <= 7 ? "warn" : "good") + '">' + s.left + (s.left === 1 ? " day" : " days") + ' left</span>';
+      var kind = s.kind === "trial" ? "Free trial" : s.kind === "free" ? "Free until 1 Feb 2027" : esc((r.lic && r.lic.plan) || "Paid");
+      return '<div class="shop"><div class="shop-h"><div><b>' + esc(r.name || "Shop not set up yet") + '</b><div class="muted">' + (r.owner ? esc(r.owner) + " · " : "") + '<span class="code">' + pretty(r.id) + '</span>' + (r.phone ? " · " + esc(r.phone) : "") + (r.place ? " · " + esc(r.place) : "") + '</div></div>' +
+        '<div style="text-align:right">' + pill + '<div class="muted">' + kind + (s.on ? " · until " + day(s.end) : "") + '</div></div></div>' +
+        '<div class="shop-a"><select data-len="' + r.id + '">' + LENS.map(function(l){ return '<option value="' + l[0] + '"' + (l[0] === 30 ? " selected" : "") + '>' + l[1] + '</option>'; }).join("") + '</select>' +
+        '<button class="sm" data-give="' + r.id + '">Give time</button><button class="sm sec" data-mkcode="' + r.id + '">Code</button><button class="sm danger" data-stop="' + r.id + '">Stop</button></div>' +
+        '<div class="shop-code" id="sc-' + r.id + '"></div></div>';
+    }).join("") : '<p class="muted">No shops match.</p>';
+  }
+  function lenOf(id){ var el = document.querySelector('[data-len="' + id + '"]'), v = +el.value; return {days:v, label:el.options[el.selectedIndex].text}; }
+  $("q").addEventListener("input", drawShops); $("f").addEventListener("change", drawShops); $("reload").addEventListener("click", loadShops);
   async function loadCodes(){
     var snap = await db.collection("codes").get(), unused = 0;
     var rows = snap.docs.map(function(d){ return {id:d.id, d:d.data()}; }).sort(function(a, b){ return (b.d.at ? b.d.at.toMillis() : 0) - (a.d.at ? a.d.at.toMillis() : 0); });
@@ -155,11 +205,13 @@
   }
   async function loadContact(){ try { var d = await db.doc("config/seller").get(); if (d.exists){ var c = d.data(); $("c-name").value = c.name || ""; $("c-phone").value = c.phone || ""; $("c-note").value = c.note || ""; } } catch(e){} }
 
-  async function addTime(shop, days){
+  async function addTime(shop, days, label){
     var ref = db.doc("licenses/" + shop), cur = await ref.get(), t = Date.now();
-    var base = cur.exists && cur.data().until && cur.data().until.toMillis() > t ? cur.data().until.toMillis() : t;
+    var base = t;
+    if (cur.exists && cur.data().until) base = Math.max(t, cur.data().until.toMillis());
+    else { var r = SHOPS.find(function(x){ return x.id === shop; }); if (r && r.st && r.st.on) base = Math.max(t, r.st.end); }
     var until = base + days * DAY;
-    await ref.set({until:TS.fromMillis(until), plan:(cur.exists && cur.data().plan) || "", by:"developer", at:FV.serverTimestamp()}, {merge:true});
+    await ref.set({until:TS.fromMillis(until), plan:label || (cur.exists && cur.data().plan) || "", by:"developer", at:FV.serverTimestamp()}, {merge:true});
     return until;
   }
 
@@ -194,8 +246,18 @@
   });
   document.addEventListener("click", async function(ev){
     var b = ev.target.closest("button"); if (!b) return;
-    if (b.dataset.add){ b.disabled = true; try { await addTime(b.dataset.add, +b.dataset.days); await loadShops(); } catch(e){ alert(e.message); } b.disabled = false; }
-    if (b.dataset.stop && confirm("Stop shop " + pretty(b.dataset.stop) + " now? It is locked until it gets new time.")){ await db.doc("licenses/" + b.dataset.stop).set({until:TS.fromMillis(Date.now() - 1000)}, {merge:true}); loadShops(); }
+    if (b.dataset.give){ var L = lenOf(b.dataset.give), r = SHOPS.find(function(x){ return x.id === b.dataset.give; });
+      if (!confirm("Give " + L.label + " to " + (r && r.name ? r.name : "shop " + pretty(b.dataset.give)) + "?")) return;
+      b.disabled = true; try { var u = await addTime(b.dataset.give, L.days, L.label); msg("sh-msg", (r && r.name ? r.name : pretty(b.dataset.give)) + " is now active until " + day(u) + ".", true); await loadShops(); } catch(e){ alert("Could not save: " + (e.message || e)); } b.disabled = false; }
+    if (b.dataset.mkcode){ var L2 = lenOf(b.dataset.mkcode), r2 = SHOPS.find(function(x){ return x.id === b.dataset.mkcode; }), c = newCode(), box = $("sc-" + b.dataset.mkcode);
+      b.disabled = true;
+      try { await db.doc("codes/" + c).set({days:L2.days, label:L2.label, note:(r2 && r2.name ? r2.name : "") + " (" + pretty(b.dataset.mkcode) + ")", used:"", at:FV.serverTimestamp()});
+        var text = "Tanza code for " + (r2 && r2.name ? r2.name : "your shop") + ": " + pretty(c) + " (" + L2.label + ")";
+        box.style.display = "block"; box.innerHTML = '<span class="code" style="font-size:18px">' + pretty(c) + '</span> <span class="muted">' + esc(L2.label) + '</span> <button class="sm sec" data-copytext="' + esc(text) + '">Copy</button>' + (r2 && r2.phone ? ' <a class="muted" href="https://wa.me/' + esc(String(r2.phone).replace(/[^0-9]/g, "")) + '?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' : "");
+        loadCodes(); } catch(e){ alert("Could not make the code: " + (e.message || e)); }
+      b.disabled = false; }
+    if (b.dataset.copytext){ navigator.clipboard.writeText(b.dataset.copytext).then(function(){ b.textContent = "Copied"; }); }
+    if (b.dataset.stop && confirm("Stop shop " + pretty(b.dataset.stop) + " now? It is locked until it gets new time.")){ var lr = await db.doc("licenses/" + b.dataset.stop).get(); if (!lr.exists){ await db.doc("licenses/" + b.dataset.stop).set({until:TS.fromMillis(Date.now() - 1000), plan:"Stopped", by:"developer"}); loadShops(); return; } await db.doc("licenses/" + b.dataset.stop).set({until:TS.fromMillis(Date.now() - 1000)}, {merge:true}); loadShops(); }
     if (b.dataset.copy){ navigator.clipboard.writeText(pretty(b.dataset.copy)).then(function(){ b.textContent = "Copied"; }); }
     if (b.dataset.del && confirm("Delete code " + pretty(b.dataset.del) + "?")){ await db.doc("codes/" + b.dataset.del).delete(); loadCodes(); }
   });

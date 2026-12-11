@@ -94,6 +94,32 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: android, path: Tanza-build.apk }
 
+  android-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run build
+      - name: Make the Tanza Admin Android project
+        run: |
+          mkdir www-admin && cp -r www/. www-admin/ && cp www/admin.html www-admin/index.html
+          printf '%s' '{"appId":"com.tanza.admin","appName":"Tanza Admin","webDir":"www-admin","server":{"androidScheme":"https"},"android":{"allowMixedContent":false}}' > capacitor.config.json
+          npx cap add android
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#F26B1D' --splashBackgroundColor '#0F2466' || echo "icons skipped"
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          npx cap sync android
+      - name: Build the admin APK
+        run: |
+          cd android && chmod +x gradlew
+          ./gradlew assembleDebug || { sleep 30; ./gradlew assembleDebug --refresh-dependencies; }
+          cp app/build/outputs/apk/debug/app-debug.apk ../Tanza-Admin.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android-admin, path: Tanza-Admin.apk }
+
   windows:
     runs-on: windows-latest
     steps:
@@ -104,22 +130,33 @@ jobs:
       - run: npm version 1.0.${{ github.run_number }} --no-git-tag-version
       - run: npm run pc:dist
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Tanza Admin for Windows (the developer's codes app)
+        shell: bash
+        run: npx electron-builder --win nsis --publish never -c.appId=com.tanza.admin "-c.productName=Tanza Admin" -c.extraMetadata.name=tanza-admin -c.extraMetadata.tanzaPage=admin.html "-c.extraMetadata.tanzaTitle=Tanza Admin" "-c.nsis.shortcutName=Tanza Admin" '-c.nsis.artifactName=Tanza-Admin-Setup-${version}.exe' -c.directories.output=dist-admin
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: "dist/*.exe" }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-admin, path: "dist-admin/*.exe" }
 
   release:
-    needs: [android, windows]
+    needs: [android, android-admin, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with: { name: android, path: files }
       - uses: actions/download-artifact@v4
         with: { name: windows, path: files }
+      - uses: actions/download-artifact@v4
+        with: { name: android-admin, path: files }
+      - uses: actions/download-artifact@v4
+        with: { name: windows-admin, path: files }
       - name: Same file names every time, so download links never change
         run: |
           cd files
           for f in Tanza-Setup-*.exe; do mv "$f" Tanza-Setup.exe; done
           for f in Tanza-Portable-*.exe; do mv "$f" Tanza-Portable.exe; done
+          for f in Tanza-Admin-Setup-*.exe; do mv "$f" Tanza-Admin-Setup.exe; done
           mv Tanza-build.apk Tanza.apk
           ls -l
       - uses: softprops/action-gh-release@v2
