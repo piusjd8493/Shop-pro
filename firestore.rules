@@ -1,5 +1,5 @@
 rules_version = '2';
-// ShopPro data rules.
+// Tanza data rules.
 // Each shop lives under tenants/<shop code>. Only devices that know the code can read or write it.
 // Nobody can list all shops.
 //
@@ -16,10 +16,14 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function licPath(shop) { return /databases/$(database)/documents/licenses/$(shop); }
+    function trialDays() {
+      let c = /databases/$(database)/documents/config/seller;
+      return exists(c) && get(c).data.get('trialDays', 14) is int ? get(c).data.get('trialDays', 14) : 14;
+    }
     function trialOk(shop) {
       let t = get(/databases/$(database)/documents/tenants/$(shop)).data;
       return t.get('created', 0) is timestamp
-        ? request.time < t.created + duration.value(14, 'd')          // TRIAL_DAYS
+        ? request.time < t.created + duration.value(trialDays(), 'd') // free days for new shops, set in Tanza Admin
         : request.time < timestamp.date(2027, 2, 1);                   // LEGACY_END
     }
     function active(shop) {
@@ -37,10 +41,16 @@ service cloud.firestore {
         && (shop.matches('LOGIN-.*') || request.resource.data.created == request.time);
       allow update: if signedIn() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['created']);
       allow list: if isAdmin();               // the developer's admin app lists every shop
-      allow delete: if false;
+      allow delete: if isAdmin();             // the developer can delete a shop for good
 
       match /{sub}/{rest=**} {
         allow read, write: if signedIn() && (isAdmin() || active(shop));
+      }
+      // messages and payments between a shop and Tanza: they work even when the shop's time has ended
+      match /support/{id} {
+        allow read: if signedIn();
+        allow create: if signedIn() && (isAdmin() || request.resource.data.from == 'shop');
+        allow update, delete: if isAdmin();
       }
     }
 
@@ -64,7 +74,7 @@ service cloud.firestore {
     }
 
     match /config/{doc} {
-      allow get: if signedIn();
+      allow get: if signedIn() && (doc != 'private' || isAdmin());   // config/private holds the developer's own notes
       allow write: if isAdmin();
     }
 

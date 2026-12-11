@@ -10,19 +10,27 @@
   :root{--navy:#0F2466;--blue:#1E3FA8;--orange:#F26B1D;--ink:#17201C;--muted:#5D6964;--line:#DCE2DE;--bg:#F2F4F1;--good:#157a3d;--bad:#c0262d}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
-  header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px}
-  header img{width:40px;height:40px;background:#fff;border-radius:10px;padding:4px}
+  header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+  header img.lg{width:40px;height:40px;background:#fff;border-radius:10px;padding:4px}
   header b{font-size:18px}header span{opacity:.8;font-size:13px;display:block}
-  header .sp{flex:1}
-  main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:16px}
+  header .sp{flex:1;min-width:0}
+  .me-pic{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid rgba(255,255,255,.6)}
+  nav.tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px;position:sticky;top:68px;z-index:19;scrollbar-width:none}
+  nav.tabs button{background:none;color:var(--muted);border-radius:10px;padding:9px 14px;white-space:nowrap;font-weight:700;position:relative}
+  nav.tabs button.on{background:#EEF2FB;color:var(--blue)}
+  .dot[hidden]{display:none}.dot{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-left:4px}
+  main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:16px}
+  .tab{display:none;gap:16px}.tab.on{display:grid}
   .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(15,36,102,.07)}
-  h2{margin:0 0 12px;font-size:18px}
+  h2{margin:0 0 12px;font-size:18px}h3{margin:14px 0 8px;font-size:15px}
   label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:8px 0 4px}
-  input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff}
+  input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff}
+  textarea{resize:vertical}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1 1 140px}
   button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--orange);color:#fff}
-  button.sec{background:#EEF2FB;color:var(--blue)}button.sm{padding:6px 10px;font-size:13px}button.danger{background:#FDECEC;color:var(--bad)}
+  button.sec{background:#EEF2FB;color:var(--blue)}button.sm{padding:6px 10px;font-size:13px}button.danger{background:#FDECEC;color:var(--bad)}button.good{background:#E6F4EA;color:var(--good)}
   button:disabled{opacity:.6}
+  a.btnl{display:inline-block;padding:6px 10px;font-size:13px;font-weight:700;border-radius:10px;background:#EEF2FB;color:var(--blue);text-decoration:none}
   table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
   .tw{overflow-x:auto}
   .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.06em}
@@ -33,17 +41,34 @@
   .new-codes .code{display:block;font-size:18px;padding:4px 0}
   .muted{color:var(--muted);font-size:13px}
   .login{max-width:380px;margin:40px auto}
-  .stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{flex:1 1 120px;background:#F7F8F6;border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:22px}
+  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat div{background:#F7F8F6;border-radius:12px;padding:10px 12px;cursor:default}.stat div[data-go]{cursor:pointer}.stat b{display:block;font-size:24px}
   .shops{display:grid;gap:10px;margin-top:10px}
   .shop{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
   .shop-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
   .shop-h b{font-size:16px}
-  .shop-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.shop-a select{width:auto;flex:1 1 120px;padding:8px 10px}
-  .shop-code{background:#F7F8F6;border-radius:10px;padding:8px 10px;display:none}
+  .shop-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.shop-a input{width:70px;padding:8px}.shop-a select{width:auto;padding:8px 10px}
+  .shop-x{background:#F7F8F6;border-radius:10px;padding:10px;display:none}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{background:#F2F4F1;color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13px}.chips button.on{background:var(--blue);color:#fff}
+  .conv{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:12px;min-height:420px}
+  .conv-l{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:70vh}
+  .conv-i{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);padding:10px 12px;font-weight:400}
+  .conv-i.on{background:#EEF2FB}.conv-i b{display:block;font-size:14px}.conv-i small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .conv-r{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:420px;max-height:70vh}
+  .conv-h{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.conv-h b{flex:1}
+  .msgs{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px;background:#FAFBFA}
+  .m{max-width:80%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;background:#fff;border:1px solid var(--line);align-self:flex-start}
+  .m.me{background:var(--blue);color:#fff;border-color:var(--blue);align-self:flex-end}.m small{display:block;opacity:.7;font-size:11px;margin-top:3px}
+  .m.pay{background:#FFF4E5;border-color:#F4C07A;color:var(--ink)}
+  .send{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.send textarea{flex:1}
+  .pay-c{border:1px solid #F4C07A;background:#FFFBF4;border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+  .places{display:flex;gap:6px;flex-wrap:wrap}.places span{background:#F7F8F6;border-radius:999px;padding:4px 10px;font-size:13px}
+  .pf{display:flex;gap:14px;align-items:center}.pf img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#EEF2FB}
+  .back{display:none}
+  @media (max-width:700px){.conv{grid-template-columns:1fr}.conv.open .conv-l{display:none}.conv:not(.open) .conv-r{display:none}.back{display:inline-block}nav.tabs{top:66px}}
 </style>
 </head>
 <body>
-<header><img src="logo.svg" alt=""><div class="sp"><b>Tanza Admin</b><span>Subscriptions and activation codes</span></div><button class="sm sec" id="out" hidden>Sign out</button></header>
+<header><img class="lg" src="logo.svg" alt=""><div class="sp"><b>Tanza Admin</b><span id="hello">Subscriptions, payments and messages</span></div><img class="me-pic" id="me-pic" alt="" hidden><button class="sm sec" id="out" hidden>Sign out</button></header>
 
 <div id="login" class="card login" hidden>
   <h2>Developer sign in</h2>
@@ -53,63 +78,140 @@
   <div class="msg err" id="lmsg"></div><button type="submit" style="width:100%">Sign in</button></form>
 </div>
 
+<nav class="tabs" id="tabs" hidden>
+  <button data-tab="home" class="on">Home</button>
+  <button data-tab="shops">Shops</button>
+  <button data-tab="pays">Payments<span class="dot" id="d-pays" hidden></span></button>
+  <button data-tab="msgs">Messages<span class="dot" id="d-msgs" hidden></span></button>
+  <button data-tab="codes">Codes</button>
+  <button data-tab="set">Settings</button>
+</nav>
+
 <main id="app" hidden>
-  <section class="card">
-    <div class="stat"><div><span class="muted">Shops</span><b id="s-shops">–</b></div><div><span class="muted">Active now</span><b id="s-active">–</b></div><div><span class="muted">Unused codes</span><b id="s-codes">–</b></div></div>
-  </section>
+  <!-- HOME -->
+  <div class="tab on" id="t-home">
+    <section class="card">
+      <h2>Today</h2>
+      <div class="stat">
+        <div data-go="shops"><span class="muted">Customers</span><b id="s-acc">–</b></div>
+        <div data-go="shops"><span class="muted">Shops in all</span><b id="s-shops">–</b></div>
+        <div data-go="shops"><span class="muted">Active now</span><b id="s-active">–</b></div>
+        <div data-go="shops" data-f="soon"><span class="muted">Ending in 7 days</span><b id="s-soon">–</b></div>
+        <div data-go="shops" data-f="ended"><span class="muted">Ended</span><b id="s-ended">–</b></div>
+        <div data-go="pays"><span class="muted">Payments waiting</span><b id="s-pays">–</b></div>
+        <div data-go="msgs"><span class="muted">Unread messages</span><b id="s-msgs">–</b></div>
+        <div data-go="codes"><span class="muted">Unused codes</span><b id="s-codes">–</b></div>
+      </div>
+    </section>
+    <section class="card"><h2>Where your shops are</h2><div class="places" id="places"><span class="muted">Loading…</span></div></section>
+    <section class="card" id="alerts-card"><h2>Alerts</h2><p class="muted" id="alerts-txt">Get an alert with sound when a customer writes or pays.</p><button class="sec" id="alerts-on">Turn on alerts</button></section>
+  </div>
 
-  <section class="card">
-    <h2>Make activation codes</h2>
-    <p class="muted">A code adds time to whichever shop types it in. If the shop still has time left, the new time is added after it.</p>
-    <div class="row">
-      <div><label for="g-n">Length</label><input id="g-n" type="number" min="1" value="1"></div>
-      <div><label for="g-u">Unit</label><select id="g-u"><option value="30">Months</option><option value="1">Days</option><option value="365">Years</option></select></div>
-      <div><label for="g-c">How many codes</label><input id="g-c" type="number" min="1" max="100" value="1"></div>
-      <div style="flex:2 1 200px"><label for="g-note">Note (customer name, price…)</label><input id="g-note" placeholder="e.g. Mama Neema, TSh 20,000"></div>
-      <div style="flex:0 0 auto"><button id="g-go">Make codes</button></div>
-    </div>
-    <div class="msg" id="g-msg"></div>
-    <div class="new-codes" id="g-out"></div>
-  </section>
+  <!-- SHOPS -->
+  <div class="tab" id="t-shops">
+    <section class="card">
+      <h2>Shops</h2>
+      <p class="muted">Each customer can have several shops. Type a number, pick days, months or years, then tap <b>Add</b>, <b>Remove</b> or <b>Set</b>. Tick <b>Free</b> to give free time.</p>
+      <div class="row"><div style="flex:3 1 220px"><label for="q">Find</label><input id="q" placeholder="Shop name, owner, phone, place or shop code"></div>
+        <div style="flex:0 0 auto"><button class="sec" id="reload">Refresh</button></div></div>
+      <div class="chips" id="chips">
+        <button data-f="all" class="on">All</button><button data-f="pay">Waiting payment</button><button data-f="soon">Ending in 7 days</button><button data-f="ended">Ended</button><button data-f="trial">Free trial</button><button data-f="free">Free time</button><button data-f="paid">Paid</button><button data-f="multi">More than 1 shop</button>
+      </div>
+      <div class="msg" id="sh-msg"></div>
+      <div id="shops" class="shops"></div>
+    </section>
+    <section class="card">
+      <h2>Add time with a shop code</h2>
+      <p class="muted">For a shop that is not in the list yet. The customer sees the shop code in Tanza under "Shop code".</p>
+      <div class="row">
+        <div style="flex:2 1 200px"><label for="d-shop">Shop code</label><input id="d-shop" class="code" placeholder="XXXX-XXXX-XXXX"></div>
+        <div><label for="d-n">How many</label><input id="d-n" type="number" min="1" value="1"></div>
+        <div><label for="d-u">Unit</label><select id="d-u"><option value="30">Months</option><option value="1">Days</option><option value="365">Years</option></select></div>
+        <div style="flex:0 0 auto"><button id="d-go">Add time</button></div>
+      </div>
+      <div class="msg" id="d-msg"></div>
+    </section>
+  </div>
 
-  <section class="card">
-    <h2>Add time to a shop directly</h2>
-    <p class="muted">Use this when a customer pays you and you don't want to send a code. Type their shop code (they see it in ShopPro under "Shop code").</p>
-    <div class="row">
-      <div style="flex:2 1 200px"><label for="d-shop">Shop code</label><input id="d-shop" class="code" placeholder="XXXX-XXXX-XXXX"></div>
-      <div><label for="d-n">Length</label><input id="d-n" type="number" min="1" value="1"></div>
-      <div><label for="d-u">Unit</label><select id="d-u"><option value="30">Months</option><option value="1">Days</option><option value="365">Years</option></select></div>
-      <div style="flex:0 0 auto"><button id="d-go">Add time</button></div>
-    </div>
-    <div class="msg" id="d-msg"></div>
-  </section>
+  <!-- PAYMENTS -->
+  <div class="tab" id="t-pays">
+    <section class="card">
+      <h2>Payments waiting for you</h2>
+      <p class="muted">When a shop owner pays, they send the payment code from the app. Check it on your phone, then tap <b>Approve</b>. The days are added and their app opens by itself.</p>
+      <div id="pays" class="shops"></div>
+    </section>
+    <section class="card"><h2>Recent payments</h2><div class="tw"><table><thead><tr><th>Shop</th><th>What</th><th>Code</th><th>When</th><th>Status</th></tr></thead><tbody id="pays-h"></tbody></table></div></section>
+  </div>
 
-  <section class="card">
-    <h2>Shops</h2>
-    <p class="muted">Pick a shop, choose how long, then tap <b>Give time</b>. Or tap <b>Code</b> to make a code to send to that shop.</p>
-    <div class="row"><div style="flex:3 1 220px"><label for="q">Find a shop</label><input id="q" placeholder="Shop name, owner or shop code"></div>
-      <div><label for="f">Show</label><select id="f"><option value="all">All shops</option><option value="soon">Ending in 7 days</option><option value="ended">Ended</option><option value="trial">On free trial</option><option value="paid">Paid</option></select></div>
-      <div style="flex:0 0 auto"><button class="sec" id="reload">Refresh</button></div></div>
-    <div class="msg" id="sh-msg"></div>
-    <div id="shops" class="shops"></div>
-  </section>
+  <!-- MESSAGES -->
+  <div class="tab" id="t-msgs">
+    <section class="card">
+      <h2>Messages from shops</h2>
+      <div class="conv" id="conv">
+        <div class="conv-l" id="conv-l"></div>
+        <div class="conv-r" id="conv-r"><div class="msgs"><p class="muted" style="margin:auto">Pick a shop on the left.</p></div></div>
+      </div>
+    </section>
+  </div>
 
-  <section class="card">
-    <h2>Codes</h2>
-    <div class="tw"><table><thead><tr><th>Code</th><th>Time</th><th>Note</th><th>Made</th><th>Status</th><th></th></tr></thead><tbody id="codes"></tbody></table></div>
-  </section>
+  <!-- CODES -->
+  <div class="tab" id="t-codes">
+    <section class="card">
+      <h2>Make activation codes</h2>
+      <p class="muted">A code adds time to whichever shop types it in. If the shop still has time left, the new time is added after it.</p>
+      <div class="row">
+        <div><label for="g-n">Length</label><input id="g-n" type="number" min="1" value="1"></div>
+        <div><label for="g-u">Unit</label><select id="g-u"><option value="30">Months</option><option value="1">Days</option><option value="365">Years</option></select></div>
+        <div><label for="g-c">How many codes</label><input id="g-c" type="number" min="1" max="100" value="1"></div>
+        <div style="flex:2 1 200px"><label for="g-note">Note (customer name, price…)</label><input id="g-note" placeholder="e.g. Mama Neema, TSh 20,000"></div>
+        <div style="flex:0 0 auto"><button id="g-go">Make codes</button></div>
+      </div>
+      <div class="msg" id="g-msg"></div>
+      <div class="new-codes" id="g-out"></div>
+    </section>
+    <section class="card">
+      <h2>Codes</h2>
+      <div class="tw"><table><thead><tr><th>Code</th><th>Time</th><th>Note</th><th>Made</th><th>Status</th><th></th></tr></thead><tbody id="codes"></tbody></table></div>
+    </section>
+  </div>
 
-  <section class="card">
-    <h2>Your contact on the lock screen</h2>
-    <p class="muted">Customers see this when their time ends, so they know where to buy a code.</p>
-    <div class="row">
-      <div><label for="c-name">Name</label><input id="c-name" placeholder="e.g. ShopPro Tanzania"></div>
-      <div><label for="c-phone">Phone / WhatsApp</label><input id="c-phone" placeholder="+255 7xx xxx xxx"></div>
-      <div style="flex:2 1 240px"><label for="c-note">Message</label><input id="c-note" placeholder="e.g. 1 month TSh 20,000 · 1 year TSh 200,000"></div>
-      <div style="flex:0 0 auto"><button id="c-go">Save</button></div>
-    </div>
-    <div class="msg" id="c-msg"></div>
-  </section>
+  <!-- SETTINGS -->
+  <div class="tab" id="t-set">
+    <section class="card">
+      <h2>Your profile</h2>
+      <p class="muted">Customers see your name, picture and contacts in "Help and payments" and on the lock screen.</p>
+      <div class="pf"><img id="p-img" alt=""><div><button class="sec sm" id="p-pick">Change picture</button> <button class="sec sm" id="p-rm">Remove</button><input type="file" id="p-file" accept="image/*" hidden></div></div>
+      <div class="row">
+        <div><label for="c-name">Your name or business</label><input id="c-name" placeholder="e.g. Tanza Tanzania"></div>
+        <div><label for="c-phone">Phone / WhatsApp</label><input id="c-phone" placeholder="+255 7xx xxx xxx"></div>
+        <div><label for="c-email">Email</label><input id="c-email" type="email" placeholder="you@example.com"></div>
+        <div><label for="c-place">Place</label><input id="c-place" placeholder="e.g. Dar es Salaam"></div>
+      </div>
+      <label for="c-note">Message on the lock screen</label><input id="c-note" placeholder="e.g. Pay to keep using Tanza. We answer every day 8am to 8pm.">
+    </section>
+    <section class="card">
+      <h2>Prices and how to pay</h2>
+      <div class="row">
+        <div><label for="c-cur">Currency</label><input id="c-cur" placeholder="TSh"></div>
+        <div><label for="c-p1">1 shop, per month</label><input id="c-p1" type="number" min="0" placeholder="e.g. 20000"></div>
+        <div><label for="c-px">Each extra shop, per month</label><input id="c-px" type="number" min="0" placeholder="e.g. 10000"></div>
+        <div><label for="c-d6">Discount for 6 months (%)</label><input id="c-d6" type="number" min="0" max="90" placeholder="e.g. 5"></div>
+        <div><label for="c-d12">Discount for 1 year (%)</label><input id="c-d12" type="number" min="0" max="90" placeholder="e.g. 15"></div>
+      </div>
+      <p class="muted" id="c-eg"></p>
+      <label for="c-pay">How to pay (shown to customers)</label><textarea id="c-pay" rows="3" placeholder="e.g. M-Pesa Lipa Namba 123456, name TANZA. Then type the payment code from the SMS in the app."></textarea>
+    </section>
+    <section class="card">
+      <h2>Free days for new shops</h2>
+      <p class="muted">How many free days a new shop gets before it must pay. Put 0 to make every new shop pay first. To give free time to one shop, use <b>Free</b> in the Shops tab.</p>
+      <div class="row"><div style="flex:0 1 200px"><label for="c-trial">Free days</label><input id="c-trial" type="number" min="0" max="365" value="14"></div></div>
+    </section>
+    <section class="card">
+      <h2>Important details (only you see these)</h2>
+      <textarea id="c-priv" rows="5" placeholder="e.g. Bank account, Firebase email, notes about customers…"></textarea>
+    </section>
+    <section class="card"><button id="c-go" style="width:100%">Save settings</button><div class="msg" id="c-msg"></div></section>
+  </div>
 </main>
 
 <script src="vendor/firebase-app-compat.js"></script>
@@ -123,98 +225,288 @@
   if (CFG.emulatorHost){ auth.useEmulator("http://" + CFG.emulatorHost + ":9099"); db.useEmulator(CFG.emulatorHost, 8081); }
   var $ = function(id){ return document.getElementById(id); };
   var TS = firebase.firestore.Timestamp, FV = firebase.firestore.FieldValue;
+  var SHOP_COLS = ["products","staff","tasks","sales","shifts","expenses","restocks","photos","log","chat","calls","files","chatSeen","typing","meets"];
+  var HIST = {log:["log"], money:["sales","shifts","expenses","restocks"], chat:["chat","calls","files","chatSeen","typing","meets"]};
   function clean(s){ return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
-  function pretty(c){ return c.replace(/(.{4})(?=.)/g, "$1-"); }
+  function pretty(c){ return String(c).replace(/(.{4})(?=.)/g, "$1-"); }
   function esc(x){ return String(x == null ? "" : x).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function day(ms){ return new Date(ms).toLocaleDateString(undefined, {day:"numeric", month:"short", year:"numeric"}); }
+  function when(ms){ return new Date(ms).toLocaleString(undefined, {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}); }
   function newCode(){ var a = new Uint32Array(12), s = ""; crypto.getRandomValues(a); for (var i = 0; i < 12; i++) s += ALPHA[a[i] % ALPHA.length]; return s; }
   function label(n, unit){ n = +n; return unit == 30 ? n + (n === 1 ? " month" : " months") : unit == 365 ? n + (n === 1 ? " year" : " years") : n + (n === 1 ? " day" : " days"); }
-  function msg(id, t, ok){ var m = $(id); m.textContent = t; m.className = "msg " + (ok ? "ok" : "err"); }
-  async function now(){ return Date.now(); }
+  function msg(id, t, ok){ var m = $(id); if (!m) return; m.textContent = t; m.className = "msg " + (ok ? "ok" : "err"); }
+  function ms(x){ return x && x.toMillis ? x.toMillis() : (typeof x === "number" ? x : 0); }
+  function digits(p){ return String(p || "").replace(/[^0-9]/g, ""); }
+  function money(n, cur){ return (cur || "TSh") + " " + Math.round(+n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 
+  /* ---------- alerts with sound (phone app, PC app, browser) ---------- */
+  function plug(n){ var C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins ? C.Plugins[n] : null; }
+  var IS_PC = /Electron/i.test(navigator.userAgent), alertNo = 1, nativeOk = false;
+  async function alertsOn(ask){
+    var LN = plug("LocalNotifications");
+    if (LN){ try { var p = await LN.checkPermissions(); if (p.display !== "granted" && ask) p = await LN.requestPermissions(); nativeOk = p.display === "granted";
+        if (nativeOk){ try { await LN.createChannel({id:"tanza-alerts", name:"Tanza Admin alerts", importance:5, visibility:1, vibration:true}); } catch(e){}
+          var FS = plug("ForegroundService"); if (FS){ try { await FS.createNotificationChannel({id:"tanza-run", name:"Tanza Admin running", importance:2}); } catch(e){} try { await FS.startForegroundService({id:4243, title:"Tanza Admin", body:"On: you get alerts when a shop writes or pays.", smallIcon:"ic_stat_tanza", silent:true, notificationChannelId:"tanza-run"}); } catch(e){} } } } catch(e){} paintAlerts(); return nativeOk; }
+    if ("Notification" in window && Notification.permission !== "granted" && ask){ try { await Notification.requestPermission(); } catch(e){} }
+    paintAlerts(); return "Notification" in window && Notification.permission === "granted";
+  }
+  function paintAlerts(){ var on = plug("LocalNotifications") ? nativeOk : ("Notification" in window && Notification.permission === "granted"); $("alerts-on").hidden = on; $("alerts-txt").textContent = on ? "Alerts are on. You get a sound and a message when a customer writes or pays" + (IS_PC ? ", also when Tanza Admin is closed to the tray." : plug("LocalNotifications") ? ", also when the app is in the background." : " while this page is open.") : "Get an alert with sound when a customer writes or pays."; }
+  var actx = null;
+  function ding(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [0, .18].forEach(function(t, i){ var o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = i ? 1180 : 880; g.gain.setValueAtTime(.0001, actx.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, actx.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t + .25); o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .3); }); } catch(e){} }
+  function alertMe(title, body){
+    ding();
+    var LN = plug("LocalNotifications");
+    if (LN){ if (nativeOk && document.hidden) LN.schedule({notifications:[{id:(alertNo++ % 100000) + 1, title:title, body:body, channelId:"tanza-alerts", smallIcon:"ic_stat_tanza", iconColor:"#F26B1D", autoCancel:true}]}).catch(function(){}); return; }
+    if ("Notification" in window && Notification.permission === "granted" && (document.hidden || !document.hasFocus())){ try { var n = new Notification(title, {body:body, icon:"icon-192.png"}); n.onclick = function(){ try { if (window.tanzaPC) window.tanzaPC.show(); window.focus(); } catch(e){} }; } catch(e){} }
+  }
+  $("alerts-on").addEventListener("click", function(){ alertsOn(true); });
+
+  /* ---------- sign in ---------- */
   auth.onAuthStateChanged(async function(u){
     $("out").hidden = !u;
-    if (!u || u.isAnonymous){ $("login").hidden = false; $("app").hidden = true; return; }
+    if (!u || u.isAnonymous){ $("login").hidden = false; $("app").hidden = true; $("tabs").hidden = true; return; }
     var ok = false; try { ok = (await db.doc("admins/" + u.uid).get()).exists; } catch(e){}
-    if (!ok){ $("login").hidden = false; $("app").hidden = true; msg("lmsg", "This account is not the developer yet. In Firebase › Firestore, add a collection named admins with a document whose ID is: " + u.uid); return; }
-    $("login").hidden = true; $("app").hidden = false; loadAll();
+    if (!ok){ $("login").hidden = false; $("app").hidden = true; $("tabs").hidden = true; msg("lmsg", "This account is not the developer yet. In Firebase › Firestore, add a collection named admins with a document whose ID is: " + u.uid); return; }
+    $("login").hidden = true; $("app").hidden = false; $("tabs").hidden = false; loadAll(); alertsOn(false);
   });
   $("lf").addEventListener("submit", async function(ev){ ev.preventDefault(); msg("lmsg", "Signing in…", true);
     try { await auth.signInWithEmailAndPassword($("em").value.trim(), $("pw").value); }
     catch(e){ msg("lmsg", e.code === "auth/operation-not-allowed" ? "Turn on Email/Password in Firebase › Authentication › Sign-in method." : "Wrong email or password."); } });
   $("out").addEventListener("click", function(){ auth.signOut(); });
 
-  async function loadAll(){ await Promise.all([loadShops(), loadCodes(), loadContact()]); }
+  /* ---------- tabs ---------- */
+  var TAB = "home";
+  function go(t, f){ TAB = t; document.querySelectorAll("#tabs button").forEach(function(b){ b.classList.toggle("on", b.dataset.tab === t); }); document.querySelectorAll(".tab").forEach(function(x){ x.classList.toggle("on", x.id === "t-" + t); });
+    if (f){ FILTER = f; paintChips(); drawShops(); } if (t === "msgs") drawConvs(); window.scrollTo(0, 0); }
+  $("tabs").addEventListener("click", function(ev){ var b = ev.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
+  $("t-home").addEventListener("click", function(ev){ var d = ev.target.closest("[data-go]"); if (d) go(d.dataset.go, d.dataset.f || (d.dataset.go === "shops" ? "all" : null)); });
 
-  var SHOPS = [], TRIAL = 14 * DAY, LEGACY = Date.UTC(2027, 1, 1);
-  var LENS = [[7,"1 week"],[30,"1 month"],[90,"3 months"],[180,"6 months"],[365,"1 year"]];
+  async function loadAll(){ await Promise.all([loadShops(), loadCodes(), loadSettings()]); listenTenants(); }
+
+  /* ---------- shops ---------- */
+  var SHOPS = [], SELLER = {}, TRIAL = 14, LEGACY = Date.UTC(2027, 1, 1), FILTER = "all", listed = true;
   function statusOf(r){
     var t = Date.now(), end, kind;
-    if (r.lic){ end = r.lic.until ? r.lic.until.toMillis() : 0; kind = "paid"; }
-    else if (r.created){ end = r.created + TRIAL; kind = "trial"; }
-    else { end = LEGACY; kind = "free"; }
-    var left = Math.ceil((end - t) / DAY);
-    return {end:end, kind:kind, left:left, on:end > t};
+    if (r.lic){ end = ms(r.lic.until); kind = r.lic.free ? "free" : "paid"; }
+    else if (r.created){ end = r.created + TRIAL * DAY; kind = "trial"; }
+    else { end = LEGACY; kind = "legacy"; }
+    return {end:end, kind:kind, left:Math.ceil((end - t) / DAY), on:end > t};
   }
   async function loadShops(){
-    var t = Date.now(), lics = {}, rows = [], listed = true;
+    var lics = {}, rows = [];
     msg("sh-msg", "Loading shops…", true);
     try { (await db.collection("licenses").get()).docs.forEach(function(d){ lics[d.id] = d.data(); }); } catch(e){}
+    listed = true;
     try {
       var ts = await db.collection("tenants").get();
-      ts.docs.forEach(function(d){ if (/^LOGIN-/.test(d.id)) return; var x = d.data() || {}; rows.push({id:d.id, created:x.created && x.created.toMillis ? x.created.toMillis() : 0, lic:lics[d.id]}); });
+      ts.docs.forEach(function(d){ if (/^LOGIN-/.test(d.id)) return; var x = d.data() || {}; rows.push({id:d.id, created:ms(x.created), lic:lics[d.id], sup:x.sup || null, n:x.n || 0, nm:x.nm || ""}); });
     } catch(e){ listed = false; Object.keys(lics).forEach(function(id){ rows.push({id:id, created:0, lic:lics[id]}); }); }
-    await Promise.all(rows.map(async function(r){
-      try { var s = await db.collection("tenants/" + r.id + "/shops").limit(5).get(); var names = [], owner = "";
-        s.docs.forEach(function(d){ var st = (d.data() || {}).settings || {}; if (st.shopName) names.push(st.shopName); if (!owner && st.owner) owner = st.owner; if (!r.phone && st.phone) r.phone = st.phone; if (!r.place && (st.city || st.location)) r.place = [st.location, st.city].filter(Boolean).join(", "); });
-        r.name = names.join(" · "); r.owner = owner; } catch(e){}
-    }));
+    await Promise.all(rows.map(loadDetails));
     rows.forEach(function(r){ r.st = statusOf(r); });
-    rows.sort(function(a, b){ return a.st.end - b.st.end; });
     SHOPS = rows;
-    $("s-shops").textContent = rows.length; $("s-active").textContent = rows.filter(function(r){ return r.st.on; }).length;
-    msg("sh-msg", listed ? "" : "Showing only shops that already have time. To see every shop, publish the new rules in Firebase (see the setup steps).", !listed && false);
-    if (listed) $("sh-msg").textContent = "";
-    drawShops();
+    msg("sh-msg", listed ? "" : "Showing only shops that already have time. To see every shop, publish the new rules in Firebase (see the setup steps).");
+    drawAll();
   }
+  async function loadDetails(r){
+    try { var s = await db.collection("tenants/" + r.id + "/shops").get(); r.list = []; r.owner = ""; r.phone = ""; r.places = [];
+      s.docs.forEach(function(d){ var x = d.data() || {}; if (x.deleted) return; var st = x.settings || {};
+        r.list.push({sid:d.id, name:st.shopName || "Shop", place:[st.location, st.city].filter(Boolean).join(", "), geo:st.geo || null, phone:st.phone || ""});
+        if (!r.owner && st.owner) r.owner = st.owner; if (!r.phone && st.phone) r.phone = st.phone; });
+      r.name = r.list.map(function(x){ return x.name; }).join(" · ") || r.nm || ""; r.n = r.list.length;
+    } catch(e){ r.list = r.list || []; }
+  }
+  function drawAll(){
+    var t = Date.now();
+    $("s-acc").textContent = SHOPS.length;
+    $("s-shops").textContent = SHOPS.reduce(function(a, r){ return a + Math.max(1, r.n || (r.list ? r.list.length : 0) || 1); }, 0);
+    $("s-active").textContent = SHOPS.filter(function(r){ return r.st.on; }).length;
+    $("s-soon").textContent = SHOPS.filter(function(r){ return r.st.on && r.st.left <= 7; }).length;
+    $("s-ended").textContent = SHOPS.filter(function(r){ return !r.st.on; }).length;
+    var pl = {}; SHOPS.forEach(function(r){ (r.list || []).forEach(function(s){ var k = (s.place || "").split(",").pop().trim() || "Place not set"; pl[k] = (pl[k] || 0) + 1; }); });
+    var keys = Object.keys(pl).sort(function(a, b){ return pl[b] - pl[a]; });
+    $("places").innerHTML = keys.length ? keys.map(function(k){ return '<span>' + esc(k) + ' · <b>' + pl[k] + '</b></span>'; }).join("") : '<span class="muted">No shops yet.</span>';
+    drawShops(); drawPays(); drawConvs(); badges();
+  }
+  function paintChips(){ document.querySelectorAll("#chips button").forEach(function(b){ b.classList.toggle("on", b.dataset.f === FILTER); }); }
+  $("chips").addEventListener("click", function(ev){ var b = ev.target.closest("[data-f]"); if (!b) return; FILTER = b.dataset.f; paintChips(); drawShops(); });
+  function mapLink(s){ if (s.geo && s.geo.lat != null) return "https://www.google.com/maps?q=" + s.geo.lat + "," + s.geo.lng; if (s.place) return "https://www.google.com/maps/search/" + encodeURIComponent(s.place); return ""; }
+  function pendingPay(r){ return r.sup && r.sup.pay; }
   function drawShops(){
-    var q = $("q").value.trim().toLowerCase(), f = $("f").value, qc = clean(q);
+    var q = $("q").value.trim().toLowerCase(), qc = clean(q), f = FILTER;
     var list = SHOPS.filter(function(r){
-      if (q && !((r.name || "").toLowerCase().includes(q) || (r.owner || "").toLowerCase().includes(q) || (qc && r.id.includes(qc)))) return false;
-      var s = r.st; return f === "all" || (f === "soon" && s.on && s.left <= 7) || (f === "ended" && !s.on) || (f === "trial" && s.kind === "trial") || (f === "paid" && s.kind === "paid");
-    });
-    $("shops").innerHTML = list.length ? list.map(function(r){
-      var s = r.st, pill = !s.on ? '<span class="pill bad">Ended ' + day(s.end) + '</span>' : '<span class="pill ' + (s.left <= 7 ? "warn" : "good") + '">' + s.left + (s.left === 1 ? " day" : " days") + ' left</span>';
-      var kind = s.kind === "trial" ? "Free trial" : s.kind === "free" ? "Free until 1 Feb 2027" : esc((r.lic && r.lic.plan) || "Paid");
-      return '<div class="shop"><div class="shop-h"><div><b>' + esc(r.name || "Shop not set up yet") + '</b><div class="muted">' + (r.owner ? esc(r.owner) + " · " : "") + '<span class="code">' + pretty(r.id) + '</span>' + (r.phone ? " · " + esc(r.phone) : "") + (r.place ? " · " + esc(r.place) : "") + '</div></div>' +
-        '<div style="text-align:right">' + pill + '<div class="muted">' + kind + (s.on ? " · until " + day(s.end) : "") + '</div></div></div>' +
-        '<div class="shop-a"><select data-len="' + r.id + '">' + LENS.map(function(l){ return '<option value="' + l[0] + '"' + (l[0] === 30 ? " selected" : "") + '>' + l[1] + '</option>'; }).join("") + '</select>' +
-        '<button class="sm" data-give="' + r.id + '">Give time</button><button class="sm sec" data-mkcode="' + r.id + '">Code</button><button class="sm danger" data-stop="' + r.id + '">Stop</button></div>' +
-        '<div class="shop-code" id="sc-' + r.id + '"></div></div>';
-    }).join("") : '<p class="muted">No shops match.</p>';
+      var hay = [r.name, r.owner, r.phone].concat((r.list || []).map(function(s){ return s.place; })).join(" ").toLowerCase();
+      if (q && !(hay.includes(q) || (qc.length >= 3 && r.id.includes(qc)))) return false;
+      var s = r.st; return f === "all" || (f === "soon" && s.on && s.left <= 7) || (f === "ended" && !s.on) || (f === "trial" && s.kind === "trial") || (f === "paid" && s.kind === "paid") || (f === "free" && (s.kind === "free" || s.kind === "legacy")) || (f === "pay" && pendingPay(r)) || (f === "multi" && (r.n || 0) > 1);
+    }).sort(function(a, b){ return (pendingPay(b) ? 1 : 0) - (pendingPay(a) ? 1 : 0) || a.st.end - b.st.end; });
+    $("shops").innerHTML = list.length ? list.map(shopHTML).join("") : '<p class="muted">No shops match.</p>';
   }
-  function lenOf(id){ var el = document.querySelector('[data-len="' + id + '"]'), v = +el.value; return {days:v, label:el.options[el.selectedIndex].text}; }
-  $("q").addEventListener("input", drawShops); $("f").addEventListener("change", drawShops); $("reload").addEventListener("click", loadShops);
+  function shopHTML(r){
+    var s = r.st, pill = !s.on ? '<span class="pill bad">Ended ' + day(s.end) + '</span>' : '<span class="pill ' + (s.left <= 7 ? "warn" : "good") + '">' + s.left + (s.left === 1 ? " day" : " days") + ' left</span>';
+    var kind = s.kind === "trial" ? "Free trial" : s.kind === "legacy" ? "Free until 1 Feb 2027" : s.kind === "free" ? esc((r.lic && r.lic.plan) || "Free time") : esc((r.lic && r.lic.plan) || "Paid");
+    var n = r.n || (r.list ? r.list.length : 0);
+    var shopsL = (r.list || []).map(function(x){ var m = mapLink(x); return '<div class="muted">🏪 ' + esc(x.name) + (x.place ? " · " + esc(x.place) : "") + (m ? ' · <a href="' + m + '" target="_blank" rel="noopener">Map</a>' : "") + '</div>'; }).join("");
+    var ph = r.phone;
+    return '<div class="shop" id="sh-' + r.id + '"><div class="shop-h"><div><b>' + esc(r.name || "Shop not set up yet") + '</b> ' + (n > 1 ? '<span class="pill">' + n + ' shops</span>' : "") + (pendingPay(r) ? ' <span class="pill warn">Payment waiting</span>' : "") +
+      '<div class="muted">' + (r.owner ? esc(r.owner) + " · " : "") + '<span class="code">' + pretty(r.id) + '</span>' + (ph ? " · " + esc(ph) : "") + '</div>' + shopsL + '</div>' +
+      '<div style="text-align:right">' + pill + '<div class="muted">' + kind + (s.on ? " · until " + day(s.end) : "") + '</div></div></div>' +
+      '<div class="shop-a"><input type="number" min="1" value="1" data-n="' + r.id + '" aria-label="How many"><select data-u="' + r.id + '"><option value="1">Days</option><option value="30" selected>Months</option><option value="365">Years</option></select>' +
+      '<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:600"><input type="checkbox" data-free="' + r.id + '" style="width:auto"> Free</label>' +
+      '<button class="sm" data-act="add" data-id="' + r.id + '">Add</button><button class="sm sec" data-act="sub" data-id="' + r.id + '">Remove</button><button class="sm sec" data-act="set" data-id="' + r.id + '">Set</button>' +
+      '<button class="sm sec" data-act="code" data-id="' + r.id + '">Code</button><button class="sm sec" data-act="chat" data-id="' + r.id + '">Message</button>' +
+      (ph ? '<a class="btnl" href="tel:' + esc(ph) + '">Call</a><a class="btnl" href="https://wa.me/' + digits(ph) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+      '<button class="sm danger" data-act="stop" data-id="' + r.id + '">Stop</button><button class="sm danger" data-act="more" data-id="' + r.id + '">Delete…</button></div>' +
+      '<div class="shop-x" id="sx-' + r.id + '"></div></div>';
+  }
+  function amountOf(id){ var n = Math.max(1, Math.floor(+document.querySelector('[data-n="' + id + '"]').value || 1)), u = +document.querySelector('[data-u="' + id + '"]').value; return {days:n * u, label:label(n, u), free:document.querySelector('[data-free="' + id + '"]').checked}; }
+  function rowOf(id){ return SHOPS.find(function(x){ return x.id === id; }); }
+  function nameOf(id){ var r = rowOf(id); return r && r.name ? r.name : "shop " + pretty(id); }
+  /* mode: add | sub | set */
+  async function changeTime(shop, days, lbl, mode, free){
+    var ref = db.doc("licenses/" + shop), cur = await ref.get(), t = Date.now(), r = rowOf(shop);
+    var end = cur.exists && cur.data().until ? ms(cur.data().until) : (r && r.st ? r.st.end : t);
+    var until = mode === "set" ? t + days * DAY : mode === "sub" ? end - days * DAY : Math.max(t, end) + days * DAY;
+    var body = {until:TS.fromMillis(until), by:"developer", at:FV.serverTimestamp(), free:!!free};
+    if (mode !== "sub") body.plan = (free ? "Free · " : "") + lbl;
+    await ref.set(body, {merge:true});
+    return until;
+  }
+  var addTime = function(shop, days, lbl){ return changeTime(shop, days, lbl, "add", false); };
+
+  /* ---------- deleting ---------- */
+  async function wipe(path, prog){
+    var n = 0;
+    for (;;){
+      var s = await db.collection(path).limit(300).get(); if (s.empty) break;
+      var b = db.batch(); s.docs.forEach(function(d){ b.delete(d.ref); }); await b.commit(); n += s.size; if (prog) prog(n);
+      if (s.size < 300) break;
+    }
+    return n;
+  }
+  async function wipeShopCols(T, cols, prog){
+    var shops = await db.collection("tenants/" + T + "/shops").get(), total = 0;
+    for (var i = 0; i < shops.docs.length; i++){
+      var sid = shops.docs[i].id;
+      for (var j = 0; j < cols.length; j++){
+        if (cols[j] === "meets"){ var ms2 = await db.collection("tenants/" + T + "/shops/" + sid + "/meets").get(); for (var k = 0; k < ms2.docs.length; k++) total += await wipe("tenants/" + T + "/shops/" + sid + "/meets/" + ms2.docs[k].id + "/p"); }
+        total += await wipe("tenants/" + T + "/shops/" + sid + "/" + cols[j], function(n){ if (prog) prog(total + n); });
+      }
+    }
+    return total;
+  }
+  async function deleteAccount(T, prog){
+    await wipeShopCols(T, SHOP_COLS, prog);
+    await wipe("tenants/" + T + "/shops"); await wipe("tenants/" + T + "/auth"); await wipe("tenants/" + T + "/assets"); await wipe("tenants/" + T + "/support");
+    try { var lg = await db.collection("tenants").where("t", "==", T).get(); var b = db.batch(); lg.docs.forEach(function(d){ b.delete(d.ref); }); if (!lg.empty) await b.commit(); } catch(e){}
+    try { await db.doc("licenses/" + T).delete(); } catch(e){}
+    await db.doc("tenants/" + T).delete();
+  }
+  function moreHTML(id){
+    return '<b>Delete history for good</b><div class="muted">Pick what to delete from all shops of this customer. This cannot be undone.</div>' +
+      '<div class="chips" style="margin:6px 0"><label style="margin:0"><input type="checkbox" data-h="log" style="width:auto"> Activity history</label> <label style="margin:0"><input type="checkbox" data-h="money" style="width:auto"> Sales, shifts and expenses</label> <label style="margin:0"><input type="checkbox" data-h="chat" style="width:auto"> Chat, calls and files</label></div>' +
+      '<button class="sm danger" data-act="hist" data-id="' + id + '">Delete history</button>' +
+      '<hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><b>Delete this customer and all their shops</b><div class="muted">Everything goes: shops, products, sales, workers, chat and their time. Type <b>DELETE</b> to confirm.</div>' +
+      '<div class="row" style="margin-top:6px"><div><input data-confirm="' + id + '" placeholder="DELETE"></div><div style="flex:0 0 auto"><button class="sm danger" data-act="kill" data-id="' + id + '">Delete for good</button></div></div><div class="msg" id="sxm-' + id + '"></div>';
+  }
+
+  /* ---------- live: messages and payments from shops ---------- */
+  var TEN = {}, liveOn = false, firstLive = true, seenAt = +(localStorage.getItem("adm-seen") || 0);
+  function listenTenants(){
+    if (liveOn || !listed) return; liveOn = true;
+    db.collection("tenants").onSnapshot(function(s){
+      var fresh = [];
+      s.docChanges().forEach(function(ch){
+        var d = ch.doc; if (/^LOGIN-/.test(d.id)) return;
+        var x = d.data() || {}, r = rowOf(d.id);
+        if (ch.type === "removed"){ SHOPS = SHOPS.filter(function(y){ return y.id !== d.id; }); return; }
+        if (!r){ r = {id:d.id, created:ms(x.created), lic:null, list:[], n:x.n || 0}; SHOPS.push(r); loadDetails(r).then(function(){ r.st = statusOf(r); drawAll(); }); }
+        var old = r.sup && ms(r.sup.at); r.sup = x.sup || null; if (x.nm && !r.name){ r.nm = x.nm; r.name = x.nm; } r.n = Math.max(r.n || 0, x.n || 0); r.st = statusOf(r);
+        if (!firstLive && r.sup && r.sup.unread && ms(r.sup.at) > (old || 0)) fresh.push(r);
+      });
+      firstLive = false; drawAll();
+      fresh.forEach(function(r){ alertMe((r.sup.pay ? "💳 Payment: " : "💬 ") + (r.name || pretty(r.id)), r.sup.last || ""); if (OPEN === r.id) openConv(r.id); });
+    }, function(){});
+    db.collection("licenses").onSnapshot(function(s){ s.docChanges().forEach(function(ch){ var r = rowOf(ch.doc.id); if (r){ r.lic = ch.type === "removed" ? null : ch.doc.data(); r.st = statusOf(r); } }); drawAll(); }, function(){});
+  }
+  function badges(){
+    var pays = SHOPS.filter(pendingPay).length, un = SHOPS.filter(function(r){ return r.sup && r.sup.unread; }).length;
+    $("s-pays").textContent = pays; $("s-msgs").textContent = un;
+    $("d-pays").hidden = !pays; $("d-pays").textContent = pays; $("d-msgs").hidden = !un; $("d-msgs").textContent = un;
+  }
+
+  /* ---------- payments ---------- */
+  var PAYS = [];
+  async function loadPays(){
+    var ids = SHOPS.filter(function(r){ return r.sup; }).map(function(r){ return r.id; }), out = [];
+    await Promise.all(ids.map(async function(id){ try { var s = await db.collection("tenants/" + id + "/support").where("kind", "==", "pay").get(); s.docs.forEach(function(d){ var x = d.data(); x.id = d.id; x.T = id; out.push(x); }); } catch(e){} }));
+    PAYS = out.sort(function(a, b){ return ms(b.at) - ms(a.at); });
+  }
+  var payBusy = false;
+  async function drawPays(){
+    if (payBusy) return; payBusy = true;
+    try { await loadPays(); } finally { payBusy = false; }
+    var pend = PAYS.filter(function(p){ return p.status === "pending"; });
+    $("pays").innerHTML = pend.length ? pend.map(function(p){ var r = rowOf(p.T) || {};
+      return '<div class="pay-c"><div class="shop-h"><div><b>' + esc(r.name || pretty(p.T)) + '</b><div class="muted">' + (r.owner ? esc(r.owner) + " · " : "") + '<span class="code">' + pretty(p.T) + '</span> · ' + when(ms(p.at)) + '</div></div>' + (r.st ? '<span class="pill ' + (r.st.on ? "good" : "bad") + '">' + (r.st.on ? r.st.left + " days left" : "Ended") + '</span>' : "") + '</div>' +
+        '<div><b>' + esc(p.months === 12 ? "1 year" : p.months + (p.months === 1 ? " month" : " months")) + '</b>' + (p.amount ? " · " + money(p.amount, SELLER.cur) : "") + ' · ' + (p.n || 1) + ((p.n || 1) === 1 ? " shop" : " shops") + '</div>' +
+        '<div>Payment code: <span class="code">' + esc(p.ref || "") + '</span>' + (p.phone ? " · from " + esc(p.phone) : "") + '</div>' +
+        '<div class="shop-a"><button class="good" data-pay="ok" data-t="' + p.T + '" data-id="' + p.id + '">✓ Approve and add ' + esc(p.months === 12 ? "1 year" : p.months + (p.months === 1 ? " month" : " months")) + '</button><button class="sm danger" data-pay="no" data-t="' + p.T + '" data-id="' + p.id + '">Not received</button><button class="sm sec" data-act="chat" data-id="' + p.T + '">Message</button>' + (p.phone ? '<a class="btnl" href="tel:' + esc(p.phone) + '">Call</a>' : "") + '</div></div>';
+    }).join("") : '<p class="muted">No payments waiting.</p>';
+    var done = PAYS.filter(function(p){ return p.status !== "pending"; }).slice(0, 50);
+    $("pays-h").innerHTML = done.length ? done.map(function(p){ var r = rowOf(p.T) || {}; return '<tr><td>' + esc(r.name || pretty(p.T)) + '</td><td>' + esc(p.text || "") + '</td><td class="code">' + esc(p.ref || "") + '</td><td>' + when(ms(p.at)) + '</td><td>' + (p.status === "ok" ? '<span class="pill good">Approved</span>' : '<span class="pill bad">Not received</span>') + '</td></tr>'; }).join("") : '<tr><td colspan="5" class="muted">None yet.</td></tr>';
+  }
+  async function decidePay(T, id, ok, btn){
+    var p = PAYS.find(function(x){ return x.id === id; }); if (!p) return;
+    btn.disabled = true;
+    try {
+      var text;
+      if (ok){ var until = await changeTime(T, p.days || (p.months || 1) * 30, p.months === 12 ? "1 year" : (p.months || 1) + ((p.months || 1) === 1 ? " month" : " months"), "add", false);
+        text = "✅ Payment received. Thank you! Tanza is active until " + day(until) + "."; }
+      else text = "❌ We could not find your payment with code " + (p.ref || "") + ". Check the code and send it again, or call us.";
+      await db.doc("tenants/" + T + "/support/" + id).update({status:ok ? "ok" : "no", doneAt:FV.serverTimestamp()});
+      await db.collection("tenants/" + T + "/support").add({at:FV.serverTimestamp(), t:Date.now(), from:"dev", kind:ok ? "ok" : "no", text:text});
+      await db.doc("tenants/" + T).set({sup:{pay:false, unread:false, at:FV.serverTimestamp(), last:text}}, {merge:true});
+      var r = rowOf(T); if (r){ r.sup = Object.assign({}, r.sup, {pay:false, unread:false}); }
+      drawAll();
+    } catch(e){ alert("Could not save: " + (e.message || e)); btn.disabled = false; }
+  }
+
+  /* ---------- messages ---------- */
+  var OPEN = null, convUnsub = null;
+  function drawConvs(){
+    var list = SHOPS.filter(function(r){ return r.sup; }).sort(function(a, b){ return ms(b.sup.at) - ms(a.sup.at); });
+    $("conv-l").innerHTML = list.length ? list.map(function(r){ return '<button class="conv-i' + (OPEN === r.id ? " on" : "") + '" data-conv="' + r.id + '"><b>' + esc(r.name || pretty(r.id)) + (r.sup.unread ? '<span class="dot">new</span>' : "") + (r.sup.pay ? ' <span class="pill warn">pay</span>' : "") + '</b><small>' + esc(r.sup.last || "") + '</small><small>' + (r.sup.at ? when(ms(r.sup.at)) : "") + '</small></button>'; }).join("") : '<p class="muted" style="padding:10px">No messages yet. When a shop writes from "Help and payments", it shows here.</p>';
+  }
+  function openConv(id){
+    OPEN = id; go("msgs"); $("conv").classList.add("open"); drawConvs();
+    var r = rowOf(id) || {id:id};
+    $("conv-r").innerHTML = '<div class="conv-h"><button class="sm sec back" data-act="back">‹</button><b>' + esc(r.name || pretty(id)) + '</b>' + (r.phone ? '<a class="btnl" href="tel:' + esc(r.phone) + '">Call</a><a class="btnl" href="https://wa.me/' + digits(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" href="sms:' + esc(r.phone) + '">SMS</a>' : "") + '</div><div class="msgs" id="msgs"></div><div class="send"><textarea id="rep" rows="2" placeholder="Reply…"></textarea><button data-act="reply" data-id="' + id + '">Send</button></div>';
+    if (convUnsub) convUnsub();
+    convUnsub = db.collection("tenants/" + id + "/support").orderBy("at").limitToLast(100).onSnapshot(function(s){
+      var box = $("msgs"); if (!box || OPEN !== id) return;
+      box.innerHTML = s.docs.map(function(d){ var m = d.data(), mine = m.from === "dev";
+        return '<div class="m' + (mine ? " me" : "") + (m.kind === "pay" ? " pay" : "") + '">' + (m.kind === "pay" ? "💳 " : "") + esc(m.text || "").replace(/\n/g, "<br>") + (m.kind === "pay" ? '<br><small>' + (m.status === "ok" ? "Approved" : m.status === "no" ? "Not received" : "Waiting: see Payments") + '</small>' : "") + '<small>' + when(ms(m.at) || m.t) + (m.who ? " · " + esc(m.who) : "") + '</small></div>'; }).join("") || '<p class="muted" style="margin:auto">No messages yet. Write first.</p>';
+      box.scrollTop = box.scrollHeight;
+    }, function(){});
+    if (r.sup && r.sup.unread){ db.doc("tenants/" + id).set({sup:{unread:false}}, {merge:true}).catch(function(){}); r.sup.unread = false; badges(); drawConvs(); }
+  }
+  async function reply(id){
+    var t = $("rep").value.trim(); if (!t) return; $("rep").value = "";
+    try { await db.collection("tenants/" + id + "/support").add({at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:t});
+      await db.doc("tenants/" + id).set({sup:{at:FV.serverTimestamp(), last:"You: " + t.slice(0, 120), unread:false}}, {merge:true}); }
+    catch(e){ $("rep").value = t; alert("Not sent: " + (e.message || e)); }
+  }
+  $("conv-r").addEventListener("keydown", function(ev){ if (ev.key === "Enter" && !ev.shiftKey && ev.target.id === "rep"){ ev.preventDefault(); var b = document.querySelector('[data-act="reply"]'); if (b) b.click(); } });
+  $("conv-l").addEventListener("click", function(ev){ var b = ev.target.closest("[data-conv]"); if (b) openConv(b.dataset.conv); });
+
+  /* ---------- codes ---------- */
   async function loadCodes(){
     var snap = await db.collection("codes").get(), unused = 0;
-    var rows = snap.docs.map(function(d){ return {id:d.id, d:d.data()}; }).sort(function(a, b){ return (b.d.at ? b.d.at.toMillis() : 0) - (a.d.at ? a.d.at.toMillis() : 0); });
+    var rows = snap.docs.map(function(d){ return {id:d.id, d:d.data()}; }).sort(function(a, b){ return ms(b.d.at) - ms(a.d.at); });
     $("codes").innerHTML = rows.length ? rows.map(function(r){ if (!r.d.used) unused++;
-      return '<tr><td class="code">' + pretty(r.id) + '</td><td>' + esc(r.d.label || (r.d.days + " days")) + '</td><td>' + esc(r.d.note || "") + '</td><td>' + (r.d.at ? day(r.d.at.toMillis()) : "") + '</td><td>' + (r.d.used ? '<span class="pill good">Used</span><div class="muted">shop ' + pretty(r.d.used) + (r.d.usedAt ? ", " + day(r.d.usedAt.toMillis()) : "") + '</div>' : '<span class="pill">Not used</span>') + '</td><td style="white-space:nowrap">' + (r.d.used ? "" : '<button class="sm sec" data-copy="' + r.id + '">Copy</button> <button class="sm danger" data-del="' + r.id + '">Delete</button>') + '</td></tr>';
+      return '<tr><td class="code">' + pretty(r.id) + '</td><td>' + esc(r.d.label || (r.d.days + " days")) + '</td><td>' + esc(r.d.note || "") + '</td><td>' + (r.d.at ? day(ms(r.d.at)) : "") + '</td><td>' + (r.d.used ? '<span class="pill good">Used</span><div class="muted">shop ' + pretty(r.d.used) + (r.d.usedAt ? ", " + day(ms(r.d.usedAt)) : "") + '</div>' : '<span class="pill">Not used</span>') + '</td><td style="white-space:nowrap">' + (r.d.used ? "" : '<button class="sm sec" data-copy="' + r.id + '">Copy</button> <button class="sm danger" data-del="' + r.id + '">Delete</button>') + '</td></tr>';
     }).join("") : '<tr><td colspan="6" class="muted">No codes yet.</td></tr>';
     $("s-codes").textContent = unused;
   }
-  async function loadContact(){ try { var d = await db.doc("config/seller").get(); if (d.exists){ var c = d.data(); $("c-name").value = c.name || ""; $("c-phone").value = c.phone || ""; $("c-note").value = c.note || ""; } } catch(e){} }
-
-  async function addTime(shop, days, label){
-    var ref = db.doc("licenses/" + shop), cur = await ref.get(), t = Date.now();
-    var base = t;
-    if (cur.exists && cur.data().until) base = Math.max(t, cur.data().until.toMillis());
-    else { var r = SHOPS.find(function(x){ return x.id === shop; }); if (r && r.st && r.st.on) base = Math.max(t, r.st.end); }
-    var until = base + days * DAY;
-    await ref.set({until:TS.fromMillis(until), plan:label || (cur.exists && cur.data().plan) || "", by:"developer", at:FV.serverTimestamp()}, {merge:true});
-    return until;
-  }
-
   $("g-go").addEventListener("click", async function(){
     var n = Math.max(1, Math.floor(+$("g-n").value || 1)), unit = +$("g-u").value, count = Math.min(100, Math.max(1, Math.floor(+$("g-c").value || 1)));
     var days = n * unit, lb = label(n, unit), note = $("g-note").value.trim(), out = [];
@@ -232,32 +524,87 @@
     this.disabled = false;
   });
   $("d-go").addEventListener("click", async function(){
-    var shop = clean($("d-shop").value), days = Math.max(1, Math.floor(+$("d-n").value || 1)) * +$("d-u").value;
+    var shop = clean($("d-shop").value), n = Math.max(1, Math.floor(+$("d-n").value || 1)), u = +$("d-u").value;
     if (shop.length < 10) return msg("d-msg", "Type the full shop code.");
     this.disabled = true;
     try { var t = await db.doc("tenants/" + shop).get(); if (!t.exists){ this.disabled = false; return msg("d-msg", "No shop has this code."); }
-      var u = await addTime(shop, days); msg("d-msg", "Shop " + pretty(shop) + " now active until " + day(u) + ".", true); loadShops(); }
+      var until = await changeTime(shop, n * u, label(n, u), "add", false); msg("d-msg", "Shop " + pretty(shop) + " now active until " + day(until) + ".", true); loadShops(); }
     catch(e){ msg("d-msg", "Could not save: " + (e.message || e)); }
     this.disabled = false;
   });
+
+  /* ---------- settings ---------- */
+  var PIC = "";
+  async function loadSettings(){
+    try { var d = await db.doc("config/seller").get(); SELLER = d.exists ? d.data() : {}; } catch(e){ SELLER = {}; }
+    var c = SELLER;
+    $("c-name").value = c.name || ""; $("c-phone").value = c.phone || ""; $("c-email").value = c.email || ""; $("c-place").value = c.place || ""; $("c-note").value = c.note || "";
+    $("c-cur").value = c.cur || "TSh"; $("c-p1").value = c.price1 || ""; $("c-px").value = c.priceX == null ? "" : c.priceX; $("c-d6").value = c.disc6 || ""; $("c-d12").value = c.disc12 || ""; $("c-pay").value = c.pay || "";
+    TRIAL = typeof c.trialDays === "number" ? c.trialDays : 14; $("c-trial").value = TRIAL;
+    PIC = c.photo || ""; paintPic(); priceEg();
+    try { var p = await db.doc("config/private").get(); $("c-priv").value = p.exists ? (p.data().notes || "") : ""; } catch(e){}
+    SHOPS.forEach(function(r){ r.st = statusOf(r); });
+  }
+  function paintPic(){ $("p-img").src = PIC || "icon-192.png"; $("me-pic").hidden = !PIC; if (PIC) $("me-pic").src = PIC; $("hello").textContent = $("c-name").value ? "Hello, " + $("c-name").value : "Subscriptions, payments and messages"; }
+  function priceEg(){ var p1 = +$("c-p1").value || 0, px = $("c-px").value === "" ? p1 : +$("c-px").value || 0, cur = $("c-cur").value || "TSh";
+    $("c-eg").textContent = p1 ? "Example: 1 shop for 1 month = " + money(p1, cur) + ". 3 shops for 1 month = " + money(p1 + 2 * px, cur) + ". 1 shop for 1 year = " + money(p1 * 12 * (1 - (+$("c-d12").value || 0) / 100), cur) + "." : "Set a price so customers see how much to pay."; }
+  ["c-p1", "c-px", "c-d12", "c-cur"].forEach(function(id){ $(id).addEventListener("input", priceEg); });
+  $("p-pick").addEventListener("click", function(){ $("p-file").click(); });
+  $("p-rm").addEventListener("click", function(){ PIC = ""; paintPic(); });
+  $("p-file").addEventListener("change", function(){ var f = this.files[0]; if (!f) return; var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function(){ var s = 240, c = document.createElement("canvas"), k = Math.max(img.width, img.height) / s; c.width = Math.round(img.width / Math.max(1, k)); c.height = Math.round(img.height / Math.max(1, k)); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); PIC = c.toDataURL("image/jpeg", .85); paintPic(); URL.revokeObjectURL(url); };
+    img.src = url; });
+  function numOrNull(v){ return v === "" ? null : Math.max(0, Math.round(+v || 0)); }
   $("c-go").addEventListener("click", async function(){
-    try { await db.doc("config/seller").set({name:$("c-name").value.trim(), phone:$("c-phone").value.trim(), note:$("c-note").value.trim()}); msg("c-msg", "Saved.", true); }
+    var trial = Math.max(0, Math.min(365, Math.round(+$("c-trial").value || 0)));
+    var body = {name:$("c-name").value.trim(), phone:$("c-phone").value.trim(), email:$("c-email").value.trim(), place:$("c-place").value.trim(), note:$("c-note").value.trim(), photo:PIC,
+      cur:$("c-cur").value.trim() || "TSh", price1:numOrNull($("c-p1").value) || 0, priceX:numOrNull($("c-px").value), disc6:numOrNull($("c-d6").value) || 0, disc12:numOrNull($("c-d12").value) || 0, pay:$("c-pay").value.trim(), trialDays:trial};
+    this.disabled = true;
+    try { await db.doc("config/seller").set(body); await db.doc("config/private").set({notes:$("c-priv").value}); SELLER = body; TRIAL = trial; SHOPS.forEach(function(r){ r.st = statusOf(r); }); drawAll(); paintPic(); msg("c-msg", "Saved.", true); }
     catch(e){ msg("c-msg", "Could not save: " + (e.message || e)); }
+    this.disabled = false;
   });
+
+  /* ---------- buttons ---------- */
+  $("q").addEventListener("input", drawShops); $("reload").addEventListener("click", function(){ loadShops(); loadCodes(); });
   document.addEventListener("click", async function(ev){
     var b = ev.target.closest("button"); if (!b) return;
-    if (b.dataset.give){ var L = lenOf(b.dataset.give), r = SHOPS.find(function(x){ return x.id === b.dataset.give; });
-      if (!confirm("Give " + L.label + " to " + (r && r.name ? r.name : "shop " + pretty(b.dataset.give)) + "?")) return;
-      b.disabled = true; try { var u = await addTime(b.dataset.give, L.days, L.label); msg("sh-msg", (r && r.name ? r.name : pretty(b.dataset.give)) + " is now active until " + day(u) + ".", true); await loadShops(); } catch(e){ alert("Could not save: " + (e.message || e)); } b.disabled = false; }
-    if (b.dataset.mkcode){ var L2 = lenOf(b.dataset.mkcode), r2 = SHOPS.find(function(x){ return x.id === b.dataset.mkcode; }), c = newCode(), box = $("sc-" + b.dataset.mkcode);
+    var a = b.dataset.act, id = b.dataset.id;
+    if (a === "add" || a === "sub" || a === "set"){
+      var A = amountOf(id), what = a === "add" ? "Add " + A.label + (A.free ? " of free time" : "") + " to " : a === "sub" ? "Remove " + A.label + " from " : "Set " + nameOf(id) + " to exactly " + A.label + " from today" + (A.free ? " (free)" : "");
+      if (!confirm(a === "set" ? what + "?" : what + nameOf(id) + "?")) return;
       b.disabled = true;
-      try { await db.doc("codes/" + c).set({days:L2.days, label:L2.label, note:(r2 && r2.name ? r2.name : "") + " (" + pretty(b.dataset.mkcode) + ")", used:"", at:FV.serverTimestamp()});
+      try { var u = await changeTime(id, A.days, A.label, a, A.free); msg("sh-msg", nameOf(id) + (u > Date.now() ? " is now active until " + day(u) + "." : " is now locked (time ended " + day(u) + ")."), true);
+        var r = rowOf(id); if (r){ r.lic = Object.assign({}, r.lic, {until:TS.fromMillis(u), free:A.free}); r.st = statusOf(r); } drawAll(); }
+      catch(e){ alert("Could not save: " + (e.message || e)); }
+      b.disabled = false;
+    }
+    if (a === "code"){ var L2 = amountOf(id), r2 = rowOf(id), c = newCode(), box = $("sx-" + id);
+      b.disabled = true;
+      try { await db.doc("codes/" + c).set({days:L2.days, label:L2.label, note:(r2 && r2.name ? r2.name : "") + " (" + pretty(id) + ")", used:"", at:FV.serverTimestamp()});
         var text = "Tanza code for " + (r2 && r2.name ? r2.name : "your shop") + ": " + pretty(c) + " (" + L2.label + ")";
-        box.style.display = "block"; box.innerHTML = '<span class="code" style="font-size:18px">' + pretty(c) + '</span> <span class="muted">' + esc(L2.label) + '</span> <button class="sm sec" data-copytext="' + esc(text) + '">Copy</button>' + (r2 && r2.phone ? ' <a class="muted" href="https://wa.me/' + esc(String(r2.phone).replace(/[^0-9]/g, "")) + '?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' : "");
+        box.style.display = "block"; box.innerHTML = '<span class="code" style="font-size:18px">' + pretty(c) + '</span> <span class="muted">' + esc(L2.label) + '</span> <button class="sm sec" data-copytext="' + esc(text) + '">Copy</button>' + (r2 && r2.phone ? ' <a class="btnl" href="https://wa.me/' + digits(r2.phone) + '?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' : "") + ' <button class="sm sec" data-sendcode="' + id + '" data-text="' + esc(text) + '">Send in app</button>';
         loadCodes(); } catch(e){ alert("Could not make the code: " + (e.message || e)); }
       b.disabled = false; }
+    if (b.dataset.sendcode){ b.disabled = true; try { await db.collection("tenants/" + b.dataset.sendcode + "/support").add({at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:b.dataset.text + ". Open Help and payments › Pay › I have an activation code."}); await db.doc("tenants/" + b.dataset.sendcode).set({sup:{at:FV.serverTimestamp(), last:"You sent a code", unread:false}}, {merge:true}); b.textContent = "Sent"; } catch(e){ b.disabled = false; alert("Not sent"); } }
     if (b.dataset.copytext){ navigator.clipboard.writeText(b.dataset.copytext).then(function(){ b.textContent = "Copied"; }); }
-    if (b.dataset.stop && confirm("Stop shop " + pretty(b.dataset.stop) + " now? It is locked until it gets new time.")){ var lr = await db.doc("licenses/" + b.dataset.stop).get(); if (!lr.exists){ await db.doc("licenses/" + b.dataset.stop).set({until:TS.fromMillis(Date.now() - 1000), plan:"Stopped", by:"developer"}); loadShops(); return; } await db.doc("licenses/" + b.dataset.stop).set({until:TS.fromMillis(Date.now() - 1000)}, {merge:true}); loadShops(); }
+    if (a === "chat") openConv(id);
+    if (a === "back"){ $("conv").classList.remove("open"); OPEN = null; drawConvs(); }
+    if (a === "reply") reply(id);
+    if (a === "stop" && confirm("Stop " + nameOf(id) + " now? It is locked until it gets new time.")){
+      var lr = await db.doc("licenses/" + id).get(); await db.doc("licenses/" + id).set(lr.exists ? {until:TS.fromMillis(Date.now() - 1000)} : {until:TS.fromMillis(Date.now() - 1000), plan:"Stopped", by:"developer"}, {merge:true}); loadShops(); }
+    if (a === "more"){ var bx = $("sx-" + id); bx.style.display = bx.style.display === "block" && bx.querySelector("[data-h]") ? "none" : "block"; bx.innerHTML = moreHTML(id); }
+    if (a === "hist"){ var bx2 = $("sx-" + id), cols = []; bx2.querySelectorAll("[data-h]:checked").forEach(function(x){ cols = cols.concat(HIST[x.dataset.h]); });
+      if (!cols.length) return msg("sxm-" + id, "Tick what to delete first.");
+      if (!confirm("Delete this history from all shops of " + nameOf(id) + " for good? This cannot be undone.")) return;
+      b.disabled = true; msg("sxm-" + id, "Deleting…", true);
+      try { var n = await wipeShopCols(id, cols, function(k){ msg("sxm-" + id, "Deleting… " + k, true); }); msg("sxm-" + id, "Done. " + n + " records deleted.", true); } catch(e){ msg("sxm-" + id, "Stopped: " + (e.message || e)); }
+      b.disabled = false; }
+    if (a === "kill"){ var cf = document.querySelector('[data-confirm="' + id + '"]'); if (!cf || cf.value.trim().toUpperCase() !== "DELETE") return msg("sxm-" + id, "Type DELETE first.");
+      b.disabled = true; msg("sxm-" + id, "Deleting everything…", true);
+      try { await deleteAccount(id, function(k){ msg("sxm-" + id, "Deleting… " + k, true); }); SHOPS = SHOPS.filter(function(r){ return r.id !== id; }); drawAll(); msg("sh-msg", "Deleted for good.", true); }
+      catch(e){ msg("sxm-" + id, "Stopped: " + (e.message || e) + ". If it says permission, publish the new rules in Firebase."); b.disabled = false; } }
+    if (b.dataset.pay) decidePay(b.dataset.t, b.dataset.id, b.dataset.pay === "ok", b);
     if (b.dataset.copy){ navigator.clipboard.writeText(pretty(b.dataset.copy)).then(function(){ b.textContent = "Copied"; }); }
     if (b.dataset.del && confirm("Delete code " + pretty(b.dataset.del) + "?")){ await db.doc("codes/" + b.dataset.del).delete(); loadCodes(); }
   });

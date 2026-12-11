@@ -221,7 +221,7 @@
     ".sp-err{color:#c0262d;font-size:14px;min-height:18px}.sp-logo{width:56px;height:56px}" +
     ".sp-code{font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;background:#eef2fb;border-radius:12px;padding:12px;margin:8px 0;color:#14307F;user-select:all}" +
     ".sp-chip{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:20px;background:#14307F;color:#fff;font-size:12px;padding:6px 10px;opacity:.75;cursor:pointer}" +
-    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-seller{margin-top:12px;padding:12px;border-radius:12px;background:#EEF2FB;font-size:14px;line-height:1.5}.sp-seller a{color:#1E3FA8;font-weight:600}.sp-lic-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9000;background:#FFF4E5;color:#6B3A00;border:1px solid #F4C07A;border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;font:14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:calc(100% - 16px)}.sp-lic-bar button{border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;background:#F26B1D;color:#fff}.sp-lic-bar button[data-a=x]{background:none;color:#6B3A00;padding:2px 6px;font-size:18px}.sp-lbl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#4a5670}.sp-dl{display:block;text-align:center;margin-top:14px;color:#1E3FA8;font-weight:600;font-size:14px}.sp-row .sp-btn{flex:1}";
+    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-seller{margin-top:12px;padding:12px;border-radius:12px;background:#EEF2FB;font-size:14px;line-height:1.5}.sp-seller a{color:#1E3FA8;font-weight:600}.sp-lic-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9000;background:#FFF4E5;color:#6B3A00;border:1px solid #F4C07A;border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;font:14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:calc(100% - 16px)}.sp-lic-bar button{border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;background:#F26B1D;color:#fff}.sp-lic-bar button[data-a=x]{background:none;color:#6B3A00;padding:2px 6px;font-size:18px}.sp-lbl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#4a5670}.sp-dl{display:block;text-align:center;margin-top:14px;color:#1E3FA8;font-weight:600;font-size:14px}.sp-row .sp-btn{flex:1}" + ".sp-sup{max-width:480px;max-height:94vh;overflow:auto;padding:20px 18px}.sp-sup-h{display:flex;gap:12px;align-items:center}.sp-sup-h .sp-logo{width:44px;height:44px}.sp-sup-h h1{font-size:19px;margin:0}.sp-sup-st{font-size:13px;color:#4a5670}" + ".sp-sup-who{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;background:#F7F8FB}.sp-sup-who img{width:42px;height:42px;border-radius:50%;object-fit:cover}.sp-sup-who b{display:block;font-size:15px}.sp-sup-who small{display:block;color:#4a5670;font-size:12.5px}.sp-sup-c{display:flex;gap:8px;margin:12px 0 4px}.sp-sup-b{flex:1;text-align:center;padding:10px 6px;border-radius:12px;background:#EEF2FB;color:#14307F;font-weight:700;text-decoration:none;font-size:14px}" + ".sp-tabs{display:flex;gap:6px;margin:12px 0 8px;background:#EEF2FB;border-radius:12px;padding:4px}.sp-tabs button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:700;color:#4a5670;cursor:pointer;font-size:15px}.sp-tabs button.on{background:#fff;color:#14307F;box-shadow:0 1px 4px rgba(0,0,0,.1)}" + ".sp-msgs{max-height:42vh;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px 2px}.sp-m{max-width:84%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;background:#EEF2FB;align-self:flex-start}.sp-m.me{background:#1E3FA8;color:#fff;align-self:flex-end}.sp-m small{display:block;opacity:.7;font-size:11px;margin-top:3px}.sp-empty{font-size:14px;color:#4a5670;text-align:center}" + ".sp-send{display:flex;gap:8px;align-items:flex-end}.sp-send textarea{flex:1;font:inherit;font-size:15px;padding:10px;border:2px solid #c9d3ea;border-radius:12px;resize:none}.sp-send .sp-btn{width:auto;margin:0;padding:12px 16px}" + ".sp-sel,.sp-in2{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px;border:2px solid #c9d3ea;border-radius:12px;background:#fff}";
   function addCss() { if (document.getElementById("sp-css")) return; var s = document.createElement("style"); s.id = "sp-css"; s.textContent = CSS; document.head.appendChild(s); }
   var LOGO = '<img class="sp-logo" src="logo.svg" alt="">';
 
@@ -371,15 +371,16 @@
     try { L = await fs.doc("licenses/" + T).get(); } catch (e) {}
     try { t = await fs.doc("tenants/" + T).get(); } catch (e) {}
     var st = { now: now, online: online };
-    if (L && L.exists && L.data().until) { st.kind = "paid"; st.end = L.data().until.toMillis(); }
+    try { var cf = await fs.doc("config/seller").get(); if (cf.exists) st.seller = cf.data(); } catch (e) {}
+    var trialDays = st.seller && typeof st.seller.trialDays === "number" ? st.seller.trialDays : 14;
+    if (L && L.exists && L.data().until) { st.kind = L.data().free ? "free" : "paid"; st.end = L.data().until.toMillis(); }
     else {
       var c = t && t.exists ? t.data().created : null;
-      if (c && c.toMillis) { st.kind = "trial"; st.end = c.toMillis() + 14 * DAY; }
+      if (c && c.toMillis) { st.kind = "trial"; st.end = c.toMillis() + trialDays * DAY; }
       else { st.kind = "legacy"; st.end = Date.UTC(2027, 1, 1); }
     }
     st.left = Math.ceil((st.end - now) / DAY);
     st.over = now >= st.end;
-    try { var cf = await fs.doc("config/seller").get(); if (cf.exists) st.seller = cf.data(); } catch (e) {}
     lic = st; lsSet("sp-lic", JSON.stringify(st));
     return st;
   }
@@ -408,7 +409,7 @@
   function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function statusLine(st) {
     if (!st) return "";
-    var what = st.kind === "trial" ? "Free trial" : st.kind === "legacy" ? "Free period" : "Subscription";
+    var what = st.kind === "trial" ? "Free trial" : st.kind === "legacy" || st.kind === "free" ? "Free period" : "Subscription";
     return st.over ? '<b style="color:#c0262d">' + what + ' ended on ' + fmtDay(st.end) + '</b>'
       : '<b>' + what + ' active until ' + fmtDay(st.end) + '</b> · ' + st.left + (st.left === 1 ? " day" : " days") + ' left';
   }
@@ -422,12 +423,16 @@
       '<label class="sp-lbl" for="sp-act">Activation code · Namba ya uanzishaji</label><input class="sp-in" id="sp-act" placeholder="XXXX-XXXX-XXXX" autocomplete="off">' +
       '<div class="sp-err" id="sp-act-err"></div><button class="sp-btn sp-pri" data-a="act">Activate · Anzisha</button>' +
       '<p style="font-size:13px;margin:8px 0 0">Your shop code: <b>' + prettyCode(T || "") + '</b>. Give it to the seller when you buy a code.</p>' + sellerHTML(st) +
+      '<div class="sp-row"><button class="sp-btn sp-pri" data-a="pay">💳 ' + tr("Pay") + '</button><button class="sp-btn sp-sec" data-a="msg">💬 ' + tr("Message Tanza") + '</button></div>' +
       (locked ? '<button class="sp-btn" style="background:none;color:#4a5670" data-a="recheck">I already paid: check again</button><button class="sp-btn" style="background:none;color:#4a5670;font-size:14px" data-a="leave">Use a different shop on this device</button>' : '<button class="sp-btn sp-sec" data-a="close">Close</button>') + '</div>';
+    if (!locked) ov.classList.add("sp-lic-open"); else { watchLicence(); supListen(); }
     document.body.appendChild(ov);
     ov.addEventListener("click", async function (ev) {
       var x = ev.target.closest("button[data-a]"); if (!x) { if (!locked && ev.target === ov) ov.remove(); return; }
       var a = x.getAttribute("data-a"), er = ov.querySelector("#sp-act-err");
       if (a === "close") ov.remove();
+      if (a === "pay") supDialog("pay", locked);
+      if (a === "msg") supDialog("chat", locked);
       if (a === "leave") { lsSet(K_TENANT, null); lsSet(K_ROLE, null); clearLocalShopCache(); location.href = location.pathname; }
       if (a === "recheck") { x.disabled = true; var s2 = await licStatus(); x.disabled = false; if (s2 && !s2.over) location.reload(); else er.textContent = "Still not active. Enter a code, or ask the seller."; }
       if (a === "act") {
@@ -455,6 +460,182 @@
   window.__spLicCheck = licCheck;
   window.__spSubscription = function () { if (!T) return; licStatus().then(function () { subDialog(!!(lic && lic.over)); }); };
   window.__spLicInfo = function () { return lic; };
+
+  /* ---------- alerts with sound on phone and PC, also while the app is in the background ---------- */
+  function plug(n) { var C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins ? C.Plugins[n] : null; }
+  function tr(s) { try { return typeof window.T === "function" ? window.T(s) : s; } catch (e) { return s; } }
+  var IS_PC = /Electron/i.test(navigator.userAgent), alertNo = 1, alertReady = null;
+  function alertsSetup(ask) {
+    var LN = plug("LocalNotifications");
+    if (!LN) return Promise.resolve(false);
+    if (alertReady && !ask) return alertReady;
+    alertReady = (async function () {
+      try {
+        var p = await LN.checkPermissions();
+        if (p.display !== "granted" && ask !== false) p = await LN.requestPermissions();
+        if (p.display !== "granted") return false;
+        try { await LN.createChannel({ id: "tanza-alerts", name: "Tanza alerts", description: "Sales, chat, calls and subscription", importance: 5, visibility: 1, vibration: true, lights: true }); } catch (e) {}
+        var FS = plug("ForegroundService");
+        if (FS) {
+          try { await FS.createNotificationChannel({ id: "tanza-run", name: "Tanza running", description: "Keeps Tanza ready to alert you", importance: 2 }); } catch (e) {}
+          try { await FS.startForegroundService({ id: 4242, title: "Tanza", body: tr("Tanza is on. You get alerts for sales, chat and calls."), smallIcon: "ic_stat_tanza", silent: true, notificationChannelId: "tanza-run" }); } catch (e) {}
+        }
+        return true;
+      } catch (e) { return false; }
+    })();
+    return alertReady;
+  }
+  window.__spAlertsSetup = alertsSetup;
+  window.__spAlertsNative = function () { return !!plug("LocalNotifications"); };
+  function away() { return document.hidden || (IS_PC && !document.hasFocus()); }
+  /* returns true when the phone or PC app showed it, so the page doesn't show it again */
+  window.__spNotify = function (title, body, always) {
+    if (!always && !away()) return !!plug("LocalNotifications") || IS_PC;
+    var LN = plug("LocalNotifications");
+    if (LN) {
+      alertsSetup(false).then(function (ok) {
+        if (!ok) return;
+        LN.schedule({ notifications: [{ id: (alertNo++ % 100000) + 1, title: String(title || "Tanza"), body: String(body || ""), channelId: "tanza-alerts", smallIcon: "ic_stat_tanza", iconColor: "#F26B1D", autoCancel: true }] }).catch(function () {});
+      });
+      return true;
+    }
+    if (IS_PC && "Notification" in window) {
+      try { var n = new Notification(String(title || "Tanza"), { body: String(body || ""), icon: "icon-192.png" }); n.onclick = function () { try { if (window.tanzaPC) window.tanzaPC.show(); window.focus(); } catch (e) {} }; } catch (e) {}
+      return true;
+    }
+    return false;
+  };
+
+  /* ---------- talk to Tanza (the developer) and pay for the subscription ---------- */
+  var SUP = { list: [], unsub: null, seen: +(lsGet("sp-sup-seen") || 0), panel: null, nShops: +(lsGet("sp-nshops") || 1) || 1 };
+  function supAt(m) { return m.at && m.at.toMillis ? m.at.toMillis() : (m.t || Date.now()); }
+  function money(n, cur) { return (cur || "TSh") + " " + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function price(sl, months, n) {
+    var p1 = +sl.price1 || 0, px = sl.priceX === "" || sl.priceX == null ? p1 : +sl.priceX || 0;
+    var per = p1 + Math.max(0, n - 1) * px, tot = per * months;
+    if (months >= 12 && +sl.disc12) tot = tot * (1 - (+sl.disc12) / 100);
+    else if (months >= 6 && +sl.disc6) tot = tot * (1 - (+sl.disc6) / 100);
+    return Math.round(tot);
+  }
+  function supListen() {
+    if (SUP.unsub || !T) return;
+    try {
+      SUP.unsub = fs.collection("tenants/" + T + "/support").orderBy("at").limitToLast(80).onSnapshot(function (s) {
+        var first = !SUP.loaded; SUP.loaded = true;
+        SUP.list = s.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
+        var fresh = SUP.list.filter(function (m) { return m.from === "dev" && supAt(m) > SUP.seen; });
+        if (fresh.length && !first) {
+          var m = fresh[fresh.length - 1];
+          window.__spNotify("Tanza", m.text || tr("New message from Tanza"), true);
+          try { if (window.__spBeep) window.__spBeep(); } catch (e) {}
+          if (m.kind === "ok") licCheck();
+          if (!SUP.panel) phoneToast("Tanza: " + (m.text || ""));
+        }
+        if (fresh.some(function (m) { return m.kind === "ok"; })) licCheck();
+        paintSupBadge(); if (SUP.panel) SUP.panel.paint();
+      }, function () {});
+    } catch (e) {}
+  }
+  function supUnread() { return SUP.list.filter(function (m) { return m.from === "dev" && supAt(m) > SUP.seen; }).length; }
+  window.__spSupUnread = supUnread;
+  function paintSupBadge() { try { if (window.__spRender && supUnread() !== SUP.lastBadge) { SUP.lastBadge = supUnread(); window.__spRender(); } } catch (e) {} }
+  function supMarkSeen() { var last = 0; SUP.list.forEach(function (m) { if (m.from === "dev") last = Math.max(last, supAt(m)); }); if (last > SUP.seen) { SUP.seen = last; lsSet("sp-sup-seen", String(last)); paintSupBadge(); } }
+  async function supSend(body) {
+    var who = lsGet(K_ROLE) === "worker" ? "worker" : "owner";
+    var nm = SUP.shopName || lsGet("sp-myname") || "";
+    var doc = Object.assign({ at: firebase.firestore.FieldValue.serverTimestamp(), t: Date.now(), from: "shop", who: who, name: nm }, body);
+    var ref = fs.collection("tenants/" + T + "/support").doc();
+    var w1 = ref.set(doc);
+    var w2 = fs.doc("tenants/" + T).set({ sup: { at: firebase.firestore.FieldValue.serverTimestamp(), last: String(body.text || "").slice(0, 140), unread: true, pay: body.kind === "pay" ? true : (SUP.list.some(function (m) { return m.kind === "pay" && m.status === "pending"; })) }, nm: nm || null }, { merge: true });
+    await Promise.race([Promise.all([w1, w2]), new Promise(function (r) { setTimeout(r, 4000); })]);
+    return ref.id;
+  }
+  async function countShops() {
+    try {
+      var s = await fs.collection("tenants/" + T + "/shops").get(), n = 0, names = [];
+      s.docs.forEach(function (d) { var x = d.data() || {}; if (x.deleted) return; n++; var st = x.settings || {}; if (st.shopName) names.push(st.shopName); });
+      if (n) { SUP.nShops = n; lsSet("sp-nshops", String(n)); SUP.shopName = names.join(" · "); lsSet("sp-shopname", SUP.shopName); }
+      var t = await fs.doc("tenants/" + T).get(); var td = t.exists ? t.data() : {};
+      if (n && (td.n !== n || td.nm !== SUP.shopName)) fs.doc("tenants/" + T).set({ n: n, nm: SUP.shopName }, { merge: true }).catch(function () {});
+    } catch (e) {}
+  }
+  SUP.shopName = lsGet("sp-shopname") || "";
+  function supDialog(tab, locked) {
+    addCss(); supListen();
+    var old = document.querySelector(".sp-sup-ov"); if (old) old.remove();
+    var ov = document.createElement("div"); ov.className = "sp-ov sp-sup-ov"; ov.style.background = "rgba(15,36,102,.88)"; ov.style.zIndex = "100000";
+    var sl = (lic && lic.seller) || {}, phone = String(sl.phone || "").trim(), digits = phone.replace(/[^0-9]/g, "");
+    var mode = tab || "chat";
+    ov.innerHTML = '<div class="sp-card sp-sup"><div class="sp-sup-h">' + LOGO + '<div><h1>' + tr("Tanza help and payments") + '</h1><div class="sp-sup-st">' + statusLine(lic) + '</div></div></div>' +
+      (sl.name || sl.photo ? '<div class="sp-sup-who">' + (sl.photo ? '<img src="' + esc(sl.photo) + '" alt="">' : "") + '<div><b>' + esc(sl.name || "Tanza") + '</b>' + (sl.place || sl.email ? '<small>' + esc([sl.place, sl.email].filter(Boolean).join(" · ")) + '</small>' : "") + (sl.note ? '<small>' + esc(sl.note) + '</small>' : "") + '</div></div>' : "") +
+      (phone ? '<div class="sp-sup-c"><a class="sp-sup-b" href="tel:' + esc(phone) + '">📞 ' + tr("Call") + '</a><a class="sp-sup-b" href="https://wa.me/' + esc(digits) + '" target="_blank" rel="noopener">💬 WhatsApp</a><a class="sp-sup-b" href="sms:' + esc(phone) + '">✉️ SMS</a></div>' : "") +
+      '<div class="sp-tabs"><button data-s="chat" class="' + (mode === "chat" ? "on" : "") + '">' + tr("Messages") + '</button><button data-s="pay" class="' + (mode === "pay" ? "on" : "") + '">' + tr("Pay") + '</button></div>' +
+      '<div id="sp-sup-body"></div><button class="sp-btn sp-sec" data-s="close">' + tr("Close") + '</button></div>';
+    document.body.appendChild(ov);
+    var body = ov.querySelector("#sp-sup-body");
+    function paint() {
+      ov.querySelectorAll(".sp-tabs button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-s") === mode); });
+      if (mode === "chat") {
+        var keep = body.querySelector("#sp-sup-in"), val = keep ? keep.value : "";
+        body.innerHTML = '<div class="sp-msgs" id="sp-msgs">' + (SUP.list.length ? SUP.list.map(function (m) {
+          var mine = m.from !== "dev", tx = m.kind === "pay" ? "💳 " + (m.text || "") + '<br><small>' + (m.status === "ok" ? "✅ " + tr("Approved") : m.status === "no" ? "❌ " + tr("Not accepted") : "⏳ " + tr("Waiting for Tanza to confirm")) + '</small>' : esc(m.text || "");
+          return '<div class="sp-m ' + (mine ? "me" : "dev") + '"><div>' + (m.kind === "pay" ? tx : tx.replace(/\n/g, "<br>")) + '</div><small>' + new Date(supAt(m)).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + '</small></div>';
+        }).join("") : '<p class="sp-empty">' + tr("Write to Tanza about your subscription or any problem. You get the answer here.") + '</p>') + '</div>' +
+          '<div class="sp-send"><textarea id="sp-sup-in" rows="2" placeholder="' + esc(tr("Type a message…")) + '"></textarea><button class="sp-btn sp-pri" data-s="send">' + tr("Send") + '</button></div>';
+        var inp = body.querySelector("#sp-sup-in"); inp.value = val;
+        var box = body.querySelector("#sp-msgs"); box.scrollTop = box.scrollHeight; supMarkSeen();
+      } else {
+        var n = SUP.nShops || 1, cur = sl.cur || "TSh", has = +sl.price1 > 0;
+        var opts = [[1, tr("1 month")], [3, tr("3 months")], [6, tr("6 months")], [12, tr("1 year")]];
+        var pend = SUP.list.filter(function (m) { return m.kind === "pay" && m.status === "pending"; }).pop();
+        body.innerHTML = (pend ? '<div class="sp-seller">⏳ ' + tr("Your payment is waiting for Tanza to confirm. The app opens by itself when it is confirmed.") + '<br><small>' + esc(pend.text || "") + '</small></div>' : "") +
+          '<p style="margin:8px 0 4px">' + (n > 1 ? tr("Your account has $1 shops.").replace("$1", n) : tr("Your account has 1 shop.")) + '</p>' +
+          '<label class="sp-lbl" for="sp-pm">' + tr("How long") + '</label><select class="sp-sel" id="sp-pm">' + opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + (has ? " · " + money(price(sl, o[0], n), cur) : "") + '</option>'; }).join("") + '</select>' +
+          (sl.pay ? '<div class="sp-seller"><b>' + tr("How to pay") + '</b><br>' + esc(sl.pay).replace(/\n/g, "<br>") + '</div>' : (phone ? '<div class="sp-seller"><b>' + tr("How to pay") + '</b><br>' + tr("Send the money to") + ' ' + esc(phone) + (sl.name ? " (" + esc(sl.name) + ")" : "") + '</div>' : "")) +
+          (SUP.shopName ? "" : '<label class="sp-lbl" for="sp-pname">' + tr("Your name and shop name") + '</label><input class="sp-in2" id="sp-pname" placeholder="e.g. Mama Neema, Duka la Neema" value="' + esc(lsGet("sp-myname") || "") + '">') +
+          '<label class="sp-lbl" for="sp-pref">' + tr("Payment code from the SMS") + '</label><input class="sp-in2" id="sp-pref" placeholder="e.g. QK12AB34CD" autocomplete="off">' +
+          '<label class="sp-lbl" for="sp-pph">' + tr("Phone number you paid from") + '</label><input class="sp-in2" id="sp-pph" type="tel" placeholder="07xx xxx xxx">' +
+          '<div class="sp-err" id="sp-perr"></div><button class="sp-btn sp-pri" data-s="paid">' + tr("I have paid: send to Tanza") + '</button>' +
+          '<details style="margin-top:6px"><summary style="cursor:pointer;color:#4a5670;font-size:14px">' + tr("I have an activation code") + '</summary><input class="sp-in" id="sp-act2" placeholder="XXXX-XXXX-XXXX" autocomplete="off" style="margin-top:8px"><div class="sp-err" id="sp-aerr"></div><button class="sp-btn sp-sec" data-s="act">' + tr("Activate") + '</button></details>';
+      }
+    }
+    SUP.panel = { paint: function () { if (mode === "chat") paint(); else { var pe = SUP.list.some(function (m) { return m.kind === "pay" && m.status === "pending"; }); if (pe !== SUP.lastPend) { SUP.lastPend = pe; paint(); } } } };
+    paint(); countShops().then(function () { if (mode === "pay" && document.body.contains(ov)) paint(); });
+    ov.addEventListener("click", async function (ev) {
+      var b = ev.target.closest("[data-s]"); if (!b) return; var s = b.getAttribute("data-s");
+      if (s === "close") { ov.remove(); SUP.panel = null; return; }
+      if (s === "chat" || s === "pay") { mode = s; paint(); return; }
+      if (s === "send") {
+        var inp = ov.querySelector("#sp-sup-in"), t = inp.value.trim(); if (!t) return;
+        b.disabled = true; inp.value = ""; try { await supSend({ text: t }); } catch (e) { inp.value = t; phoneToast(tr("Not sent. Check the internet and try again.")); } b.disabled = false;
+      }
+      if (s === "paid") {
+        var ref = ov.querySelector("#sp-pref").value.trim(), ph = ov.querySelector("#sp-pph").value.trim(), er = ov.querySelector("#sp-perr");
+        var pn = ov.querySelector("#sp-pname"); if (pn && pn.value.trim()) { lsSet("sp-myname", pn.value.trim()); }
+        var months = +ov.querySelector("#sp-pm").value, n = SUP.nShops || 1, amt = price(sl, months, n);
+        if (ref.length < 4) { er.textContent = tr("Type the payment code from the SMS."); return; }
+        b.disabled = true; er.textContent = "";
+        var lbl = months === 12 ? "1 year" : months + (months === 1 ? " month" : " months");
+        var text = lbl + (amt ? " · " + money(amt, sl.cur) : "") + " · " + n + (n === 1 ? " shop" : " shops") + " · code " + ref + (ph ? " · " + ph : "");
+        try { await supSend({ kind: "pay", text: text, months: months, days: months === 12 ? 365 : months * 30, amount: amt, ref: ref, phone: ph, n: n, status: "pending" }); mode = "chat"; paint(); phoneToast(tr("Sent. Tanza will confirm your payment.")); }
+        catch (e) { er.textContent = tr("Not sent. Check the internet and try again."); }
+        b.disabled = false;
+      }
+      if (s === "act") {
+        var ae = ov.querySelector("#sp-aerr"); b.disabled = true; ae.style.color = "#4a5670"; ae.textContent = tr("Checking…");
+        try { var until = await redeem(ov.querySelector("#sp-act2").value); ae.style.color = "#157a3d"; ae.textContent = tr("Activated until") + " " + fmtDay(until); await licStatus(); setTimeout(function () { location.reload(); }, 1400); }
+        catch (e) { ae.style.color = ""; ae.textContent = e.message; b.disabled = false; }
+      }
+    });
+    ov.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.shiftKey && ev.target.id === "sp-sup-in") { ev.preventDefault(); var sb = ov.querySelector('[data-s="send"]'); if (sb) sb.click(); } });
+  }
+  window.__spSupport = function (tab) { if (!T) return; (lic ? Promise.resolve() : licStatus()).then(function () { supDialog(tab); }); };
+  /* while locked: open the shop by itself as soon as Tanza adds time */
+  var licWatch = null;
+  function watchLicence() {
+    if (licWatch || !T) return;
+    try { licWatch = fs.doc("licenses/" + T).onSnapshot(function (d) { var u = d.exists && d.data().until; if (u && u.toMillis && u.toMillis() > Date.now() && document.querySelector(".sp-lic-ov:not(.sp-lic-open)")) { phoneToast(tr("Payment confirmed. Opening your shop…")); setTimeout(function () { location.reload(); }, 1200); } }, function () {}); } catch (e) {}
+  }
 
   /* username + password -> which shop. The key is a hash of both, so the shop code can't be found from a username alone. */
   async function loginId(user, pw) {
@@ -486,7 +667,7 @@
   function upTo(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(r, ms); })]); }
   var started = null;
   function start() {
-    if (!started) started = chooseShop().then(function () { return Promise.all([upTo(authReady, 5000), upTo(persistReady, 3000)]); }).then(function () { listenImages(); if (window.__spRender) window.__spRender(); try { var c0 = JSON.parse(lsGet("sp-lic") || "null"); if (c0 && c0.end && Date.now() >= c0.end && navigator.onLine === false) { lic = c0; subDialog(true); } } catch (e) {} licCheck(); setInterval(licCheck, 30 * 60000); });
+    if (!started) started = chooseShop().then(function () { return Promise.all([upTo(authReady, 5000), upTo(persistReady, 3000)]); }).then(function () { listenImages(); if (window.__spRender) window.__spRender(); try { var c0 = JSON.parse(lsGet("sp-lic") || "null"); if (c0 && c0.end && Date.now() >= c0.end && navigator.onLine === false) { lic = c0; subDialog(true); } } catch (e) {} licCheck(); setInterval(licCheck, 30 * 60000); supListen(); setTimeout(countShops, 8000); if (lsGet("sp-alerts-off") !== "1") alertsSetup(true); });
     return started;
   }
 

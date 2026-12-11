@@ -18,7 +18,9 @@
     "@capacitor/android": "^9.1.1",
     "@capacitor/core": "^9.1.1",
     "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
     "@capacitor/share": "^9.0.2",
+    "@capawesome-team/capacitor-android-foreground-service": "^8.1.0",
     "firebase": "^13.4.0"
   },
   "devDependencies": {
@@ -30,13 +32,40 @@
   "build": {
     "appId": "com.shoppro.app",
     "productName": "Tanza",
-    "directories": { "output": "dist" },
-    "files": ["electron/**", "www/**", "package.json"],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "www/**",
+      "package.json"
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "resources/icon.png"
     },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "Tanza", "artifactName": "Tanza-Setup-${version}.exe" },
-    "portable": { "artifactName": "Tanza-Portable-${version}.exe" }
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Tanza",
+      "artifactName": "Tanza-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Tanza-Portable-${version}.exe"
+    }
   }
 }
