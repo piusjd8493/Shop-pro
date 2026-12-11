@@ -24,7 +24,8 @@
   .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(15,36,102,.07)}
   h2{margin:0 0 12px;font-size:18px}h3{margin:14px 0 8px;font-size:15px}
   label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:8px 0 4px}
-  input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff}
+  :root{color-scheme:light}
+  input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff;color:#14203a}
   textarea{resize:vertical}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1 1 140px}
   button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--orange);color:#fff}
@@ -340,10 +341,11 @@
     var lics = {}, rows = [];
     msg("sh-msg", "Loading shops…", true);
     try { (await db.collection("licenses").get()).docs.forEach(function(d){ lics[d.id] = d.data(); }); } catch(e){}
+    var GONE = {}; Object.keys(lics).forEach(function(k){ if (lics[k] && lics[k].gone){ GONE[k] = 1; delete lics[k]; } }); window.__GONE = GONE;
     listed = true;
     try {
       var ts = await db.collection("tenants").get();
-      ts.docs.forEach(function(d){ if (/^LOGIN-/.test(d.id)) return; var x = d.data() || {}; rows.push({id:d.id, created:ms(x.created), lic:lics[d.id], sup:x.sup || null, n:x.n || 0, nm:x.nm || "", ph:x.oph || x.ph || "", own:x.own || "", pl:x.pl || ""}); });
+      ts.docs.forEach(function(d){ if (/^LOGIN-/.test(d.id) || GONE[d.id]) return; var x = d.data() || {}; rows.push({id:d.id, created:ms(x.created), lic:lics[d.id], sup:x.sup || null, n:x.n || 0, nm:x.nm || "", ph:x.oph || x.ph || "", own:x.own || "", pl:x.pl || ""}); });
     } catch(e){ listed = false; Object.keys(lics).forEach(function(id){ rows.push({id:id, created:0, lic:lics[id]}); }); }
     await Promise.all(rows.map(loadDetails));
     rows.forEach(function(r){ r.st = statusOf(r); });
@@ -444,7 +446,8 @@
     await wipeShopCols(T, SHOP_COLS, prog);
     await wipe("tenants/" + T + "/shops"); await wipe("tenants/" + T + "/auth"); await wipe("tenants/" + T + "/assets"); await wipe("tenants/" + T + "/support");
     try { var lg = await db.collection("tenants").where("t", "==", T).get(); var b = db.batch(); lg.docs.forEach(function(d){ b.delete(d.ref); }); if (!lg.empty) await b.commit(); } catch(e){}
-    try { await db.doc("licenses/" + T).delete(); } catch(e){}
+    /* keep a "deleted" mark so the shop cannot come back and its phone clears it */
+    try { await db.doc("licenses/" + T).set({gone:true, until:firebase.firestore.Timestamp.fromMillis(0), at:firebase.firestore.FieldValue.serverTimestamp(), plan:"deleted"}); } catch(e){}
     await db.doc("tenants/" + T).delete();
   }
   function moreHTML(id){
@@ -462,7 +465,7 @@
     db.collection("tenants").onSnapshot(function(s){
       var fresh = [];
       s.docChanges().forEach(function(ch){
-        var d = ch.doc; if (/^LOGIN-/.test(d.id)) return;
+        var d = ch.doc; if (/^LOGIN-/.test(d.id) || (window.__GONE || {})[d.id]) return;
         var x = d.data() || {}, r = rowOf(d.id);
         if (ch.type === "removed"){ SHOPS = SHOPS.filter(function(y){ return y.id !== d.id; }); return; }
         if (!r){ r = {id:d.id, created:ms(x.created), lic:null, list:[], n:x.n || 0}; SHOPS.push(r); loadDetails(r).then(function(){ r.st = statusOf(r); drawAll(); }); }
@@ -724,6 +727,31 @@
     if (b.dataset.copy){ navigator.clipboard.writeText(pretty(b.dataset.copy)).then(function(){ b.textContent = "Copied"; }); }
     if (b.dataset.del && confirm("Delete code " + pretty(b.dataset.del) + "?")){ await db.doc("codes/" + b.dataset.del).delete(); loadCodes(); }
   });
+})();
+</script>
+<script>
+/* ---------- show / hide password: an eye button on every password box ---------- */
+(function(){
+  var EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.3 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  var tt = function(s){ try { return typeof window.T === "function" ? window.T(s) : s; } catch(e){ return s; } };
+  var css = document.createElement("style");
+  css.textContent = ".pw-wrap{position:relative;display:block;width:100%}.pw-wrap>input{width:100%;padding-right:46px!important;box-sizing:border-box}.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:transparent;color:inherit;opacity:.65;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px;padding:0}.pw-eye:hover,.pw-eye:focus-visible{opacity:1;background:rgba(127,127,127,.12)}html[dir=rtl] .pw-wrap>input{padding-right:12px!important;padding-left:46px!important}html[dir=rtl] .pw-eye{right:auto;left:4px}";
+  (document.head || document.documentElement).appendChild(css);
+  function enhance(root){
+    (root.querySelectorAll ? root.querySelectorAll('input[type="password"]:not([data-eye])') : []).forEach(function(inp){
+      inp.setAttribute("data-eye", "1");
+      var w = document.createElement("span"); w.className = "pw-wrap";
+      inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+      var b = document.createElement("button"); b.type = "button"; b.className = "pw-eye"; b.tabIndex = 0;
+      var paint = function(){ var shown = inp.type === "text"; b.innerHTML = shown ? EYE_OFF : EYE; var l = tt(shown ? "Hide password" : "Show password"); b.setAttribute("aria-label", l); b.title = l; };
+      b.addEventListener("mousedown", function(e){ e.preventDefault(); });
+      b.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); inp.type = inp.type === "password" ? "text" : "password"; paint(); try { inp.focus({preventScroll:true}); var n = inp.value.length; inp.setSelectionRange(n, n); } catch(err){} });
+      paint(); w.appendChild(b);
+    });
+  }
+  function start(){ enhance(document); try { new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if (n.nodeType === 1){ if (n.matches && n.matches('input[type="password"]')) enhance(n.parentNode || document); else enhance(n); } }); }); }).observe(document.body, {childList:true, subtree:true}); } catch(e){} }
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
 </script>
 </body>

@@ -214,6 +214,7 @@
 
   var CSS = ".sp-ov{position:fixed;inset:0;z-index:99999;background:#0F2466;display:flex;align-items:center;justify-content:center;padding:18px;font-family:'IBM Plex Sans',system-ui,sans-serif}" +
     ".sp-card{background:#fff;color:#14203a;border-radius:18px;max-width:420px;width:100%;padding:26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}" +
+    ".sp-card,.sp-ov{color-scheme:light}.sp-card input,.sp-card textarea,.sp-card select{background:#fff!important;color:#14203a!important;-webkit-text-fill-color:#14203a;caret-color:#2F6BFF;color-scheme:light}#sp-user,#sp-pw{text-transform:none;letter-spacing:.3px;font-size:18px}.sp-card .pw-eye{color:#2F6BFF!important;opacity:1}.sp-card input::placeholder,.sp-card textarea::placeholder{color:#7a86a3;-webkit-text-fill-color:#7a86a3;opacity:1}" +
     ".sp-card h1{font-size:22px;margin:10px 0 4px}.sp-card p{margin:6px 0 14px;color:#4a5670;font-size:15px;line-height:1.45}" +
     ".sp-btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;margin:10px 0;cursor:pointer}" +
     ".sp-pri{background:#F26A0F;color:#fff}.sp-sec{background:#eef2fb;color:#14307F}" +
@@ -383,6 +384,7 @@
     var st = { now: now, online: online };
     try { var cf = await fs.doc("config/seller").get(); if (cf.exists) st.seller = cf.data(); } catch (e) {}
     var trialDays = st.seller && typeof st.seller.trialDays === "number" ? st.seller.trialDays : 14;
+    if (L && L.exists && L.data().gone) { shopRemoved(); return null; }
     if (L && L.exists && L.data().until) { st.kind = L.data().free ? "free" : "paid"; st.end = L.data().until.toMillis(); }
     else {
       var c = t && t.exists ? t.data().created : null;
@@ -464,8 +466,14 @@
     b.addEventListener("click", function (ev) { var a = ev.target.getAttribute("data-a"); if (a === "renew") supDialog("pay"); if (a === "x") { lsSet("sp-lic-hide", String(lic.end) + "|" + lic.left); b.remove(); } });
     document.body.appendChild(b);
   }
+  var goneWatch = null;
+  function watchGone() {
+    if (goneWatch || !T) return;
+    try { goneWatch = fs.doc("licenses/" + T).onSnapshot(function (d) { if (d.exists && d.data().gone) shopRemoved(); }, function () {}); } catch (e) {}
+  }
   async function licCheck() {
     if (licBusy || !T) return; licBusy = true;
+    watchGone();
     try { var st = await licStatus(); if (st && st.over && (st.online || navigator.onLine === false)) subDialog(true); else { var lo = document.querySelector(".sp-lic-ov"); if (lo && !lo.querySelector('[data-a="close"]')) lo.remove(); paintBanner(); } }
     finally { licBusy = false; }
   }
@@ -658,13 +666,23 @@
     });
     ov.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.shiftKey && ev.target.id === "sp-sup-in") { ev.preventDefault(); var sb = ov.querySelector('[data-s="send"]'); if (sb) sb.click(); } });
   }
+  /* the developer deleted this shop for good: clear it from this device too */
+  var removedShown = false;
+  function shopRemoved() {
+    if (removedShown) return; removedShown = true; addCss();
+    lsSet(K_TENANT, null); lsSet(K_ROLE, null); lsSet("sp-lic", null); clearLocalShopCache();
+    var ov = document.createElement("div"); ov.className = "sp-ov"; ov.style.zIndex = "100001";
+    ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>' + tr("This shop was removed") + '</h1><p>' + tr("Tanza deleted this shop and all its data. It is no longer on this device. You can open a new shop or join another one.") + '</p><button class="sp-btn sp-pri" data-a="ok">' + tr("OK") + '</button></div>';
+    document.body.appendChild(ov);
+    ov.querySelector("[data-a=ok]").addEventListener("click", function () { location.href = location.pathname; });
+  }
   window.__spSyncOwner = function () { if (T && lsGet(K_ROLE) === "owner") setTimeout(countShops, 3000); };
   window.__spSupport = function (tab) { if (!T) return; (lic ? Promise.resolve() : licStatus()).then(function () { supDialog(tab); }); };
   /* while locked: open the shop by itself as soon as Tanza adds time */
   var licWatch = null;
   function watchLicence() {
     if (licWatch || !T) return;
-    try { licWatch = fs.doc("licenses/" + T).onSnapshot(function (d) { var u = d.exists && d.data().until; if (u && u.toMillis && u.toMillis() > Date.now() && document.querySelector(".sp-lic-ov:not(.sp-lic-open)")) { phoneToast(tr("Payment confirmed. Opening your shop…")); setTimeout(function () { location.reload(); }, 1200); } }, function () {}); } catch (e) {}
+    try { licWatch = fs.doc("licenses/" + T).onSnapshot(function (d) { if (d.exists && d.data().gone) { shopRemoved(); return; } var u = d.exists && d.data().until; if (u && u.toMillis && u.toMillis() > Date.now() && document.querySelector(".sp-lic-ov:not(.sp-lic-open)")) { phoneToast(tr("Payment confirmed. Opening your shop…")); setTimeout(function () { location.reload(); }, 1200); } }, function () {}); } catch (e) {}
   }
 
   /* username + password -> which shop. The key is a hash of both, so the shop code can't be found from a username alone. */
