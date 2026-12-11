@@ -207,7 +207,7 @@
   function clearLocalShopCache() {
     try {
       var ks = [];
-      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("duka-") === 0) ks.push(k); }
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("duka-") === 0 && k !== "duka-prefs") ks.push(k); }
       ks.forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) {}
   }
