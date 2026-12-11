@@ -1,10 +1,10 @@
 {
   "name": "shoppro",
   "version": "1.0.0",
-  "description": "ShopPro: sales, stock, workers and debts for a small shop. Works on the web, Android and Windows, online and offline.",
+  "description": "Tanza: sales, stock, workers and debts for a small shop. Works on the web, Android and Windows, online and offline.",
   "private": true,
   "main": "electron/main.js",
-  "author": "ShopPro",
+  "author": "Tanza",
   "license": "UNLICENSED",
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -29,14 +29,14 @@
   },
   "build": {
     "appId": "com.shoppro.app",
-    "productName": "ShopPro",
+    "productName": "Tanza",
     "directories": { "output": "dist" },
     "files": ["electron/**", "www/**", "package.json"],
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
       "icon": "resources/icon.png"
     },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "ShopPro", "artifactName": "ShopPro-Setup-${version}.exe" },
-    "portable": { "artifactName": "ShopPro-Portable-${version}.exe" }
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "Tanza", "artifactName": "Tanza-Setup-${version}.exe" },
+    "portable": { "artifactName": "Tanza-Portable-${version}.exe" }
   }
 }

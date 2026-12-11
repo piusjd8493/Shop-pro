@@ -1,6 +1,6 @@
 {
   "appId": "com.shoppro.app",
-  "appName": "ShopPro",
+  "appName": "Tanza",
   "webDir": "www",
   "server": { "androidScheme": "https" },
   "android": { "allowMixedContent": false }

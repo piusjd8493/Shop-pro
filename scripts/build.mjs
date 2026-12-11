@@ -104,4 +104,12 @@ for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-
 // Let GitHub Pages serve files as they are.
 writeFileSync(join(out, ".nojekyll"), "");
 
+// Brand: the app is called Tanza. Done on the built files so every screen and translation changes together.
+const BRAND = "Tanza";
+for (const f of readdirSync(out)) {
+  if (!/\.(html|js|json|webmanifest)$/.test(f) || f === "firebase-config.js") continue;
+  const fp = join(out, f), t = readFileSync(fp, "utf8");
+  const n = t.replace(/Shop<em>Pro<\/em>/g, "Tan<em>za</em>").replace(/ShopPro/g, BRAND);
+  if (n !== t) writeFileSync(fp, n);
+}
 console.log("Built www/ ✔");

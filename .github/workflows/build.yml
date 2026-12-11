@@ -1,4 +1,4 @@
-name: Build ShopPro (website, Android, Windows)
+name: Build Tanza (website, Android, Windows)
 
 # Every push to main builds:
 #   - the website on GitHub Pages
@@ -79,16 +79,16 @@ jobs:
           echo "Keystore text: ${#KS_CLEAN} characters (expected about 3600). Password: ${#KS_PASS} characters (expected 24)."
           if [ -n "$KS_CLEAN" ] && printf '%s' "$KS_CLEAN" | base64 -d > shoppro.keystore 2>/dev/null && keytool -list -keystore shoppro.keystore -storepass "$KS_PASS" >/dev/null 2>&1; then
             # signed with the same key every time, so phones can update without uninstalling
-            ./gradlew assembleRelease
+            ./gradlew assembleRelease || { sleep 30; ./gradlew assembleRelease --refresh-dependencies; }
             BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
             "$ANDROID_HOME/build-tools/$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
             "$ANDROID_HOME/build-tools/$BT/apksigner" sign --ks shoppro.keystore --ks-pass env:KS_PASS --ks-key-alias shoppro --key-pass env:KS_PASS --out ../ShopPro.apk aligned.apk
             rm shoppro.keystore
-            echo "Signed with the ShopPro key"
+            echo "Signed with the Tanza key"
           else
             [ -n "$KS_B64" ] && echo "::warning::The Android signing secrets could not be read. Check ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD."
             rm -f shoppro.keystore
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug || { sleep 30; ./gradlew assembleDebug --refresh-dependencies; }
             cp app/build/outputs/apk/debug/app-debug.apk ../ShopPro.apk
           fi
       - uses: actions/upload-artifact@v4
@@ -118,22 +118,25 @@ jobs:
       - name: Same file names every time, so download links never change
         run: |
           cd files
-          for f in ShopPro-Setup-*.exe; do mv "$f" ShopPro-Setup.exe; done
-          for f in ShopPro-Portable-*.exe; do mv "$f" ShopPro-Portable.exe; done
+          for f in Tanza-Setup-*.exe; do mv "$f" Tanza-Setup.exe; done
+          for f in Tanza-Portable-*.exe; do mv "$f" Tanza-Portable.exe; done
+          mv ShopPro.apk Tanza.apk
+          # old names too, so links shared before the rename keep working
+          cp Tanza.apk ShopPro.apk; cp Tanza-Setup.exe ShopPro-Setup.exe
           ls -l
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: ShopPro 1.0.${{ github.run_number }}
+          name: Tanza 1.0.${{ github.run_number }}
           make_latest: true
           body: |
-            ## Download ShopPro · Pakua ShopPro
+            ## Download Tanza · Pakua Tanza
 
             | | Download | |
             |---|---|---|
-            | 📱 **Android phone** · Simu | [**ShopPro.apk**](https://github.com/${{ github.repository }}/releases/latest/download/ShopPro.apk) | Open the file and tap Install |
-            | 💻 **Windows computer** · Kompyuta | [**ShopPro-Setup.exe**](https://github.com/${{ github.repository }}/releases/latest/download/ShopPro-Setup.exe) | Installs with a desktop icon |
-            | 💻 **Windows, no install** | [**ShopPro-Portable.exe**](https://github.com/${{ github.repository }}/releases/latest/download/ShopPro-Portable.exe) | Runs straight away |
+            | 📱 **Android phone** · Simu | [**Tanza.apk**](https://github.com/${{ github.repository }}/releases/latest/download/Tanza.apk) | Open the file and tap Install |
+            | 💻 **Windows computer** · Kompyuta | [**Tanza-Setup.exe**](https://github.com/${{ github.repository }}/releases/latest/download/Tanza-Setup.exe) | Installs with a desktop icon |
+            | 💻 **Windows, no install** | [**Tanza-Portable.exe**](https://github.com/${{ github.repository }}/releases/latest/download/Tanza-Portable.exe) | Runs straight away |
             | 🌐 **Browser** · Kivinjari | [**Open the website**](https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/) | Any phone or computer |
 
             **Easy download page:** https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/download.html

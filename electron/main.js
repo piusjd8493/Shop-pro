@@ -11,7 +11,7 @@ function createWindow() {
     height: 820,
     minWidth: 360,
     minHeight: 560,
-    title: "ShopPro",
+    title: "Tanza",
     icon: path.join(__dirname, "..", "www", "icon-512.png"),
     backgroundColor: "#0F2466",
     autoHideMenuBar: true,
