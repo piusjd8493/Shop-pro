@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ShopPro · Developer</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{--navy:#0F2466;--blue:#1E3FA8;--orange:#F26B1D;--ink:#17201C;--muted:#5D6964;--line:#DCE2DE;--bg:#F2F4F1;--good:#157a3d;--bad:#c0262d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+  header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px}
+  header img{width:40px;height:40px;background:#fff;border-radius:10px;padding:4px}
+  header b{font-size:18px}header span{opacity:.8;font-size:13px;display:block}
+  header .sp{flex:1}
+  main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:16px}
+  .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(15,36,102,.07)}
+  h2{margin:0 0 12px;font-size:18px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:8px 0 4px}
+  input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1 1 140px}
+  button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--orange);color:#fff}
+  button.sec{background:#EEF2FB;color:var(--blue)}button.sm{padding:6px 10px;font-size:13px}button.danger{background:#FDECEC;color:var(--bad)}
+  button:disabled{opacity:.6}
+  table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .tw{overflow-x:auto}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.06em}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#EEF2FB;color:var(--blue)}
+  .pill.good{background:#E6F4EA;color:var(--good)}.pill.bad{background:#FDECEC;color:var(--bad)}.pill.warn{background:#FFF4E5;color:#8a4b00}
+  .msg{min-height:20px;font-size:14px;margin-top:8px}.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
+  .new-codes{margin-top:12px;padding:12px;border-radius:12px;background:#F7F8F6;display:none}
+  .new-codes .code{display:block;font-size:18px;padding:4px 0}
+  .muted{color:var(--muted);font-size:13px}
+  .login{max-width:380px;margin:40px auto}
+  .stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{flex:1 1 120px;background:#F7F8F6;border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:22px}
+</style>
+</head>
+<body>
+<header><img src="logo.svg" alt=""><div class="sp"><b>ShopPro · Developer</b><span>Subscriptions and activation codes</span></div><button class="sm sec" id="out" hidden>Sign out</button></header>
+
+<div id="login" class="card login" hidden>
+  <h2>Developer sign in</h2>
+  <p class="muted">Only the app's developer can open this page. Use the email and password of the account you made in Firebase › Authentication.</p>
+  <form id="lf"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+  <div class="msg err" id="lmsg"></div><button type="submit" style="width:100%">Sign in</button></form>
+</div>
+
+<main id="app" hidden>
+  <section class="card">
+    <div class="stat"><div><span class="muted">Shops with a subscription</span><b id="s-shops">–</b></div><div><span class="muted">Active now</span><b id="s-active">–</b></div><div><span class="muted">Unused codes</span><b id="s-codes">–</b></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Make activation codes</h2>
+    <p class="muted">A code adds time to whichever shop types it in. If the shop still has time left, the new time is added after it.</p>
+    <div class="row">
+      <div><label for="g-n">Length</label><input id="g-n" type="number" min="1" value="1"></div>
+      <div><label for="g-u">Unit</label><select id="g-u"><option value="30">Months</option><option value="1">Days</option><option value="365">Years</option></select></div>
+      <div><label for="g-c">How many codes</label><input id="g-c" type="number" min="1" max="100" value="1"></div>
+      <div style="flex:2 1 200px"><label for="g-note">Note (customer name, price…)</label><input id="g-note" placeholder="e.g. Mama Neema, TSh 20,000"></div>
+      <div style="flex:0 0 auto"><button id="g-go">Make codes</button></div>
+    </div>
+    <div class="msg" id="g-msg"></div>
+    <div class="new-codes" id="g-out"></div>
+  </section>
+
+  <section class="card">
+    <h2>Add time to a shop directly</h2>
+    <p class="muted">Use this when a customer pays you and you don't want to send a code. Type their shop code (they see it in ShopPro under "Shop code").</p>
+    <div class="row">
+      <div style="flex:2 1 200px"><label for="d-shop">Shop code</label><input id="d-shop" class="code" placeholder="XXXX-XXXX-XXXX"></div>
+      <div><label for="d-n">Length</label><input id="d-n" type="number" min="1" value="1"></div>
+      <div><label for="d-u">Unit</label><select id="d-u"><option value="30">Months</option><option value="1">Days</option><option value="365">Years</option></select></div>
+      <div style="flex:0 0 auto"><button id="d-go">Add time</button></div>
+    </div>
+    <div class="msg" id="d-msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>Shops</h2>
+    <div class="tw"><table><thead><tr><th>Shop code</th><th>Plan</th><th>Until</th><th>Status</th><th></th></tr></thead><tbody id="shops"></tbody></table></div>
+    <p class="muted">Shops without a row here are on their 14-day free trial (or were made before subscriptions, free until 1 Feb 2027).</p>
+  </section>
+
+  <section class="card">
+    <h2>Codes</h2>
+    <div class="tw"><table><thead><tr><th>Code</th><th>Time</th><th>Note</th><th>Made</th><th>Status</th><th></th></tr></thead><tbody id="codes"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Your contact on the lock screen</h2>
+    <p class="muted">Customers see this when their time ends, so they know where to buy a code.</p>
+    <div class="row">
+      <div><label for="c-name">Name</label><input id="c-name" placeholder="e.g. ShopPro Tanzania"></div>
+      <div><label for="c-phone">Phone / WhatsApp</label><input id="c-phone" placeholder="+255 7xx xxx xxx"></div>
+      <div style="flex:2 1 240px"><label for="c-note">Message</label><input id="c-note" placeholder="e.g. 1 month TSh 20,000 · 1 year TSh 200,000"></div>
+      <div style="flex:0 0 auto"><button id="c-go">Save</button></div>
+    </div>
+    <div class="msg" id="c-msg"></div>
+  </section>
+</main>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){
+  var CFG = window.SHOPPRO_FIREBASE || {}, DAY = 86400000, ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var app = firebase.initializeApp(CFG, "developer"), auth = app.auth(), db = app.firestore();
+  if (CFG.emulatorHost){ auth.useEmulator("http://" + CFG.emulatorHost + ":9099"); db.useEmulator(CFG.emulatorHost, 8081); }
+  var $ = function(id){ return document.getElementById(id); };
+  var TS = firebase.firestore.Timestamp, FV = firebase.firestore.FieldValue;
+  function clean(s){ return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function pretty(c){ return c.replace(/(.{4})(?=.)/g, "$1-"); }
+  function esc(x){ return String(x == null ? "" : x).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function day(ms){ return new Date(ms).toLocaleDateString(undefined, {day:"numeric", month:"short", year:"numeric"}); }
+  function newCode(){ var a = new Uint32Array(12), s = ""; crypto.getRandomValues(a); for (var i = 0; i < 12; i++) s += ALPHA[a[i] % ALPHA.length]; return s; }
+  function label(n, unit){ n = +n; return unit == 30 ? n + (n === 1 ? " month" : " months") : unit == 365 ? n + (n === 1 ? " year" : " years") : n + (n === 1 ? " day" : " days"); }
+  function msg(id, t, ok){ var m = $(id); m.textContent = t; m.className = "msg " + (ok ? "ok" : "err"); }
+  async function now(){ return Date.now(); }
+
+  auth.onAuthStateChanged(async function(u){
+    $("out").hidden = !u;
+    if (!u || u.isAnonymous){ $("login").hidden = false; $("app").hidden = true; return; }
+    var ok = false; try { ok = (await db.doc("admins/" + u.uid).get()).exists; } catch(e){}
+    if (!ok){ $("login").hidden = false; $("app").hidden = true; msg("lmsg", "This account is not the developer yet. In Firebase › Firestore, add a collection named admins with a document whose ID is: " + u.uid); return; }
+    $("login").hidden = true; $("app").hidden = false; loadAll();
+  });
+  $("lf").addEventListener("submit", async function(ev){ ev.preventDefault(); msg("lmsg", "Signing in…", true);
+    try { await auth.signInWithEmailAndPassword($("em").value.trim(), $("pw").value); }
+    catch(e){ msg("lmsg", e.code === "auth/operation-not-allowed" ? "Turn on Email/Password in Firebase › Authentication › Sign-in method." : "Wrong email or password."); } });
+  $("out").addEventListener("click", function(){ auth.signOut(); });
+
+  async function loadAll(){ await Promise.all([loadShops(), loadCodes(), loadContact()]); }
+
+  async function loadShops(){
+    var snap = await db.collection("licenses").get(), t = Date.now(), act = 0;
+    var rows = snap.docs.map(function(d){ return {id:d.id, d:d.data()}; }).sort(function(a, b){ return (a.d.until ? a.d.until.toMillis() : 0) - (b.d.until ? b.d.until.toMillis() : 0); });
+    $("shops").innerHTML = rows.length ? rows.map(function(r){ var u = r.d.until ? r.d.until.toMillis() : 0, left = Math.ceil((u - t) / DAY); if (u > t) act++;
+      var st = u <= t ? '<span class="pill bad">Ended</span>' : left <= 7 ? '<span class="pill warn">' + left + ' days left</span>' : '<span class="pill good">' + left + ' days left</span>';
+      return '<tr><td class="code">' + pretty(r.id) + '</td><td>' + esc(r.d.plan || "") + (r.d.code ? '<div class="muted">code ' + pretty(r.d.code) + '</div>' : "") + '</td><td>' + (u ? day(u) : "–") + '</td><td>' + st + '</td><td style="white-space:nowrap"><button class="sm sec" data-add="' + r.id + '" data-days="30">+1 month</button> <button class="sm sec" data-add="' + r.id + '" data-days="365">+1 year</button> <button class="sm danger" data-stop="' + r.id + '">Stop</button></td></tr>';
+    }).join("") : '<tr><td colspan="5" class="muted">No shops yet.</td></tr>';
+    $("s-shops").textContent = rows.length; $("s-active").textContent = act;
+  }
+  async function loadCodes(){
+    var snap = await db.collection("codes").get(), unused = 0;
+    var rows = snap.docs.map(function(d){ return {id:d.id, d:d.data()}; }).sort(function(a, b){ return (b.d.at ? b.d.at.toMillis() : 0) - (a.d.at ? a.d.at.toMillis() : 0); });
+    $("codes").innerHTML = rows.length ? rows.map(function(r){ if (!r.d.used) unused++;
+      return '<tr><td class="code">' + pretty(r.id) + '</td><td>' + esc(r.d.label || (r.d.days + " days")) + '</td><td>' + esc(r.d.note || "") + '</td><td>' + (r.d.at ? day(r.d.at.toMillis()) : "") + '</td><td>' + (r.d.used ? '<span class="pill good">Used</span><div class="muted">shop ' + pretty(r.d.used) + (r.d.usedAt ? ", " + day(r.d.usedAt.toMillis()) : "") + '</div>' : '<span class="pill">Not used</span>') + '</td><td style="white-space:nowrap">' + (r.d.used ? "" : '<button class="sm sec" data-copy="' + r.id + '">Copy</button> <button class="sm danger" data-del="' + r.id + '">Delete</button>') + '</td></tr>';
+    }).join("") : '<tr><td colspan="6" class="muted">No codes yet.</td></tr>';
+    $("s-codes").textContent = unused;
+  }
+  async function loadContact(){ try { var d = await db.doc("config/seller").get(); if (d.exists){ var c = d.data(); $("c-name").value = c.name || ""; $("c-phone").value = c.phone || ""; $("c-note").value = c.note || ""; } } catch(e){} }
+
+  async function addTime(shop, days){
+    var ref = db.doc("licenses/" + shop), cur = await ref.get(), t = Date.now();
+    var base = cur.exists && cur.data().until && cur.data().until.toMillis() > t ? cur.data().until.toMillis() : t;
+    var until = base + days * DAY;
+    await ref.set({until:TS.fromMillis(until), plan:(cur.exists && cur.data().plan) || "", by:"developer", at:FV.serverTimestamp()}, {merge:true});
+    return until;
+  }
+
+  $("g-go").addEventListener("click", async function(){
+    var n = Math.max(1, Math.floor(+$("g-n").value || 1)), unit = +$("g-u").value, count = Math.min(100, Math.max(1, Math.floor(+$("g-c").value || 1)));
+    var days = n * unit, lb = label(n, unit), note = $("g-note").value.trim(), out = [];
+    this.disabled = true; msg("g-msg", "Making codes…", true);
+    try {
+      var b = db.batch();
+      for (var i = 0; i < count; i++){ var c = newCode(); out.push(c); b.set(db.doc("codes/" + c), {days:days, label:lb, note:note, used:"", at:FV.serverTimestamp()}); }
+      await b.commit();
+      msg("g-msg", count + (count === 1 ? " code" : " codes") + " for " + lb + " ready. Copy and send to your customer.", true);
+      var o = $("g-out"); o.style.display = "block";
+      o.innerHTML = out.map(function(c){ return '<span class="code">' + pretty(c) + '</span>'; }).join("") + '<button class="sm sec" id="g-copy" style="margin-top:8px">Copy ' + (count === 1 ? "code" : "all") + '</button>';
+      $("g-copy").onclick = function(){ navigator.clipboard.writeText(out.map(function(c){ return pretty(c) + " (" + lb + ")"; }).join("\n")).then(function(){ $("g-copy").textContent = "Copied"; }); };
+      loadCodes();
+    } catch(e){ msg("g-msg", "Could not make codes: " + (e.message || e)); }
+    this.disabled = false;
+  });
+  $("d-go").addEventListener("click", async function(){
+    var shop = clean($("d-shop").value), days = Math.max(1, Math.floor(+$("d-n").value || 1)) * +$("d-u").value;
+    if (shop.length < 10) return msg("d-msg", "Type the full shop code.");
+    this.disabled = true;
+    try { var t = await db.doc("tenants/" + shop).get(); if (!t.exists){ this.disabled = false; return msg("d-msg", "No shop has this code."); }
+      var u = await addTime(shop, days); msg("d-msg", "Shop " + pretty(shop) + " now active until " + day(u) + ".", true); loadShops(); }
+    catch(e){ msg("d-msg", "Could not save: " + (e.message || e)); }
+    this.disabled = false;
+  });
+  $("c-go").addEventListener("click", async function(){
+    try { await db.doc("config/seller").set({name:$("c-name").value.trim(), phone:$("c-phone").value.trim(), note:$("c-note").value.trim()}); msg("c-msg", "Saved.", true); }
+    catch(e){ msg("c-msg", "Could not save: " + (e.message || e)); }
+  });
+  document.addEventListener("click", async function(ev){
+    var b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.add){ b.disabled = true; try { await addTime(b.dataset.add, +b.dataset.days); await loadShops(); } catch(e){ alert(e.message); } b.disabled = false; }
+    if (b.dataset.stop && confirm("Stop shop " + pretty(b.dataset.stop) + " now? It is locked until it gets new time.")){ await db.doc("licenses/" + b.dataset.stop).set({until:TS.fromMillis(Date.now() - 1000)}, {merge:true}); loadShops(); }
+    if (b.dataset.copy){ navigator.clipboard.writeText(pretty(b.dataset.copy)).then(function(){ b.textContent = "Copied"; }); }
+    if (b.dataset.del && confirm("Delete code " + pretty(b.dataset.del) + "?")){ await db.doc("codes/" + b.dataset.del).delete(); loadCodes(); }
+  });
+})();
+</script>
+</body>
+</html>

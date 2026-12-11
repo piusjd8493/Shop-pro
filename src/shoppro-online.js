@@ -69,6 +69,7 @@
       "unavailable": "unavailable",
       "deadline-exceeded": "unavailable"
     };
+    if (c === "permission-denied" && window.__spLicCheck) setTimeout(window.__spLicCheck, 0);
     var out = new Error((e && e.message) || c);
     out.code = m[c] || String(c).replace(/-/g, "_");
     return out;
@@ -215,7 +216,7 @@
     ".sp-err{color:#c0262d;font-size:14px;min-height:18px}.sp-logo{width:56px;height:56px}" +
     ".sp-code{font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;background:#eef2fb;border-radius:12px;padding:12px;margin:8px 0;color:#14307F;user-select:all}" +
     ".sp-chip{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:20px;background:#14307F;color:#fff;font-size:12px;padding:6px 10px;opacity:.75;cursor:pointer}" +
-    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-lbl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#4a5670}.sp-dl{display:block;text-align:center;margin-top:14px;color:#1E3FA8;font-weight:600;font-size:14px}.sp-row .sp-btn{flex:1}";
+    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-seller{margin-top:12px;padding:12px;border-radius:12px;background:#EEF2FB;font-size:14px;line-height:1.5}.sp-seller a{color:#1E3FA8;font-weight:600}.sp-lic-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9000;background:#FFF4E5;color:#6B3A00;border:1px solid #F4C07A;border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;font:14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:calc(100% - 16px)}.sp-lic-bar button{border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;background:#F26B1D;color:#fff}.sp-lic-bar button[data-a=x]{background:none;color:#6B3A00;padding:2px 6px;font-size:18px}.sp-lbl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#4a5670}.sp-dl{display:block;text-align:center;margin-top:14px;color:#1E3FA8;font-weight:600;font-size:14px}.sp-row .sp-btn{flex:1}";
   function addCss() { if (document.getElementById("sp-css")) return; var s = document.createElement("style"); s.id = "sp-css"; s.textContent = CSS; document.head.appendChild(s); }
   var LOGO = '<img class="sp-logo" src="logo.svg" alt="">';
 
@@ -299,7 +300,7 @@
         busy(true);
         await upTo(authReady, 8000);
         var code = newCode();
-        try { await write(fs.doc("tenants/" + code).set({ created: Date.now(), v: 1 })); }
+        try { await write(fs.doc("tenants/" + code).set({ created: firebase.firestore.FieldValue.serverTimestamp(), v: 1 })); }
         catch (e) { busy(false); alertText("Could not create the shop. Check the internet and try again."); return; }
         created = code; screenCreated(code);
       }
@@ -345,6 +346,111 @@
     }
   }
   window.__spShowCode = function () { if (T) showCode(); };
+  /* ---------- subscription: free trial, activation codes, lock when it ends ---------- */
+  var DAY = 86400000, lic = null, licBusy = false;
+  function fmtDay(ms) { try { return new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return new Date(ms).toDateString(); } }
+  async function serverNow() {
+    try {
+      var ref = fs.doc("tenants/" + T);
+      await Promise.race([ref.update({ ping: firebase.firestore.FieldValue.serverTimestamp() }), new Promise(function (r, j) { setTimeout(function () { j(new Error("slow")); }, 6000); })]);
+      var d = await ref.get({ source: "server" });
+      var p = d.data().ping; if (p && p.toMillis) return p.toMillis();
+    } catch (e) {}
+    return null;
+  }
+  async function licStatus() {
+    if (!T) return null;
+    await upTo(authReady, 6000);
+    var now = await serverNow(), online = now != null; now = now || Date.now();
+    var L = null, t = null;
+    try { L = await fs.doc("licenses/" + T).get(); } catch (e) {}
+    try { t = await fs.doc("tenants/" + T).get(); } catch (e) {}
+    var st = { now: now, online: online };
+    if (L && L.exists && L.data().until) { st.kind = "paid"; st.end = L.data().until.toMillis(); }
+    else {
+      var c = t && t.exists ? t.data().created : null;
+      if (c && c.toMillis) { st.kind = "trial"; st.end = c.toMillis() + 14 * DAY; }
+      else { st.kind = "legacy"; st.end = Date.UTC(2027, 1, 1); }
+    }
+    st.left = Math.ceil((st.end - now) / DAY);
+    st.over = now >= st.end;
+    try { var cf = await fs.doc("config/seller").get(); if (cf.exists) st.seller = cf.data(); } catch (e) {}
+    lic = st; lsSet("sp-lic", JSON.stringify(st));
+    return st;
+  }
+  async function redeem(raw) {
+    var code = cleanCode(raw);
+    if (code.length < 8) throw new Error("Type the full activation code.");
+    await upTo(authReady, 8000);
+    var cd;
+    try { cd = await fs.doc("codes/" + code).get({ source: "server" }); } catch (e) { throw new Error(navigator.onLine === false ? "No internet. Connect to activate." : "Could not check the code. Try again."); }
+    if (!cd.exists) throw new Error("This code is not correct. Check it and try again.");
+    var c = cd.data();
+    if (c.used) throw new Error("This code was already used.");
+    var now = await serverNow(); if (now == null) throw new Error("No internet. Connect to activate.");
+    var cur = null; try { var L = await fs.doc("licenses/" + T).get({ source: "server" }); if (L.exists && L.data().until) cur = L.data().until.toMillis(); } catch (e) {}
+    var base = cur && cur > now ? cur : now, until = base + c.days * DAY;
+    var b = fs.batch();
+    b.update(fs.doc("codes/" + code), { used: T, usedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    b.set(fs.doc("licenses/" + T), { until: firebase.firestore.Timestamp.fromMillis(until), code: code, at: firebase.firestore.FieldValue.serverTimestamp(), plan: String(c.label || (c.days + " days")) });
+    try { await b.commit(); } catch (e) { throw new Error("The code could not be used. Try again, or ask the seller."); }
+    return until;
+  }
+  function sellerHTML(st) {
+    var sl = (st && st.seller) || {};
+    return (sl.name || sl.phone || sl.note) ? '<div class="sp-seller"><b>' + esc(sl.name || "ShopPro") + '</b>' + (sl.phone ? '<br><a href="tel:' + esc(sl.phone) + '">' + esc(sl.phone) + '</a>' + (sl.whatsapp !== false ? ' · <a href="https://wa.me/' + esc(String(sl.phone).replace(/[^0-9]/g, "")) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") : "") + (sl.note ? '<br><small>' + esc(sl.note) + '</small>' : "") + '</div>' : "";
+  }
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function statusLine(st) {
+    if (!st) return "";
+    var what = st.kind === "trial" ? "Free trial" : st.kind === "legacy" ? "Free period" : "Subscription";
+    return st.over ? '<b style="color:#c0262d">' + what + ' ended on ' + fmtDay(st.end) + '</b>'
+      : '<b>' + what + ' active until ' + fmtDay(st.end) + '</b> · ' + st.left + (st.left === 1 ? " day" : " days") + ' left';
+  }
+  function subDialog(locked) {
+    addCss();
+    var old = document.querySelector(".sp-lic-ov"); if (old) old.remove();
+    var ov = document.createElement("div"); ov.className = "sp-ov sp-lic-ov"; if (!locked) ov.style.background = "rgba(15,36,102,.85)";
+    var st = lic;
+    ov.innerHTML = '<div class="sp-card"><img class="sp-logo" src="logo.svg" alt=""><h1>' + (locked ? "Your ShopPro time has ended" : "Subscription") + '</h1>' +
+      '<p>' + (locked ? "To keep using ShopPro, enter an activation code from the seller. Your data is safe and comes back as soon as you activate.<br><small>Muda wa kutumia ShopPro umekwisha. Weka namba ya uanzishaji kutoka kwa muuzaji. Taarifa zako ziko salama.</small>" : statusLine(st)) + '</p>' +
+      '<label class="sp-lbl" for="sp-act">Activation code · Namba ya uanzishaji</label><input class="sp-in" id="sp-act" placeholder="XXXX-XXXX-XXXX" autocomplete="off">' +
+      '<div class="sp-err" id="sp-act-err"></div><button class="sp-btn sp-pri" data-a="act">Activate · Anzisha</button>' +
+      '<p style="font-size:13px;margin:8px 0 0">Your shop code: <b>' + prettyCode(T || "") + '</b>. Give it to the seller when you buy a code.</p>' + sellerHTML(st) +
+      (locked ? '<button class="sp-btn" style="background:none;color:#4a5670" data-a="recheck">I already paid: check again</button><button class="sp-btn" style="background:none;color:#4a5670;font-size:14px" data-a="leave">Use a different shop on this device</button>' : '<button class="sp-btn sp-sec" data-a="close">Close</button>') + '</div>';
+    document.body.appendChild(ov);
+    ov.addEventListener("click", async function (ev) {
+      var x = ev.target.closest("button[data-a]"); if (!x) { if (!locked && ev.target === ov) ov.remove(); return; }
+      var a = x.getAttribute("data-a"), er = ov.querySelector("#sp-act-err");
+      if (a === "close") ov.remove();
+      if (a === "leave") { lsSet(K_TENANT, null); lsSet(K_ROLE, null); clearLocalShopCache(); location.href = location.pathname; }
+      if (a === "recheck") { x.disabled = true; var s2 = await licStatus(); x.disabled = false; if (s2 && !s2.over) location.reload(); else er.textContent = "Still not active. Enter a code, or ask the seller."; }
+      if (a === "act") {
+        x.disabled = true; er.style.color = "#4a5670"; er.textContent = "Checking…";
+        try { var until = await redeem(ov.querySelector("#sp-act").value); er.style.color = "#157a3d"; er.textContent = "Activated until " + fmtDay(until) + ". Thank you!"; await licStatus(); setTimeout(function () { if (locked) location.reload(); else { ov.remove(); paintBanner(); } }, 1500); }
+        catch (e) { er.style.color = ""; er.textContent = e.message; x.disabled = false; }
+      }
+    });
+  }
+  function paintBanner() {
+    var b = document.getElementById("sp-lic-bar"); if (b) b.remove();
+    if (!lic || lic.over || lic.left > 7 || lsGet(K_ROLE) !== "owner") return;
+    if (lsGet("sp-lic-hide") === String(lic.end) + "|" + lic.left) return;
+    addCss();
+    b = document.createElement("div"); b.id = "sp-lic-bar"; b.className = "sp-lic-bar";
+    b.innerHTML = '<span>' + (lic.kind === "trial" ? "Free trial" : "Subscription") + ': <b>' + Math.max(0, lic.left) + (lic.left === 1 ? " day" : " days") + ' left</b></span><button data-a="renew">Renew</button><button data-a="x" aria-label="Hide">×</button>';
+    b.addEventListener("click", function (ev) { var a = ev.target.getAttribute("data-a"); if (a === "renew") subDialog(false); if (a === "x") { lsSet("sp-lic-hide", String(lic.end) + "|" + lic.left); b.remove(); } });
+    document.body.appendChild(b);
+  }
+  async function licCheck() {
+    if (licBusy || !T) return; licBusy = true;
+    try { var st = await licStatus(); if (st && st.over && (st.online || navigator.onLine === false)) subDialog(true); else { var lo = document.querySelector(".sp-lic-ov"); if (lo && !lo.querySelector('[data-a="close"]')) lo.remove(); paintBanner(); } }
+    finally { licBusy = false; }
+  }
+  window.__spLicCheck = licCheck;
+  window.__spSubscription = function () { if (!T) return; licStatus().then(function () { subDialog(!!(lic && lic.over)); }); };
+  window.__spLicInfo = function () { return lic; };
+
   /* username + password -> which shop. The key is a hash of both, so the shop code can't be found from a username alone. */
   async function loginId(user, pw) {
     var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("shoppro-login|" + String(user).trim().toLowerCase() + "|" + pw));
@@ -375,7 +481,7 @@
   function upTo(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(r, ms); })]); }
   var started = null;
   function start() {
-    if (!started) started = chooseShop().then(function () { return Promise.all([upTo(authReady, 5000), upTo(persistReady, 3000)]); }).then(function () { listenImages(); if (window.__spRender) window.__spRender(); });
+    if (!started) started = chooseShop().then(function () { return Promise.all([upTo(authReady, 5000), upTo(persistReady, 3000)]); }).then(function () { listenImages(); if (window.__spRender) window.__spRender(); try { var c0 = JSON.parse(lsGet("sp-lic") || "null"); if (c0 && c0.end && Date.now() >= c0.end && navigator.onLine === false) { lic = c0; subDialog(true); } } catch (e) {} licCheck(); setInterval(licCheck, 30 * 60000); });
     return started;
   }
 

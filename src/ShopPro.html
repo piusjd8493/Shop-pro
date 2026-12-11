@@ -650,6 +650,8 @@ body.has-bg .top h1,body.has-bg .top .sub{text-shadow:0 1px 2px color-mix(in srg
 @media (max-width:700px){.sales-tbl thead{display:none}.sales-tbl,.sales-tbl tbody{display:block}.sales-tbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}.sales-tbl td{border:0!important;padding:0!important}
 .sales-tbl td:nth-child(1),.sales-tbl td:nth-child(2){color:var(--muted);font-size:13px}.sales-tbl td:nth-child(5){margin-left:auto;font-weight:700;order:1}.sales-tbl td:nth-child(3){flex-basis:100%;order:2}.sales-tbl td:nth-child(4){order:3}.sales-tbl td:nth-child(6){order:4;font-size:13px;color:var(--muted)}.sales-tbl td:nth-child(7){order:5;margin-left:auto}
 [dir=rtl] .sales-tbl td:nth-child(5),[dir=rtl] .sales-tbl td:nth-child(7){margin-left:0;margin-right:auto}}
+.team-li{align-items:center;gap:10px}.team-n{text-align:end}.team-n b{display:block}
+@media (max-width:700px){.team-sales td:nth-child(3){margin-left:auto;font-weight:700;order:1;flex-basis:auto}.team-sales td:nth-child(2){flex-basis:100%;order:2;color:var(--ink);font-size:inherit}.team-sales td:nth-child(4){order:3;font-size:13px;color:var(--muted)}}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
@@ -781,7 +783,7 @@ try { cart = JSON.parse(localStorage.getItem(LS_CART) || "[]") || []; } catch(e)
 /* ---------- language ---------- */
 var prefs = {}; try { prefs = JSON.parse(localStorage.getItem("duka-prefs") || "{}") || {}; } catch(e){ prefs = {}; }
 function savePrefs(){ try { localStorage.setItem("duka-prefs", JSON.stringify(prefs)); } catch(e){} }
-var SW = {"All workers":"Wafanyakazi wote","Customize dashboard":"Panga dashibodi","Show on dashboard":"Onyesha kwenye dashibodi","Layout":"Mpangilio","Detailed":"Kwa kina","Compact":"Kwa ufupi","Reset":"Rudisha kama awali","Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
+var SW = {"Subscription":"Usajili","Team today":"Timu ya leo","All sales today":"Mauzo yote ya leo","All workers":"Wafanyakazi wote","Customize dashboard":"Panga dashibodi","Show on dashboard":"Onyesha kwenye dashibodi","Layout":"Mpangilio","Detailed":"Kwa kina","Compact":"Kwa ufupi","Reset":"Rudisha kama awali","Profile picture":"Picha ya wasifu","Shop picture":"Picha ya duka",
 "Add to sale":"Ongeza kwenye mauzo","Or amount of money":"Au kiasi cha pesa","Type the quantity or tap one of the buttons.":"Andika kiasi au gusa moja ya vitufe.","item":"bidhaa","items":"bidhaa","More":"Zaidi","Shop code":"Namba ya duka","Small":"Ndogo",
 "Back":"Rudi","products":"bidhaa","owes":"anadaiwa","piece":"kipande","kilogram":"kilo","gram":"gramu","litre":"lita","millilitre":"mililita","packet":"pakiti","bottle":"chupa","box":"boksi","bag":"mfuko","bar":"kipande cha sabuni","tin":"kopo","tray":"trei","roll":"roli","can":"kopo","jar":"chupa ya mdomo mpana","12 pieces":"vipande 12","pair":"jozi","metre":"mita","500 sheets":"karatasi 500","bale":"robota","cup":"kikombe","lorry trip":"safari ya lori",
 "Good morning":"Habari za asubuhi","Good afternoon":"Habari za mchana","Good evening":"Habari za jioni","Today's takings":"Mapato ya leo","sales":"mauzo","sale":"mauzo","vs yesterday":"ukilinganisha na jana","Receive stock":"Pokea mzigo","Reports":"Ripoti","of a usual day":"ya siku ya kawaida","Your shop":"Duka lako","days":"siku","Sales":"Mauzo","Profit":"Faida","owed":"deni","Money coming in":"Pesa zinazoingia","Average per day":"Wastani kwa siku","Latest receipts":"Risiti za karibuni","Best sellers":"Zinazouzwa zaidi","OPEN":"WAZI","OFFLINE":"NJE YA MTANDAO","Saved for everyone":"Imehifadhiwa kwa wote","Saved on this device only":"Imehifadhiwa kwenye kifaa hiki tu","on duty now":"kazini sasa","low on stock":"bidhaa chache","customers owe":"wateja wanadaiwa",
@@ -2026,11 +2028,33 @@ function vToday(){
     (o ? '<button class="btn lg" data-act="clock-out" data-id="' + me.id + '">End duty</button>' : '<button class="btn primary lg" data-act="clock-in" data-id="' + me.id + '">Start duty</button>') + '</div></section>' +
     '<div class="tiles">' + tile("My sales today", money(total), mine.length + " sale" + (mine.length === 1 ? "" : "s")) + tile("Low or out of stock", fmtN(low.length, 0), "Tell the owner what to order", low.length ? "warn" : "") + '</div>' +
     '<div class="toolbar"><a class="btn primary lg" href="#sell">' + ic("sell") + 'New sale</a><a class="btn lg" href="#stock">' + ic("stock") + 'Receive stock</a><button class="btn lg" data-act="myday-pdf">' + ic("download") + 'Download my day</button></div>' +
+    teamToday(r, me) +
     '<section class="card"><div class="card-h"><h2>My sales today</h2></div><div class="card-b flush tbl-wrap">' + (mine.length ? '<table><thead><tr><th>Time</th><th>Items</th><th>Paid by</th><th class="n">Total</th></tr></thead><tbody>' + mine.map(function(s){
       var ow = owedOf(s);
       return '<tr><td class="num">' + fmtTime(s.at) + '</td><td>' + s.items.map(function(i){ return esc(i.name) + ' × ' + fmtN(i.qty, 0); }).join(", ") + (s.customer ? '<div class="small">' + esc(s.customer) + '</div>' : "") + '</td><td>' + (ow > 0 ? '<span class="pill warn">Owes ' + money(ow) + '</span>' : '<span class="pill">' + methodName(s.method) + '</span>') + '</td><td class="n">' + money(s.total) + '</td></tr>';
     }).join("") + '</tbody></table>' : '<div class="empty">No sales yet today.</div>') + '</div></section>' +
     (low.length ? '<section class="card"><div class="card-h"><h2>Low stock</h2></div><div class="list">' + low.slice(0, 8).map(function(p){ return '<div class="li"><div class="grow"><b>' + esc(p.name) + '</b></div><span class="pill ' + (p.qty <= 0 ? "bad" : "warn") + '">' + (p.qty <= 0 ? "Out of stock" : fmtN(p.qty, 0) + " left") + '</span></div>'; }).join("") + '</div></section>' : "");
+}
+
+/* Workers: who else is working today, and who sold what */
+function teamToday(r, me, noList){
+  var sales = state.sales.filter(function(x){ return within(x.at, r); }).slice().sort(function(a, b){ return a.at < b.at ? 1 : -1; });
+  var by = {}; sales.forEach(function(x){ var k = x.st || "owner"; var o = by[k] || (by[k] = {n:0, rev:0}); o.n++; o.rev += x.total; });
+  var people = state.staff.filter(function(w){ return openShift(w.id) || state.shifts.some(function(x){ return x.sid === w.id && shiftHours(x, r) > 0; }) || by[w.id]; });
+  var rows = people.map(function(w){
+    var sh = state.shifts.filter(function(x){ return x.sid === w.id && shiftHours(x, r) > 0; }).sort(function(a, b){ return a.in < b.in ? -1 : 1; }), o = openShift(w.id), b = by[w.id] || {n:0, rev:0};
+    var times = sh.map(function(x){ return fmtTime(x.in) + "–" + (x.out ? fmtTime(x.out) : "…"); }).join(", ");
+    return '<div class="li team-li">' + avHTML(w.name, w.photo, o ? "on" : "") + '<div class="grow"><b data-nt>' + esc(w.name) + (w.id === me.id ? ' <span class="small">(' + T("You") + ')</span>' : "") + '</b><div class="small"><span class="pill ' + (o ? "good" : "") + '">' + (o ? "Still working" : "Left") + '</span> <span data-nt>' + times + '</span></div></div><div class="num team-n"><b>' + money(b.rev) + '</b><div class="small"><span data-nt>' + b.n + '</span> ' + (b.n === 1 ? "sale" : "sales") + '</div></div></div>';
+  });
+  if (by.owner) rows.push('<div class="li team-li">' + avHTML(state.settings.owner || T("Owner"), state.settings.ownerPhoto) + '<div class="grow"><b data-nt>' + esc(state.settings.owner || T("Owner")) + '</b><div class="small">' + T("Owner") + '</div></div><div class="num team-n"><b>' + money(by.owner.rev) + '</b><div class="small"><span data-nt>' + by.owner.n + '</span> ' + (by.owner.n === 1 ? "sale" : "sales") + '</div></div></div>');
+  var n = ui.teamN || 15, list = sales.slice(0, n);
+  var team = '<section class="card"><div class="card-h"><h2>' + ic("staff") + 'Team today</h2></div><div class="list">' + (rows.length ? rows.join("") : '<div class="empty">Nobody</div>') + '</div></section>';
+  if (noList) return team;
+  return team +
+    '<section class="card"><div class="card-h"><h2>All sales today</h2><span class="hint" data-nt>' + sales.length + ' · ' + money(sum(sales, function(x){ return x.total; })) + '</span></div><div class="card-b flush tbl-wrap">' +
+    (list.length ? '<table class="sales-tbl team-sales"><thead><tr><th>Time</th><th>Items</th><th class="n">Total</th><th>Sold by</th></tr></thead><tbody>' + list.map(function(x){
+      return '<tr><td class="num">' + fmtTime(x.at) + '</td><td>' + x.items.map(function(i){ return esc(i.name) + ' × ' + fmtN(i.qty, i.qty % 1 ? 2 : 0); }).join(", ") + '</td><td class="n">' + money(x.total) + '</td><td data-nt>' + esc(sellerName(x)) + '</td></tr>'; }).join("") + '</tbody></table>' +
+      (sales.length > n ? '<div class="more-row"><button class="more-btn" data-act="team-more">Show more <span data-nt>(' + (sales.length - n) + ')</span></button></div>' : "") : '<div class="empty">No sales yet today.</div>') + '</div></section>';
 }
 
 /* Owner: everything that happened, who did it and when */
@@ -2162,11 +2186,11 @@ function openMore(){
     '<div class="more-grid">' + links + '</div>' +
     '<div class="sheet-sec"><label>' + T("Text size") + '</label>' + sizePicker() + '</div>' +
     '<div class="sheet-sec"><label>' + T("Language") + '</label>' + langPicker("pref-lang") + '</div>' +
-    (window.__spShowCode ? '<div class="sheet-sec"><button type="button" class="btn" data-act="shop-code">' + ic("key") + T("Shop code") + '</button></div>' : "") + '</div>';
+    (window.__spShowCode ? '<div class="sheet-sec toolbar"><button type="button" class="btn" data-act="shop-code">' + ic("key") + T("Shop code") + '</button>' + (isBoss() && window.__spSubscription ? '<button type="button" class="btn" data-act="subscription">' + ic("bolt") + T("Subscription") + '</button>' : "") + '</div>' : "") + '</div>';
   document.body.appendChild(o);
   o.addEventListener("click", function(e){ if (e.target.closest("a.more-link")) setTimeout(function(){ closeModal(false, true); }, 0); });
 }
-function railCode(){ return window.__spShowCode && isBoss() ? '<button type="button" class="btn sm rail-code" data-act="shop-code">' + ic("key") + T("Shop code") + '</button>' : ""; }
+function railCode(){ return window.__spShowCode && isBoss() ? '<button type="button" class="btn sm rail-code" data-act="shop-code">' + ic("key") + T("Shop code") + '</button>' + (window.__spSubscription ? '<button type="button" class="btn sm rail-code" data-act="subscription">' + ic("bolt") + T("Subscription") + '</button>' : "") : ""; }
 function homeRoute(){ return isWorker() ? "sell" : "overview"; }
 function noteNav(){ var r = route(); if (navStack[navStack.length - 1] !== r){ if (navStack.length > 1 && navStack[navStack.length - 2] === r) navStack.pop(); else navStack.push(r); if (navStack.length > 30) navStack = navStack.slice(-30); try { sessionStorage.setItem("shoppro-nav", JSON.stringify(navStack)); } catch(e){} } }
 function goBack(){ if (navStack.length > 1){ history.back(); } else { location.hash = "#" + homeRoute(); } }
@@ -2380,7 +2404,8 @@ function vSell(){
     '<div class="card-b flush tbl-wrap">' + (list.length ? '<table><thead><tr><th>Time</th><th>Items</th><th>Paid by</th><th class="n">Total</th>' + (isWorker() ? '<th>Sold by</th>' : '<th class="n">Profit</th><th>Sold by</th>') + '</tr></thead><tbody>' +
       list.map(function(s){ var o = owedOf(s);
         return '<tr><td class="num">' + fmtTime(s.at) + '</td><td>' + s.items.map(function(i){ return esc(i.name) + ' × ' + fmtN(i.qty, 0); }).join(", ") + (s.customer ? '<div class="small">' + esc(s.customer) + '</div>' : "") + '</td><td>' + (o > 0 ? '<span class="pill warn">Owes ' + money(o) + '</span>' : '<span class="pill">' + methodName(s.method) + '</span>') + '</td><td class="n">' + money(s.total) + '</td>' + (isWorker() ? '<td>' + esc(sellerName(s)) + '<div class="row-actions"><button class="btn sm" data-act="rc-open" data-id="' + s.id + '">Receipt</button></div></td>' : '<td class="n">' + money(netOf(s) - costOf(s)) + '</td><td><div class="small">' + esc(sellerName(s)) + '</div><div class="row-actions"><button class="btn sm" data-act="rc-open" data-id="' + s.id + '">Receipt</button><button class="btn sm danger" data-act="sale-void" data-id="' + s.id + '">Cancel</button></div></td>') + '</tr>';
-      }).join("") + '</tbody></table>' : '<div class="empty">No sales recorded ' + (ui.saleDay === "today" ? "today" : "yesterday") + '.</div>') + '</div></section>';
+      }).join("") + '</tbody></table>' : '<div class="empty">No sales recorded ' + (ui.saleDay === "today" ? "today" : "yesterday") + '.</div>') + '</div></section>' +
+    (isWorker() && meStaff() ? teamToday(range("today"), meStaff(), true) : "");
 }
 function sellerName(s){ if (!s.st) return ""; if (s.st === "owner") return state.settings.owner || "Owner"; var w = staffBy(s.st); return (w && w.name) || s.stn || ""; }
 function drawProducts(){
@@ -3896,6 +3921,8 @@ document.addEventListener("click", function(ev){
     case "expense-del": closeModal(); var ed = state.expenses.filter(function(x){ return x.id === id; })[0]; if (!ed) return;
       confirmDelete("Delete this expense?", ed.category + " · " + plainMoney(ed.amount) + " · " + fmtDate(ed.at), "Delete permanently", function(){ state.expenses = state.expenses.filter(function(x){ return x.id !== id; }); toast("Expense deleted"); logIt("Deleted an expense: " + ed.category + " · " + plainMoney(ed.amount)); }); return;
     case "debt-pay": debtPayForm(t.getAttribute("data-name")); return;
+    case "team-more": ui.teamN = (ui.teamN || 15) + 30; render(); return;
+    case "subscription": ev.preventDefault(); closeModal(false, true); if (window.__spSubscription) window.__spSubscription(); return;
     case "rep-more": ui.repN = (ui.repN || 30) + 50; render(); return;
     case "shift-more": ui.shiftN = (ui.shiftN || 30) + 50; render(); return;
     case "dash-custom": ev.preventDefault(); openDashSheet(); return;

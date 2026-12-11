@@ -2,17 +2,83 @@ rules_version = '2';
 // ShopPro data rules.
 // Each shop lives under tenants/<shop code>. Only devices that know the code can read or write it.
 // Nobody can list all shops.
+//
+// Subscriptions:
+//  - licenses/<shop code> { until } says how long a shop may use ShopPro. Only the app's developer
+//    (an account listed in admins/<uid>) can write it, or a shop can redeem an unused activation code.
+//  - codes/<CODE> { days, used } are activation codes made by the developer.
+//  - A new shop gets a free trial (TRIAL_DAYS) counted from the server's clock, so changing the phone's
+//    date does not help.
+//  - Shops made before subscriptions existed are free until LEGACY_END.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function licPath(shop) { return /databases/$(database)/documents/licenses/$(shop); }
+    function trialOk(shop) {
+      let t = get(/databases/$(database)/documents/tenants/$(shop)).data;
+      return t.get('created', 0) is timestamp
+        ? request.time < t.created + duration.value(14, 'd')          // TRIAL_DAYS
+        : request.time < timestamp.date(2027, 2, 1);                   // LEGACY_END
+    }
+    function active(shop) {
+      return exists(licPath(shop)) ? get(licPath(shop)).data.until > request.time : trialOk(shop);
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;           // add the developer by hand in the Firebase console
+    }
+
     match /tenants/{shop} {
-      allow get: if request.auth != null;
-      allow create: if request.auth != null && shop.size() >= 10;
-      allow update: if request.auth != null;
+      allow get: if signedIn();
+      allow create: if signedIn() && shop.size() >= 10
+        && (shop.matches('LOGIN-.*') || request.resource.data.created == request.time);
+      allow update: if signedIn() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['created']);
       allow list, delete: if false;
 
       match /{sub}/{rest=**} {
-        allow read, write: if request.auth != null;
+        allow read, write: if signedIn() && (isAdmin() || active(shop));
       }
+    }
+
+    match /licenses/{shop} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow delete: if isAdmin();
+      // the developer can set anything; a shop can only add the days of an unused code it redeems in the same write
+      allow create, update: if isAdmin() || (
+        signedIn()
+        && request.resource.data.keys().hasOnly(['until', 'code', 'at', 'plan'])
+        && request.resource.data.code is string
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.used == ''
+        && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.used == shop
+        && request.resource.data.until is timestamp
+        && request.resource.data.until > request.time
+        && request.resource.data.until <=
+             ((resource != null && resource.data.until > request.time) ? resource.data.until : request.time)
+             + duration.value(get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.days + 1, 'd')
+      );
+    }
+
+    match /config/{doc} {
+      allow get: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list, create, delete: if isAdmin();
+      // a shop marks an unused code as used by itself, together with its licence
+      allow update: if isAdmin() || (
+        signedIn()
+        && resource.data.used == ''
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedAt'])
+        && request.resource.data.used is string && request.resource.data.used.size() >= 10
+        && request.resource.data.usedAt == request.time
+        && getAfter(licPath(request.resource.data.used)).data.code == code
+      );
     }
   }
 }
