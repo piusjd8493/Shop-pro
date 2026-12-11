@@ -101,6 +101,12 @@ for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-
   copyFileSync(join(fbDir, f), join(out, "vendor", f));
 }
 
+// Map library for the admin app's shop map.
+const lfDir = join(dirname(require.resolve("leaflet/package.json")), "dist");
+mkdirSync(join(out, "vendor", "leaflet", "images"), { recursive: true });
+for (const f of ["leaflet.js", "leaflet.css"]) copyFileSync(join(lfDir, f), join(out, "vendor", "leaflet", f));
+for (const f of readdirSync(join(lfDir, "images"))) copyFileSync(join(lfDir, "images", f), join(out, "vendor", "leaflet", "images", f));
+
 // Let GitHub Pages serve files as they are.
 writeFileSync(join(out, ".nojekyll"), "");
 

@@ -47,6 +47,11 @@
   .shop-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
   .shop-h b{font-size:16px}
   .shop-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.shop-a input{width:70px;padding:8px}.shop-a select{width:auto;padding:8px 10px}
+  .pick{display:inline-flex;margin:0 8px 0 0;vertical-align:middle}.pick input,.pick-all input{width:20px;height:20px;accent-color:var(--blue)}
+  .pick-all{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px;color:var(--ink)}
+  .shop.sel{border-color:var(--blue);background:#F5F8FF}
+  .bulk{position:sticky;top:120px;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#FFF4F4;border:1px solid #F3C2C2;border-radius:14px;padding:10px 12px;margin-top:10px}.bulk input{width:150px}.bulk b{flex:1 1 140px}
+  .owner-l{font-size:14.5px;margin:2px 0}.owner-l a{color:var(--blue);font-weight:700;text-decoration:none}
   .shop-x{background:#F7F8F6;border-radius:10px;padding:10px;display:none}
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{background:#F2F4F1;color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13px}.chips button.on{background:var(--blue);color:#fff}
   .conv{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:12px;min-height:420px}
@@ -66,6 +71,8 @@
   .back{display:none}
   @media (max-width:700px){.conv{grid-template-columns:1fr}.conv.open .conv-l{display:none}.conv:not(.open) .conv-r{display:none}.back{display:inline-block}nav.tabs{top:66px}}
 </style>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>#smap{height:62vh;min-height:320px;border-radius:14px;border:1px solid #e3e8f4;z-index:0}.nomap li{margin:4px 0}.mp b{display:block}.mp a{margin-right:8px}</style>
 </head>
 <body>
 <header><img class="lg" src="logo.svg" alt=""><div class="sp"><b>Tanza Admin</b><span id="hello">Subscriptions, payments and messages</span></div><img class="me-pic" id="me-pic" alt="" hidden><button class="sm sec" id="out" hidden>Sign out</button></header>
@@ -83,6 +90,8 @@
   <button data-tab="shops">Shops</button>
   <button data-tab="pays">Payments<span class="dot" id="d-pays" hidden></span></button>
   <button data-tab="msgs">Messages<span class="dot" id="d-msgs" hidden></span></button>
+  <button data-tab="owners">Owners</button>
+  <button data-tab="map">Map</button>
   <button data-tab="codes">Codes</button>
   <button data-tab="set">Settings</button>
 </nav>
@@ -118,6 +127,8 @@
         <button data-f="all" class="on">All</button><button data-f="pay">Waiting payment</button><button data-f="soon">Ending in 7 days</button><button data-f="ended">Ended</button><button data-f="trial">Free trial</button><button data-f="free">Free time</button><button data-f="paid">Paid</button><button data-f="multi">More than 1 shop</button>
       </div>
       <div class="msg" id="sh-msg"></div>
+      <label class="pick-all"><input type="checkbox" id="sel-all"> Select all shown</label>
+      <div class="bulk" id="bulk" hidden><b id="bulk-n"></b><input id="bulk-c" placeholder="Type DELETE"><button class="danger" id="bulk-del">Delete selected for good</button><button class="sec sm" id="bulk-x">Clear</button><div class="msg" id="bulk-msg" style="flex-basis:100%"></div></div>
       <div id="shops" class="shops"></div>
     </section>
     <section class="card">
@@ -151,6 +162,28 @@
         <div class="conv-l" id="conv-l"></div>
         <div class="conv-r" id="conv-r"><div class="msgs"><p class="muted" style="margin:auto">Pick a shop on the left.</p></div></div>
       </div>
+    </section>
+  </div>
+
+  <!-- MAP -->
+  <div class="tab" id="t-map">
+    <section class="card">
+      <h2>Where the shops are</h2>
+      <p class="muted">Each shop is put on the map by itself when the owner opens Tanza with location (GPS) on. Tap a pin to see the shop and call the owner.</p>
+      <div class="row"><div style="flex:1 1 auto"><b id="map-n"></b></div><div style="flex:0 0 auto"><button class="sec" id="map-fit">Show all</button></div></div>
+      <div id="smap"></div>
+      <div id="nomap"></div>
+    </section>
+  </div>
+
+  <!-- OWNERS -->
+  <div class="tab" id="t-owners">
+    <section class="card">
+      <h2>Shop owners</h2>
+      <p class="muted">Names and phone numbers come in by themselves when owners fill in their shop details in Tanza.</p>
+      <div class="row"><div style="flex:3 1 220px"><input id="oq" placeholder="Find a name, phone or place"></div><div style="flex:0 0 auto"><button class="sec" id="o-copy">Copy all numbers</button></div></div>
+      <div class="msg" id="o-msg"></div>
+      <div class="tw"><table><thead><tr><th>Owner</th><th>Phone</th><th>Shops</th><th>Place</th><th>Status</th><th></th></tr></thead><tbody id="owners"></tbody></table></div>
     </section>
   </div>
 
@@ -199,7 +232,13 @@
         <div><label for="c-d12">Discount for 1 year (%)</label><input id="c-d12" type="number" min="0" max="90" placeholder="e.g. 15"></div>
       </div>
       <p class="muted" id="c-eg"></p>
-      <label for="c-pay">How to pay (shown to customers)</label><textarea id="c-pay" rows="3" placeholder="e.g. M-Pesa Lipa Namba 123456, name TANZA. Then type the payment code from the SMS in the app."></textarea>
+      <h3>Where customers send the money</h3>
+      <div class="row">
+        <div><label for="c-pnet">Network or bank</label><input id="c-pnet" placeholder="e.g. M-Pesa, Tigo Pesa, Airtel Money"></div>
+        <div><label for="c-pno">Number (phone, Lipa Namba or account)</label><input id="c-pno" placeholder="e.g. 0712 345 678"></div>
+        <div><label for="c-pname">Name on the account</label><input id="c-pname" placeholder="e.g. PIUS J."></div>
+      </div>
+      <label for="c-pay">Extra note for customers (optional)</label><textarea id="c-pay" rows="2" placeholder="e.g. After paying, wait a few minutes for confirmation."></textarea>
     </section>
     <section class="card">
       <h2>Free days for new shops</h2>
@@ -214,6 +253,7 @@
   </div>
 </main>
 
+<script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
@@ -236,6 +276,7 @@
   function label(n, unit){ n = +n; return unit == 30 ? n + (n === 1 ? " month" : " months") : unit == 365 ? n + (n === 1 ? " year" : " years") : n + (n === 1 ? " day" : " days"); }
   function msg(id, t, ok){ var m = $(id); if (!m) return; m.textContent = t; m.className = "msg " + (ok ? "ok" : "err"); }
   function ms(x){ return x && x.toMillis ? x.toMillis() : (typeof x === "number" ? x : 0); }
+  function waNum(p){ var d = String(p || "").replace(/[^0-9]/g, ""); if (/^0\d{9}$/.test(d)) d = (SELLER.cc || "255") + d.slice(1); return d; }
   function digits(p){ return String(p || "").replace(/[^0-9]/g, ""); }
   function money(n, cur){ return (cur || "TSh") + " " + Math.round(+n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 
@@ -277,13 +318,16 @@
   /* ---------- tabs ---------- */
   var TAB = "home";
   function go(t, f){ TAB = t; document.querySelectorAll("#tabs button").forEach(function(b){ b.classList.toggle("on", b.dataset.tab === t); }); document.querySelectorAll(".tab").forEach(function(x){ x.classList.toggle("on", x.id === "t-" + t); });
-    if (f){ FILTER = f; paintChips(); drawShops(); } if (t === "msgs") drawConvs(); window.scrollTo(0, 0); }
+    if (f){ FILTER = f; paintChips(); drawShops(); } if (t === "msgs") drawConvs(); if (t === "map") drawMap(); window.scrollTo(0, 0); }
   $("tabs").addEventListener("click", function(ev){ var b = ev.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
   $("t-home").addEventListener("click", function(ev){ var d = ev.target.closest("[data-go]"); if (d) go(d.dataset.go, d.dataset.f || (d.dataset.go === "shops" ? "all" : null)); });
 
   async function loadAll(){ await Promise.all([loadShops(), loadCodes(), loadSettings()]); listenTenants(); }
 
   /* ---------- shops ---------- */
+  var SEL = {}, SHOWN = [];
+  function selIds(){ return Object.keys(SEL).filter(function(k){ return SEL[k] && rowOf(k); }); }
+  function paintBulk(){ var n = selIds().length, b = $("bulk"); b.hidden = !n; $("bulk-n").textContent = n + (n === 1 ? " shop selected" : " shops selected"); $("sel-all").checked = SHOWN.length > 0 && SHOWN.every(function(k){ return SEL[k]; }); }
   var SHOPS = [], SELLER = {}, TRIAL = 14, LEGACY = Date.UTC(2027, 1, 1), FILTER = "all", listed = true;
   function statusOf(r){
     var t = Date.now(), end, kind;
@@ -299,7 +343,7 @@
     listed = true;
     try {
       var ts = await db.collection("tenants").get();
-      ts.docs.forEach(function(d){ if (/^LOGIN-/.test(d.id)) return; var x = d.data() || {}; rows.push({id:d.id, created:ms(x.created), lic:lics[d.id], sup:x.sup || null, n:x.n || 0, nm:x.nm || ""}); });
+      ts.docs.forEach(function(d){ if (/^LOGIN-/.test(d.id)) return; var x = d.data() || {}; rows.push({id:d.id, created:ms(x.created), lic:lics[d.id], sup:x.sup || null, n:x.n || 0, nm:x.nm || "", ph:x.oph || x.ph || "", own:x.own || "", pl:x.pl || ""}); });
     } catch(e){ listed = false; Object.keys(lics).forEach(function(id){ rows.push({id:id, created:0, lic:lics[id]}); }); }
     await Promise.all(rows.map(loadDetails));
     rows.forEach(function(r){ r.st = statusOf(r); });
@@ -312,7 +356,7 @@
       s.docs.forEach(function(d){ var x = d.data() || {}; if (x.deleted) return; var st = x.settings || {};
         r.list.push({sid:d.id, name:st.shopName || "Shop", place:[st.location, st.city].filter(Boolean).join(", "), geo:st.geo || null, phone:st.phone || ""});
         if (!r.owner && st.owner) r.owner = st.owner; if (!r.phone && st.phone) r.phone = st.phone; });
-      r.name = r.list.map(function(x){ return x.name; }).join(" · ") || r.nm || ""; r.n = r.list.length;
+      r.name = r.list.map(function(x){ return x.name; }).join(" · ") || r.nm || ""; r.n = r.list.length; if (!r.phone) r.phone = r.ph || ""; if (!r.owner) r.owner = r.own || "";
     } catch(e){ r.list = r.list || []; }
   }
   function drawAll(){
@@ -325,7 +369,7 @@
     var pl = {}; SHOPS.forEach(function(r){ (r.list || []).forEach(function(s){ var k = (s.place || "").split(",").pop().trim() || "Place not set"; pl[k] = (pl[k] || 0) + 1; }); });
     var keys = Object.keys(pl).sort(function(a, b){ return pl[b] - pl[a]; });
     $("places").innerHTML = keys.length ? keys.map(function(k){ return '<span>' + esc(k) + ' · <b>' + pl[k] + '</b></span>'; }).join("") : '<span class="muted">No shops yet.</span>';
-    drawShops(); drawPays(); drawConvs(); badges();
+    drawShops(); drawPays(); drawConvs(); drawOwners(); drawMap(); badges();
   }
   function paintChips(){ document.querySelectorAll("#chips button").forEach(function(b){ b.classList.toggle("on", b.dataset.f === FILTER); }); }
   $("chips").addEventListener("click", function(ev){ var b = ev.target.closest("[data-f]"); if (!b) return; FILTER = b.dataset.f; paintChips(); drawShops(); });
@@ -338,7 +382,9 @@
       if (q && !(hay.includes(q) || (qc.length >= 3 && r.id.includes(qc)))) return false;
       var s = r.st; return f === "all" || (f === "soon" && s.on && s.left <= 7) || (f === "ended" && !s.on) || (f === "trial" && s.kind === "trial") || (f === "paid" && s.kind === "paid") || (f === "free" && (s.kind === "free" || s.kind === "legacy")) || (f === "pay" && pendingPay(r)) || (f === "multi" && (r.n || 0) > 1);
     }).sort(function(a, b){ return (pendingPay(b) ? 1 : 0) - (pendingPay(a) ? 1 : 0) || a.st.end - b.st.end; });
+    SHOWN = list.map(function(r){ return r.id; });
     $("shops").innerHTML = list.length ? list.map(shopHTML).join("") : '<p class="muted">No shops match.</p>';
+    paintBulk();
   }
   function shopHTML(r){
     var s = r.st, pill = !s.on ? '<span class="pill bad">Ended ' + day(s.end) + '</span>' : '<span class="pill ' + (s.left <= 7 ? "warn" : "good") + '">' + s.left + (s.left === 1 ? " day" : " days") + ' left</span>';
@@ -346,14 +392,15 @@
     var n = r.n || (r.list ? r.list.length : 0);
     var shopsL = (r.list || []).map(function(x){ var m = mapLink(x); return '<div class="muted">🏪 ' + esc(x.name) + (x.place ? " · " + esc(x.place) : "") + (m ? ' · <a href="' + m + '" target="_blank" rel="noopener">Map</a>' : "") + '</div>'; }).join("");
     var ph = r.phone;
-    return '<div class="shop" id="sh-' + r.id + '"><div class="shop-h"><div><b>' + esc(r.name || "Shop not set up yet") + '</b> ' + (n > 1 ? '<span class="pill">' + n + ' shops</span>' : "") + (pendingPay(r) ? ' <span class="pill warn">Payment waiting</span>' : "") +
-      '<div class="muted">' + (r.owner ? esc(r.owner) + " · " : "") + '<span class="code">' + pretty(r.id) + '</span>' + (ph ? " · " + esc(ph) : "") + '</div>' + shopsL + '</div>' +
+    return '<div class="shop' + (SEL[r.id] ? " sel" : "") + '" id="sh-' + r.id + '"><div class="shop-h"><div><label class="pick"><input type="checkbox" data-sel="' + r.id + '"' + (SEL[r.id] ? " checked" : "") + ' aria-label="Select"></label><b>' + esc(r.name || "Shop not set up yet") + '</b> ' + (n > 1 ? '<span class="pill">' + n + ' shops</span>' : "") + (pendingPay(r) ? ' <span class="pill warn">Payment waiting</span>' : "") +
+      '<div class="owner-l">👤 <b>' + esc(r.owner || "Owner name not added yet") + '</b>' + (ph ? ' · 📞 <a href="tel:' + esc(ph) + '">' + esc(ph) + '</a>' : ' · <span class="muted">no phone yet</span>') + '</div>' +
+      '<div class="muted"><span class="code">' + pretty(r.id) + '</span></div>' + shopsL + '</div>' +
       '<div style="text-align:right">' + pill + '<div class="muted">' + kind + (s.on ? " · until " + day(s.end) : "") + '</div></div></div>' +
       '<div class="shop-a"><input type="number" min="1" value="1" data-n="' + r.id + '" aria-label="How many"><select data-u="' + r.id + '"><option value="1">Days</option><option value="30" selected>Months</option><option value="365">Years</option></select>' +
       '<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:600"><input type="checkbox" data-free="' + r.id + '" style="width:auto"> Free</label>' +
       '<button class="sm" data-act="add" data-id="' + r.id + '">Add</button><button class="sm sec" data-act="sub" data-id="' + r.id + '">Remove</button><button class="sm sec" data-act="set" data-id="' + r.id + '">Set</button>' +
       '<button class="sm sec" data-act="code" data-id="' + r.id + '">Code</button><button class="sm sec" data-act="chat" data-id="' + r.id + '">Message</button>' +
-      (ph ? '<a class="btnl" href="tel:' + esc(ph) + '">Call</a><a class="btnl" href="https://wa.me/' + digits(ph) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+      (ph ? '<a class="btnl" href="tel:' + esc(ph) + '">Call</a><a class="btnl" href="sms:' + esc(ph) + '">SMS</a><a class="btnl" href="https://wa.me/' + waNum(ph) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
       '<button class="sm danger" data-act="stop" data-id="' + r.id + '">Stop</button><button class="sm danger" data-act="more" data-id="' + r.id + '">Delete…</button></div>' +
       '<div class="shop-x" id="sx-' + r.id + '"></div></div>';
   }
@@ -419,7 +466,7 @@
         var x = d.data() || {}, r = rowOf(d.id);
         if (ch.type === "removed"){ SHOPS = SHOPS.filter(function(y){ return y.id !== d.id; }); return; }
         if (!r){ r = {id:d.id, created:ms(x.created), lic:null, list:[], n:x.n || 0}; SHOPS.push(r); loadDetails(r).then(function(){ r.st = statusOf(r); drawAll(); }); }
-        var old = r.sup && ms(r.sup.at); r.sup = x.sup || null; if (x.nm && !r.name){ r.nm = x.nm; r.name = x.nm; } r.n = Math.max(r.n || 0, x.n || 0); r.st = statusOf(r);
+        var old = r.sup && ms(r.sup.at); r.sup = x.sup || null; if ((x.oph || x.ph) && !r.phone) r.phone = x.oph || x.ph; if (x.own && !r.owner) r.owner = x.own; if (x.nm && !r.name){ r.nm = x.nm; r.name = x.nm; } r.n = Math.max(r.n || 0, x.n || 0); r.st = statusOf(r);
         if (!firstLive && r.sup && r.sup.unread && ms(r.sup.at) > (old || 0)) fresh.push(r);
       });
       firstLive = false; drawAll();
@@ -432,6 +479,42 @@
     $("s-pays").textContent = pays; $("s-msgs").textContent = un;
     $("d-pays").hidden = !pays; $("d-pays").textContent = pays; $("d-msgs").hidden = !un; $("d-msgs").textContent = un;
   }
+
+  /* ---------- owners: contacts ---------- */
+  function drawOwners(){
+    var q = ($("oq").value || "").trim().toLowerCase();
+    var list = SHOPS.filter(function(r){ var hay = [r.owner, r.phone, r.name, r.pl].concat((r.list || []).map(function(s){ return s.place; })).join(" ").toLowerCase(); return !q || hay.includes(q); })
+      .sort(function(a, b){ return (a.owner || "~").localeCompare(b.owner || "~"); });
+    $("owners").innerHTML = list.length ? list.map(function(r){ var ph = r.phone, place = r.pl || ((r.list || [])[0] || {}).place || "";
+      return '<tr><td><b>' + esc(r.owner || "–") + '</b><div class="muted">' + esc(r.name || pretty(r.id)) + '</div></td><td>' + (ph ? '<a href="tel:' + esc(ph) + '">' + esc(ph) + '</a>' : '<span class="muted">–</span>') + '</td><td>' + (r.n || (r.list || []).length || 1) + '</td><td>' + esc(place) + '</td><td>' + (r.st.on ? '<span class="pill ' + (r.st.left <= 7 ? "warn" : "good") + '">' + r.st.left + ' days</span>' : '<span class="pill bad">Ended</span>') + '</td>' +
+        '<td style="white-space:nowrap">' + (ph ? '<a class="btnl" href="tel:' + esc(ph) + '">Call</a> <a class="btnl" href="sms:' + esc(ph) + '">SMS</a> <a class="btnl" href="https://wa.me/' + waNum(ph) + '" target="_blank" rel="noopener">WhatsApp</a> ' : "") + '<button class="sm sec" data-act="chat" data-id="' + r.id + '">In app</button></td></tr>'; }).join("") : '<tr><td colspan="6" class="muted">No owners yet.</td></tr>';
+  }
+  /* ---------- map ---------- */
+  var MAP = null, MAPL = null;
+  function mapPins(){ var out = []; SHOPS.forEach(function(r){ (r.list || []).forEach(function(sh){ if (sh.geo && isFinite(sh.geo.lat) && isFinite(sh.geo.lng)) out.push({r:r, sh:sh}); }); }); return out; }
+  function drawMap(){
+    if (TAB !== "map") return;
+    var pins = mapPins(), none = [];
+    SHOPS.forEach(function(r){ (r.list || []).forEach(function(sh){ if (!sh.geo) none.push({r:r, sh:sh}); }); });
+    $("map-n").textContent = pins.length + (pins.length === 1 ? " shop on the map" : " shops on the map");
+    $("nomap").innerHTML = none.length ? '<h3 style="margin:14px 0 4px">Not on the map yet (' + none.length + ')</h3><p class="muted" style="margin:0 0 6px">These owners have not opened Tanza with location on yet. You can still look up the place they wrote.</p><ul class="nomap">' + none.map(function(x){ var q = [x.sh.name, x.sh.place].filter(Boolean).join(", ");
+      return '<li><b>' + esc(x.sh.name) + '</b>' + (x.sh.place ? ' · ' + esc(x.sh.place) + ' · <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Search map</a>' : ' · <span class="muted">no place written</span>') + (x.r.phone ? ' · <a href="tel:' + esc(x.r.phone) + '">Call ' + esc(x.r.owner || "owner") + '</a>' : "") + '</li>'; }).join("") + '</ul>' : "";
+    if (!window.L){ $("smap").innerHTML = '<p class="muted" style="padding:16px">The map could not load. Check the internet and open this tab again.</p>'; return; }
+    if (!MAP){ MAP = L.map("smap", {zoomControl:true}).setView([-6.37, 34.89], 5);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap"}).addTo(MAP); MAPL = L.layerGroup().addTo(MAP); }
+    setTimeout(function(){ MAP.invalidateSize(); }, 50);
+    MAPL.clearLayers();
+    var b = [];
+    pins.forEach(function(x){ var g = x.sh.geo, r = x.r, ph = x.sh.phone || r.phone, ok = r.st && r.st.on;
+      var m = L.circleMarker([g.lat, g.lng], {radius:9, weight:2, color:"#fff", fillColor:ok ? (r.st.left <= 7 ? "#e8a33d" : "#1f9d55") : "#d64545", fillOpacity:1});
+      m.bindPopup('<div class="mp"><b>' + esc(x.sh.name) + '</b>' + esc(r.owner || "") + (x.sh.place ? '<br>' + esc(x.sh.place) : "") + '<br>' + (ok ? r.st.left + " days left" : "Time ended") + '<br>' + (ph ? '<a href="tel:' + esc(ph) + '">Call</a><a href="sms:' + esc(ph) + '">SMS</a><a href="https://wa.me/' + waNum(ph) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + '<a href="https://www.google.com/maps/dir/?api=1&destination=' + g.lat + ',' + g.lng + '" target="_blank" rel="noopener">Directions</a></div>');
+      m.addTo(MAPL); b.push([g.lat, g.lng]); });
+    if (b.length && !drawMap.fitted){ drawMap.fitted = true; MAP.fitBounds(b, {padding:[30, 30], maxZoom:14}); }
+  }
+  $("map-fit").addEventListener("click", function(){ var b = mapPins().map(function(x){ return [x.sh.geo.lat, x.sh.geo.lng]; }); if (MAP && b.length) MAP.fitBounds(b, {padding:[30, 30], maxZoom:14}); });
+
+  $("oq").addEventListener("input", drawOwners);
+  $("o-copy").addEventListener("click", function(){ var nums = SHOPS.map(function(r){ return r.phone; }).filter(Boolean); navigator.clipboard.writeText(nums.join(", ")).then(function(){ msg("o-msg", nums.length + " numbers copied. Paste them into your SMS or WhatsApp app.", true); }, function(){ msg("o-msg", nums.join(", "), true); }); });
 
   /* ---------- payments ---------- */
   var PAYS = [];
@@ -479,7 +562,7 @@
   function openConv(id){
     OPEN = id; go("msgs"); $("conv").classList.add("open"); drawConvs();
     var r = rowOf(id) || {id:id};
-    $("conv-r").innerHTML = '<div class="conv-h"><button class="sm sec back" data-act="back">‹</button><b>' + esc(r.name || pretty(id)) + '</b>' + (r.phone ? '<a class="btnl" href="tel:' + esc(r.phone) + '">Call</a><a class="btnl" href="https://wa.me/' + digits(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" href="sms:' + esc(r.phone) + '">SMS</a>' : "") + '</div><div class="msgs" id="msgs"></div><div class="send"><textarea id="rep" rows="2" placeholder="Reply…"></textarea><button data-act="reply" data-id="' + id + '">Send</button></div>';
+    $("conv-r").innerHTML = '<div class="conv-h"><button class="sm sec back" data-act="back">‹</button><b>' + esc(r.name || pretty(id)) + '</b>' + (r.phone ? '<a class="btnl" href="tel:' + esc(r.phone) + '">Call</a><a class="btnl" href="https://wa.me/' + waNum(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" href="sms:' + esc(r.phone) + '">SMS</a>' : "") + '</div><div class="msgs" id="msgs"></div><div class="send"><textarea id="rep" rows="2" placeholder="Reply…"></textarea><button data-act="reply" data-id="' + id + '">Send</button></div>';
     if (convUnsub) convUnsub();
     convUnsub = db.collection("tenants/" + id + "/support").orderBy("at").limitToLast(100).onSnapshot(function(s){
       var box = $("msgs"); if (!box || OPEN !== id) return;
@@ -539,7 +622,7 @@
     try { var d = await db.doc("config/seller").get(); SELLER = d.exists ? d.data() : {}; } catch(e){ SELLER = {}; }
     var c = SELLER;
     $("c-name").value = c.name || ""; $("c-phone").value = c.phone || ""; $("c-email").value = c.email || ""; $("c-place").value = c.place || ""; $("c-note").value = c.note || "";
-    $("c-cur").value = c.cur || "TSh"; $("c-p1").value = c.price1 || ""; $("c-px").value = c.priceX == null ? "" : c.priceX; $("c-d6").value = c.disc6 || ""; $("c-d12").value = c.disc12 || ""; $("c-pay").value = c.pay || "";
+    $("c-cur").value = c.cur || "TSh"; $("c-p1").value = c.price1 || ""; $("c-px").value = c.priceX == null ? "" : c.priceX; $("c-d6").value = c.disc6 || ""; $("c-d12").value = c.disc12 || ""; $("c-pay").value = c.pay || ""; $("c-pnet").value = c.payNet || ""; $("c-pno").value = c.payNo || ""; $("c-pname").value = c.payName || "";
     TRIAL = typeof c.trialDays === "number" ? c.trialDays : 14; $("c-trial").value = TRIAL;
     PIC = c.photo || ""; paintPic(); priceEg();
     try { var p = await db.doc("config/private").get(); $("c-priv").value = p.exists ? (p.data().notes || "") : ""; } catch(e){}
@@ -558,7 +641,7 @@
   $("c-go").addEventListener("click", async function(){
     var trial = Math.max(0, Math.min(365, Math.round(+$("c-trial").value || 0)));
     var body = {name:$("c-name").value.trim(), phone:$("c-phone").value.trim(), email:$("c-email").value.trim(), place:$("c-place").value.trim(), note:$("c-note").value.trim(), photo:PIC,
-      cur:$("c-cur").value.trim() || "TSh", price1:numOrNull($("c-p1").value) || 0, priceX:numOrNull($("c-px").value), disc6:numOrNull($("c-d6").value) || 0, disc12:numOrNull($("c-d12").value) || 0, pay:$("c-pay").value.trim(), trialDays:trial};
+      cur:$("c-cur").value.trim() || "TSh", price1:numOrNull($("c-p1").value) || 0, priceX:numOrNull($("c-px").value), disc6:numOrNull($("c-d6").value) || 0, disc12:numOrNull($("c-d12").value) || 0, pay:$("c-pay").value.trim(), payNet:$("c-pnet").value.trim(), payNo:$("c-pno").value.trim(), payName:$("c-pname").value.trim(), trialDays:trial};
     this.disabled = true;
     try { await db.doc("config/seller").set(body); await db.doc("config/private").set({notes:$("c-priv").value}); SELLER = body; TRIAL = trial; SHOPS.forEach(function(r){ r.st = statusOf(r); }); drawAll(); paintPic(); msg("c-msg", "Saved.", true); }
     catch(e){ msg("c-msg", "Could not save: " + (e.message || e)); }
@@ -566,6 +649,21 @@
   });
 
   /* ---------- buttons ---------- */
+  $("shops").addEventListener("change", function(ev){ var c = ev.target.closest("[data-sel]"); if (!c) return; SEL[c.dataset.sel] = c.checked; var card = $("sh-" + c.dataset.sel); if (card) card.classList.toggle("sel", c.checked); paintBulk(); });
+  $("sel-all").addEventListener("change", function(){ var on = this.checked; SHOWN.forEach(function(k){ SEL[k] = on; }); drawShops(); });
+  $("bulk-x").addEventListener("click", function(){ SEL = {}; drawShops(); });
+  $("bulk-del").addEventListener("click", async function(){
+    var ids = selIds(); if (!ids.length) return;
+    if ($("bulk-c").value.trim().toUpperCase() !== "DELETE") return msg("bulk-msg", "Type DELETE first. This removes the shops and all their data for good.");
+    if (!confirm("Delete " + ids.length + (ids.length === 1 ? " shop" : " shops") + " and all their data for good?")) return;
+    this.disabled = true; var done = 0, fail = 0;
+    for (var i = 0; i < ids.length; i++){
+      msg("bulk-msg", "Deleting " + (i + 1) + " of " + ids.length + ": " + nameOf(ids[i]) + "…", true);
+      try { await deleteAccount(ids[i]); SHOPS = SHOPS.filter(function(r){ return r.id !== ids[i]; }); delete SEL[ids[i]]; done++; } catch(e){ fail++; }
+    }
+    this.disabled = false; $("bulk-c").value = "";
+    drawAll(); msg("sh-msg", done + (done === 1 ? " shop deleted." : " shops deleted.") + (fail ? " " + fail + " could not be deleted. If it says permission, publish the new rules in Firebase." : ""), !fail);
+  });
   $("q").addEventListener("input", drawShops); $("reload").addEventListener("click", function(){ loadShops(); loadCodes(); });
   document.addEventListener("click", async function(ev){
     var b = ev.target.closest("button"); if (!b) return;
@@ -583,7 +681,7 @@
       b.disabled = true;
       try { await db.doc("codes/" + c).set({days:L2.days, label:L2.label, note:(r2 && r2.name ? r2.name : "") + " (" + pretty(id) + ")", used:"", at:FV.serverTimestamp()});
         var text = "Tanza code for " + (r2 && r2.name ? r2.name : "your shop") + ": " + pretty(c) + " (" + L2.label + ")";
-        box.style.display = "block"; box.innerHTML = '<span class="code" style="font-size:18px">' + pretty(c) + '</span> <span class="muted">' + esc(L2.label) + '</span> <button class="sm sec" data-copytext="' + esc(text) + '">Copy</button>' + (r2 && r2.phone ? ' <a class="btnl" href="https://wa.me/' + digits(r2.phone) + '?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' : "") + ' <button class="sm sec" data-sendcode="' + id + '" data-text="' + esc(text) + '">Send in app</button>';
+        box.style.display = "block"; box.innerHTML = '<span class="code" style="font-size:18px">' + pretty(c) + '</span> <span class="muted">' + esc(L2.label) + '</span> <button class="sm sec" data-copytext="' + esc(text) + '">Copy</button>' + (r2 && r2.phone ? ' <a class="btnl" href="https://wa.me/' + waNum(r2.phone) + '?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' : "") + ' <button class="sm sec" data-sendcode="' + id + '" data-text="' + esc(text) + '">Send in app</button>';
         loadCodes(); } catch(e){ alert("Could not make the code: " + (e.message || e)); }
       b.disabled = false; }
     if (b.dataset.sendcode){ b.disabled = true; try { await db.collection("tenants/" + b.dataset.sendcode + "/support").add({at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:b.dataset.text + ". Open Help and payments › Pay › I have an activation code."}); await db.doc("tenants/" + b.dataset.sendcode).set({sup:{at:FV.serverTimestamp(), last:"You sent a code", unread:false}}, {merge:true}); b.textContent = "Sent"; } catch(e){ b.disabled = false; alert("Not sent"); } }

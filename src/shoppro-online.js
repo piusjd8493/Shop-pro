@@ -221,73 +221,82 @@
     ".sp-err{color:#c0262d;font-size:14px;min-height:18px}.sp-logo{width:56px;height:56px}" +
     ".sp-code{font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;background:#eef2fb;border-radius:12px;padding:12px;margin:8px 0;color:#14307F;user-select:all}" +
     ".sp-chip{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:20px;background:#14307F;color:#fff;font-size:12px;padding:6px 10px;opacity:.75;cursor:pointer}" +
-    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-seller{margin-top:12px;padding:12px;border-radius:12px;background:#EEF2FB;font-size:14px;line-height:1.5}.sp-seller a{color:#1E3FA8;font-weight:600}.sp-lic-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9000;background:#FFF4E5;color:#6B3A00;border:1px solid #F4C07A;border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;font:14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:calc(100% - 16px)}.sp-lic-bar button{border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;background:#F26B1D;color:#fff}.sp-lic-bar button[data-a=x]{background:none;color:#6B3A00;padding:2px 6px;font-size:18px}.sp-lbl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#4a5670}.sp-dl{display:block;text-align:center;margin-top:14px;color:#1E3FA8;font-weight:600;font-size:14px}.sp-row .sp-btn{flex:1}" + ".sp-sup{max-width:480px;max-height:94vh;overflow:auto;padding:20px 18px}.sp-sup-h{display:flex;gap:12px;align-items:center}.sp-sup-h .sp-logo{width:44px;height:44px}.sp-sup-h h1{font-size:19px;margin:0}.sp-sup-st{font-size:13px;color:#4a5670}" + ".sp-sup-who{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;background:#F7F8FB}.sp-sup-who img{width:42px;height:42px;border-radius:50%;object-fit:cover}.sp-sup-who b{display:block;font-size:15px}.sp-sup-who small{display:block;color:#4a5670;font-size:12.5px}.sp-sup-c{display:flex;gap:8px;margin:12px 0 4px}.sp-sup-b{flex:1;text-align:center;padding:10px 6px;border-radius:12px;background:#EEF2FB;color:#14307F;font-weight:700;text-decoration:none;font-size:14px}" + ".sp-tabs{display:flex;gap:6px;margin:12px 0 8px;background:#EEF2FB;border-radius:12px;padding:4px}.sp-tabs button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:700;color:#4a5670;cursor:pointer;font-size:15px}.sp-tabs button.on{background:#fff;color:#14307F;box-shadow:0 1px 4px rgba(0,0,0,.1)}" + ".sp-msgs{max-height:42vh;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px 2px}.sp-m{max-width:84%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;background:#EEF2FB;align-self:flex-start}.sp-m.me{background:#1E3FA8;color:#fff;align-self:flex-end}.sp-m small{display:block;opacity:.7;font-size:11px;margin-top:3px}.sp-empty{font-size:14px;color:#4a5670;text-align:center}" + ".sp-send{display:flex;gap:8px;align-items:flex-end}.sp-send textarea{flex:1;font:inherit;font-size:15px;padding:10px;border:2px solid #c9d3ea;border-radius:12px;resize:none}.sp-send .sp-btn{width:auto;margin:0;padding:12px 16px}" + ".sp-sel,.sp-in2{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px;border:2px solid #c9d3ea;border-radius:12px;background:#fff}";
+    "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-seller{margin-top:12px;padding:12px;border-radius:12px;background:#EEF2FB;font-size:14px;line-height:1.5}.sp-seller a{color:#1E3FA8;font-weight:600}.sp-lic-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9000;background:#FFF4E5;color:#6B3A00;border:1px solid #F4C07A;border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;font:14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:calc(100% - 16px)}.sp-lic-bar button{border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;background:#F26B1D;color:#fff}.sp-lic-bar button[data-a=x]{background:none;color:#6B3A00;padding:2px 6px;font-size:18px}.sp-lbl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#4a5670}.sp-dl{display:block;text-align:center;margin-top:14px;color:#1E3FA8;font-weight:600;font-size:14px}.sp-row .sp-btn{flex:1}" + ".sp-sup{max-width:480px;max-height:94vh;overflow:auto;padding:20px 18px}.sp-sup-h{display:flex;gap:12px;align-items:center}.sp-sup-h .sp-logo{width:44px;height:44px}.sp-sup-h h1{font-size:19px;margin:0}.sp-sup-st{font-size:13px;color:#4a5670}" + ".sp-sup-who{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;background:#F7F8FB}.sp-sup-who img{width:42px;height:42px;border-radius:50%;object-fit:cover}.sp-sup-who b{display:block;font-size:15px}.sp-sup-who small{display:block;color:#4a5670;font-size:12.5px}.sp-sup-c{display:flex;gap:8px;margin:12px 0 4px}.sp-sup-b{flex:1;text-align:center;padding:10px 6px;border-radius:12px;background:#EEF2FB;color:#14307F;font-weight:700;text-decoration:none;font-size:14px}" + ".sp-tabs{display:flex;gap:6px;margin:12px 0 8px;background:#EEF2FB;border-radius:12px;padding:4px}.sp-tabs button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:700;color:#4a5670;cursor:pointer;font-size:15px}.sp-tabs button.on{background:#fff;color:#14307F;box-shadow:0 1px 4px rgba(0,0,0,.1)}" + ".sp-msgs{max-height:42vh;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px 2px}.sp-m{max-width:84%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;background:#EEF2FB;align-self:flex-start}.sp-m.me{background:#1E3FA8;color:#fff;align-self:flex-end}.sp-m small{display:block;opacity:.7;font-size:11px;margin-top:3px}.sp-empty{font-size:14px;color:#4a5670;text-align:center}" + ".sp-send{display:flex;gap:8px;align-items:flex-end}.sp-send textarea{flex:1;font:inherit;font-size:15px;padding:10px;border:2px solid #c9d3ea;border-radius:12px;resize:none}.sp-send .sp-btn{width:auto;margin:0;padding:12px 16px}" + ".sp-lang{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:-8px -6px 0 0}.sp-lang select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #c9d3ea;border-radius:10px;background:#fff;color:#14203a}.sp-big{font-size:18px;padding:16px}.sp-link{background:none;color:#4a5670;padding:10px;margin:2px 0}.sp-more{margin:10px 0 4px}.sp-more summary{cursor:pointer;color:#1E3FA8;font-weight:600;font-size:14px;padding:6px 0}.sp-more .sp-in{margin-top:6px}" + ".sp-step{border:1px solid #dfe5f2;border-radius:14px;padding:12px 12px 10px;margin:10px 0}.sp-step h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px;color:#14203a}.sp-step h3 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#1E3FA8;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}" + ".sp-plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sp-plan{border:2px solid #dfe5f2;border-radius:12px;padding:10px;text-align:left;background:#fff;cursor:pointer;font:inherit;color:#14203a}.sp-plan b{display:block;font-size:15px}.sp-plan span{display:block;font-size:17px;font-weight:800;color:#1E3FA8;margin-top:2px}.sp-plan small{display:block;color:#157a3d;font-size:12px;font-weight:700}.sp-plan.on{border-color:#F26A0F;background:#FFF6EF;box-shadow:0 0 0 3px rgba(242,106,15,.15)}" + ".sp-payto{background:#F7F8FB;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}.sp-amt{font-size:22px;font-weight:800;color:#14203a}.sp-num{display:flex;align-items:center;gap:8px;margin-top:6px}.sp-num b{font-size:20px;letter-spacing:1px}.sp-num button{border:0;border-radius:10px;background:#EEF2FB;color:#14307F;font-weight:700;padding:6px 10px;cursor:pointer}" + ".sp-wait{background:#FFF7E6;border:1px solid #F4C07A;border-radius:14px;padding:14px;text-align:center}.sp-wait b{display:block;font-size:16px;margin-bottom:4px}.sp-ok{background:#E8F6EE;border-color:#9fd8b5}" + ".sp-sel,.sp-in2{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px;border:2px solid #c9d3ea;border-radius:12px;background:#fff}";
   function addCss() { if (document.getElementById("sp-css")) return; var s = document.createElement("style"); s.id = "sp-css"; s.textContent = CSS; document.head.appendChild(s); }
   var LOGO = '<img class="sp-logo" src="logo.svg" alt="">';
 
   function isWeb() { return /^https?:/.test(location.protocol) && !window.Capacitor && !/Electron/i.test(navigator.userAgent); }
+  var LANG_LIST = [["en", "English"], ["sw", "Kiswahili"], ["fr", "Français"], ["pt", "Português"], ["es", "Español"], ["ar", "العربية"], ["zh", "中文"], ["hi", "हिन्दी"], ["de", "Deutsch"], ["rw", "Kinyarwanda"]];
+  function curLang() { try { return (JSON.parse(localStorage.getItem("duka-prefs") || "{}") || {}).lang || "en"; } catch (e) { return "en"; } }
+  function langSel() { var c = curLang(); return '<div class="sp-lang"><span aria-hidden="true">🌐</span><select data-lang aria-label="Language">' + LANG_LIST.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === c ? " selected" : "") + '>' + l[1] + '</option>'; }).join("") + '</select></div>'; }
+  function pickLang(l, again) { try { if (window.__spSetLang) window.__spSetLang(l); else { var p = JSON.parse(localStorage.getItem("duka-prefs") || "{}") || {}; p.lang = l; localStorage.setItem("duka-prefs", JSON.stringify(p)); } } catch (e) {} setTimeout(again, 60); setTimeout(again, 900); }
   function showSetup(fromLink, done) {
     addCss();
     var ov = document.createElement("div"); ov.className = "sp-ov"; document.body.appendChild(ov);
+    var cur = null;
     function screenStart() {
-      ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Welcome to ShopPro</h1><p>Karibu! Log in if you already have a username and password, or sign up to create a new shop.</p>' +
-        '<button class="sp-btn sp-pri" data-a="login">Log in<br><small style="font-weight:400">Ingia kwa jina na nenosiri</small></button>' +
-        '<button class="sp-btn sp-sec" data-a="new">Sign up: create a new shop<br><small style="font-weight:400">Jisajili: fungua duka jipya</small></button>' +
-        '<button class="sp-btn sp-sec" data-a="join" style="font-size:14px;padding:11px">Join a shop with its code<br><small style="font-weight:400">Ingia kwenye duka kwa namba yake</small></button>' +
-        (isWeb() ? '<a class="sp-dl" href="download.html">Download the app for phone or computer · Pakua programu</a>' : "") + '</div>';
+      cur = screenStart;
+      ov.innerHTML = '<div class="sp-card">' + langSel() + LOGO + '<h1>' + tr("Welcome to Tanza") + '</h1><p>' + tr("Log in if you already have a username and password, or sign up to create a new shop.") + '</p>' +
+        '<button class="sp-btn sp-pri" data-a="login">' + tr("Log in") + '</button>' +
+        '<button class="sp-btn sp-sec" data-a="new">' + tr("Sign up: create a new shop") + '</button>' +
+        '<button class="sp-btn sp-sec" data-a="join" style="font-size:14px;padding:11px">' + tr("Join a shop with its code") + '</button>' +
+        (isWeb() ? '<a class="sp-dl" href="download.html">' + tr("Download the app for phone or computer") + '</a>' : "") + '</div>';
     }
     function screenJoin(err, code) {
-      ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Join a shop</h1><p>Type the shop code. The owner sees it in ShopPro under the "Shop code" button.</p>' +
-        '<input class="sp-in" id="sp-code" placeholder="XXXX-XXXX-XXXX" autocomplete="off" value="' + (code ? prettyCode(code) : "") + '">' +
-        '<p style="margin:14px 0 4px">Who are you?</p>' +
-        '<div class="sp-row"><button class="sp-btn sp-sec" data-a="join-worker">Worker<br><small style="font-weight:400">Mfanyakazi</small></button>' +
-        '<button class="sp-btn sp-sec" data-a="join-owner">Owner<br><small style="font-weight:400">Mmiliki</small></button></div>' +
-        '<div class="sp-err" id="sp-err">' + (err || "") + '</div><button class="sp-btn" style="background:none;color:#4a5670" data-a="back">Back</button></div>';
+      cur = function () { screenJoin("", (document.getElementById("sp-code") || {}).value || code); };
+      ov.innerHTML = '<div class="sp-card">' + langSel() + LOGO + '<h1>' + tr("Join a shop") + '</h1><p>' + tr("Type the shop code. The owner sees it in Tanza under the \"Shop code\" button.") + '</p>' +
+        '<input class="sp-in" id="sp-code" placeholder="XXXX-XXXX-XXXX" autocomplete="off" value="' + (code ? prettyCode(cleanCode(code)) : "") + '">' +
+        '<p style="margin:14px 0 4px">' + tr("Who are you?") + '</p>' +
+        '<div class="sp-row"><button class="sp-btn sp-sec" data-a="join-worker">' + tr("Worker") + '</button>' +
+        '<button class="sp-btn sp-sec" data-a="join-owner">' + tr("Owner") + '</button></div>' +
+        '<div class="sp-err" id="sp-err">' + (err || "") + '</div><button class="sp-btn" style="background:none;color:#4a5670" data-a="back">' + tr("Back") + '</button></div>';
     }
     function screenLogin(err, user) {
-      ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Log in</h1><p>Use the username and password you use in ShopPro. Works on any phone or computer.<br><small>Ingia kwa jina la mtumiaji na nenosiri lako.</small></p>' +
-        '<form id="sp-login" autocomplete="on"><label class="sp-lbl" for="sp-user">Username · Jina la mtumiaji</label><input class="sp-in" id="sp-user" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + (user || "").replace(/"/g, "") + '">' +
-        '<label class="sp-lbl" for="sp-pw">Password · Nenosiri</label><input class="sp-in" id="sp-pw" type="password" autocomplete="current-password">' +
-        '<div class="sp-err" id="sp-err">' + (err || "") + '</div><button class="sp-btn sp-pri" type="submit">Log in · Ingia</button></form>' +
-        '<p style="font-size:13px;margin:6px 0 0">Forgot your password? Workers ask the owner. First time on the new version? Use <b>Join a shop with its code</b> once.</p>' +
-        '<button class="sp-btn" style="background:none;color:#4a5670" data-a="back">Back</button></div>';
+      cur = function () { screenLogin("", (document.getElementById("sp-user") || {}).value || user); };
+      ov.innerHTML = '<div class="sp-card">' + langSel() + LOGO + '<h1>' + tr("Log in") + '</h1><p>' + tr("Use the username and password you use in Tanza. Works on any phone or computer.") + '</p>' +
+        '<form id="sp-login" autocomplete="on"><label class="sp-lbl" for="sp-user">' + tr("Username") + '</label><input class="sp-in" id="sp-user" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + (user || "").replace(/"/g, "") + '">' +
+        '<label class="sp-lbl" for="sp-pw">' + tr("Password") + '</label><input class="sp-in" id="sp-pw" type="password" autocomplete="current-password">' +
+        '<div class="sp-err" id="sp-err">' + (err || "") + '</div><button class="sp-btn sp-pri" type="submit">' + tr("Log in") + '</button></form>' +
+        '<p style="font-size:13px;margin:6px 0 0">' + tr("Forgot your password? Workers ask the owner. First time on the new version? Use Join a shop with its code once.") + '</p>' +
+        '<button class="sp-btn" style="background:none;color:#4a5670" data-a="back">' + tr("Back") + '</button></div>';
       setTimeout(function () { var u = document.getElementById(user ? "sp-pw" : "sp-user"); if (u) u.focus(); }, 50);
     }
     async function doLogin() {
       var u = String((document.getElementById("sp-user") || {}).value || "").trim().toLowerCase(), pw = String((document.getElementById("sp-pw") || {}).value || "");
       var er = document.getElementById("sp-err");
-      if (!u || !pw) { er.textContent = "Type your username and password."; return; }
-      busy(true); er.style.color = "#4a5670"; er.textContent = "Checking…";
+      if (!u || !pw) { er.textContent = tr("Type your username and password."); return; }
+      busy(true); er.style.color = "#4a5670"; er.textContent = tr("Checking…");
       await upTo(authReady, 8000);
       try {
         var snap = await fs.doc("tenants/" + await loginId(u, pw)).get();
         var d = snap.exists ? snap.data() : null;
         if (!d || !d.t) {
-          busy(false); er.style.color = ""; er.textContent = snap.metadata && snap.metadata.fromCache ? "No internet. Connect to log in." : "Wrong username or password. If this account was made before this update, use Join a shop with its code once.";
+          busy(false); er.style.color = ""; er.textContent = snap.metadata && snap.metadata.fromCache ? tr("No internet. Connect to log in.") : tr("Wrong username or password. If this account was made before this update, use Join a shop with its code once.");
           return;
         }
         try { sessionStorage.setItem("sp-auto", JSON.stringify({ u: u, pw: pw })); } catch (e) {}
         finish(d.t, d.r === "worker" ? "worker" : "owner");
-      } catch (e) { busy(false); er.style.color = ""; er.textContent = navigator.onLine === false ? "No internet. Connect to log in." : "Could not check. Try again."; }
+      } catch (e) { busy(false); er.style.color = ""; er.textContent = navigator.onLine === false ? tr("No internet. Connect to log in.") : tr("Could not check. Try again."); }
     }
     function screenCreated(code) {
-      ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>Your shop is ready</h1><p>This is your shop code. Workers type it when they open ShopPro on their own phone or computer. You can see it again any time from the "Shop code" button.</p>' +
-        '<div class="sp-code">' + prettyCode(code) + '</div><button class="sp-btn sp-pri" data-a="go">Continue</button><button class="sp-btn" style="background:none;color:#4a5670" data-a="back">Back</button></div>';
+      cur = function () { screenCreated(code); };
+      ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>' + tr("Your shop is ready") + '</h1><p>' + tr("This is your shop code. Workers type it when they open Tanza on their own phone or computer. You can see it again any time from the \"Shop code\" button.") + '</p>' +
+        '<div class="sp-code">' + prettyCode(code) + '</div><button class="sp-btn sp-pri" data-a="go">' + tr("Continue") + '</button><button class="sp-btn" style="background:none;color:#4a5670" data-a="back">' + tr("Back") + '</button></div>';
     }
     function busy(on) { ov.querySelectorAll("button").forEach(function (b) { b.disabled = on; b.style.opacity = on ? ".6" : ""; }); }
     async function join(role) {
       var code = cleanCode((document.getElementById("sp-code") || {}).value);
-      if (code.length < 8) { document.getElementById("sp-err").textContent = "Type the full shop code."; return; }
+      if (code.length < 8) { document.getElementById("sp-err").textContent = tr("Type the full shop code."); return; }
       busy(true);
       await upTo(authReady, 8000);
       try {
         var snap = await fs.doc("tenants/" + code).get();
         if (!snap.exists) {
-          var hint = snap.metadata && snap.metadata.fromCache ? "No internet. Connect once to join the shop." : "No shop has this code. Check it and try again.";
+          var hint = snap.metadata && snap.metadata.fromCache ? tr("No internet. Connect once to join the shop.") : tr("No shop has this code. Check it and try again.");
           busy(false); document.getElementById("sp-err").textContent = hint; return;
         }
       } catch (e) {
-        busy(false); document.getElementById("sp-err").textContent = navigator.onLine === false ? "No internet. Connect once to join the shop." : "Could not check the code. Try again."; return;
+        busy(false); document.getElementById("sp-err").textContent = navigator.onLine === false ? tr("No internet. Connect once to join the shop.") : tr("Could not check the code. Try again."); return;
       }
       finish(code, role);
     }
@@ -298,6 +307,7 @@
       ov.remove(); done(code, role);
     }
     var created = null;
+    ov.addEventListener("change", function (ev) { if (ev.target.hasAttribute("data-lang")) pickLang(ev.target.value, function () { if (cur) cur(); }); });
     ov.addEventListener("click", async function (ev) {
       var b = ev.target.closest("button[data-a]"); if (!b) return;
       var a = b.getAttribute("data-a");
@@ -306,7 +316,7 @@
         await upTo(authReady, 8000);
         var code = newCode();
         try { await write(fs.doc("tenants/" + code).set({ created: firebase.firestore.FieldValue.serverTimestamp(), v: 1 })); }
-        catch (e) { busy(false); alertText("Could not create the shop. Check the internet and try again."); return; }
+        catch (e) { busy(false); alertText(tr("Could not create the shop. Check the internet and try again.")); return; }
         created = code; screenCreated(code);
       }
       else if (a === "join") screenJoin("", fromLink);
@@ -324,7 +334,7 @@
   /* A small "Shop code" button, so the owner can share the code and anyone can switch shop. */
   function addChip() {
     addCss();
-    var b = document.createElement("button"); b.className = "sp-chip"; b.textContent = "Shop code";
+    var b = document.createElement("button"); b.className = "sp-chip"; b.textContent = tr("Shop code");
     b.addEventListener("click", showCode);
     document.body.appendChild(b);
   }
@@ -333,18 +343,18 @@
     {
       var link = location.protocol.indexOf("http") === 0 && !/localhost/.test(location.host) ? location.origin + location.pathname + "?shop=" + T : "";
       var ov = document.createElement("div"); ov.className = "sp-ov"; ov.style.background = "rgba(15,36,102,.85)";
-      ov.innerHTML = '<div class="sp-card"><h1>Shop code</h1><p>Workers type this code when they first open ShopPro. ' + (link ? "Or send them the link below." : "") + '</p>' +
+      ov.innerHTML = '<div class="sp-card"><h1>' + tr("Shop code") + '</h1><p>' + tr("Workers type this code when they first open Tanza.") + (link ? " " + tr("Or send them the link below.") : "") + '</p>' +
         '<div class="sp-code">' + prettyCode(T) + '</div>' + (link ? '<p style="word-break:break-all;font-size:13px">' + link + '</p>' : "") +
-        '<button class="sp-btn sp-pri" data-a="copy">Copy ' + (link ? "link" : "code") + '</button>' +
-        '<button class="sp-btn sp-sec" data-a="close">Close</button>' +
-        '<button class="sp-btn" style="background:none;color:#c0262d;font-size:14px" data-a="leave">Use a different shop on this device</button></div>';
+        '<button class="sp-btn sp-pri" data-a="copy">' + tr(link ? "Copy link" : "Copy code") + '</button>' +
+        '<button class="sp-btn sp-sec" data-a="close">' + tr("Close") + '</button>' +
+        '<button class="sp-btn" style="background:none;color:#c0262d;font-size:14px" data-a="leave">' + tr("Use a different shop on this device") + '</button></div>';
       document.body.appendChild(ov);
       ov.addEventListener("click", function (ev) {
         var x = ev.target.closest("button[data-a]"); if (!x) { if (ev.target === ov) ov.remove(); return; }
         var a = x.getAttribute("data-a");
         if (a === "close") ov.remove();
-        if (a === "copy") { var txt = link || prettyCode(T); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { x.textContent = "Copied"; }, function () { x.textContent = txt; }); }
-        if (a === "leave" && confirm("Leave this shop on this device? The shop's data stays safe online. You can join again with the code.")) {
+        if (a === "copy") { var txt = link || prettyCode(T); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { x.textContent = tr("Copied"); }, function () { x.textContent = txt; }); }
+        if (a === "leave" && confirm(tr("Leave this shop on this device? The shop's data stays safe online. You can join again with the code."))) {
           lsSet(K_TENANT, null); lsSet(K_ROLE, null); clearLocalShopCache(); location.reload();
         }
       });
@@ -386,45 +396,47 @@
   }
   async function redeem(raw) {
     var code = cleanCode(raw);
-    if (code.length < 8) throw new Error("Type the full activation code.");
+    if (code.length < 8) throw new Error(tr("Type the full activation code."));
     await upTo(authReady, 8000);
     var cd;
-    try { cd = await fs.doc("codes/" + code).get({ source: "server" }); } catch (e) { throw new Error(navigator.onLine === false ? "No internet. Connect to activate." : "Could not check the code. Try again."); }
-    if (!cd.exists) throw new Error("This code is not correct. Check it and try again.");
+    try { cd = await fs.doc("codes/" + code).get({ source: "server" }); } catch (e) { throw new Error(navigator.onLine === false ? tr("No internet. Connect to activate.") : tr("Could not check the code. Try again.")); }
+    if (!cd.exists) throw new Error(tr("This code is not correct. Check it and try again."));
     var c = cd.data();
-    if (c.used) throw new Error("This code was already used.");
-    var now = await serverNow(); if (now == null) throw new Error("No internet. Connect to activate.");
+    if (c.used) throw new Error(tr("This code was already used."));
+    var now = await serverNow(); if (now == null) throw new Error(tr("No internet. Connect to activate."));
     var cur = null; try { var L = await fs.doc("licenses/" + T).get({ source: "server" }); if (L.exists && L.data().until) cur = L.data().until.toMillis(); } catch (e) {}
     var base = cur && cur > now ? cur : now, until = base + c.days * DAY;
     var b = fs.batch();
     b.update(fs.doc("codes/" + code), { used: T, usedAt: firebase.firestore.FieldValue.serverTimestamp() });
     b.set(fs.doc("licenses/" + T), { until: firebase.firestore.Timestamp.fromMillis(until), code: code, at: firebase.firestore.FieldValue.serverTimestamp(), plan: String(c.label || (c.days + " days")) });
-    try { await b.commit(); } catch (e) { throw new Error("The code could not be used. Try again, or ask the seller."); }
+    try { await b.commit(); } catch (e) { throw new Error(tr("The code could not be used. Try again, or ask the seller.")); }
     return until;
   }
   function sellerHTML(st) {
     var sl = (st && st.seller) || {};
-    return (sl.name || sl.phone || sl.note) ? '<div class="sp-seller"><b>' + esc(sl.name || "ShopPro") + '</b>' + (sl.phone ? '<br><a href="tel:' + esc(sl.phone) + '">' + esc(sl.phone) + '</a>' + (sl.whatsapp !== false ? ' · <a href="https://wa.me/' + esc(String(sl.phone).replace(/[^0-9]/g, "")) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") : "") + (sl.note ? '<br><small>' + esc(sl.note) + '</small>' : "") + '</div>' : "";
+    return (sl.name || sl.phone || sl.photo) ? '<div class="sp-sup-who">' + (sl.photo ? '<img src="' + esc(sl.photo) + '" alt="">' : "") + '<div><b>' + esc(sl.name || "Tanza") + '</b>' + (sl.phone ? '<small>' + esc(sl.phone) + '</small>' : "") + (sl.note ? '<small>' + esc(sl.note) + '</small>' : "") + '</div></div>' : "";
   }
   function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function daysTxt(n) { return n === 1 ? tr("1 day") : tr("$1 days").replace("$1", n); }
   function statusLine(st) {
     if (!st) return "";
-    var what = st.kind === "trial" ? "Free trial" : st.kind === "legacy" || st.kind === "free" ? "Free period" : "Subscription";
-    return st.over ? '<b style="color:#c0262d">' + what + ' ended on ' + fmtDay(st.end) + '</b>'
-      : '<b>' + what + ' active until ' + fmtDay(st.end) + '</b> · ' + st.left + (st.left === 1 ? " day" : " days") + ' left';
+    var what = st.kind === "trial" ? tr("Free trial") : st.kind === "legacy" || st.kind === "free" ? tr("Free period") : tr("Subscription");
+    return st.over ? '<b style="color:#c0262d">' + what + ' · ' + tr("ended on") + ' ' + fmtDay(st.end) + '</b>'
+      : '<b>' + what + ' · ' + tr("active until") + ' ' + fmtDay(st.end) + '</b> · ' + daysTxt(st.left) + ' ' + tr("left");
   }
   function subDialog(locked) {
     addCss();
     var old = document.querySelector(".sp-lic-ov"); if (old) old.remove();
     var ov = document.createElement("div"); ov.className = "sp-ov sp-lic-ov"; if (!locked) ov.style.background = "rgba(15,36,102,.85)";
     var st = lic;
-    ov.innerHTML = '<div class="sp-card"><img class="sp-logo" src="logo.svg" alt=""><h1>' + (locked ? "Your ShopPro time has ended" : "Subscription") + '</h1>' +
-      '<p>' + (locked ? "To keep using ShopPro, enter an activation code from the seller. Your data is safe and comes back as soon as you activate.<br><small>Muda wa kutumia ShopPro umekwisha. Weka namba ya uanzishaji kutoka kwa muuzaji. Taarifa zako ziko salama.</small>" : statusLine(st)) + '</p>' +
-      '<label class="sp-lbl" for="sp-act">Activation code · Namba ya uanzishaji</label><input class="sp-in" id="sp-act" placeholder="XXXX-XXXX-XXXX" autocomplete="off">' +
-      '<div class="sp-err" id="sp-act-err"></div><button class="sp-btn sp-pri" data-a="act">Activate · Anzisha</button>' +
-      '<p style="font-size:13px;margin:8px 0 0">Your shop code: <b>' + prettyCode(T || "") + '</b>. Give it to the seller when you buy a code.</p>' + sellerHTML(st) +
-      '<div class="sp-row"><button class="sp-btn sp-pri" data-a="pay">💳 ' + tr("Pay") + '</button><button class="sp-btn sp-sec" data-a="msg">💬 ' + tr("Message Tanza") + '</button></div>' +
-      (locked ? '<button class="sp-btn" style="background:none;color:#4a5670" data-a="recheck">I already paid: check again</button><button class="sp-btn" style="background:none;color:#4a5670;font-size:14px" data-a="leave">Use a different shop on this device</button>' : '<button class="sp-btn sp-sec" data-a="close">Close</button>') + '</div>';
+    ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>' + (locked ? tr("Your Tanza time has ended") : tr("Subscription")) + '</h1>' +
+      '<p>' + (locked ? tr("Pay to keep using Tanza. Your data is safe and comes back as soon as you pay.") : statusLine(st)) + '</p>' +
+      '<button class="sp-btn sp-pri sp-big" data-a="pay">💳 ' + tr("Pay now") + '</button>' +
+      '<button class="sp-btn sp-sec" data-a="msg">💬 ' + tr("Message Tanza") + '</button>' + sellerHTML(st) +
+      '<details class="sp-more"><summary>' + tr("I have an activation code") + '</summary><input class="sp-in" id="sp-act" placeholder="XXXX-XXXX-XXXX" autocomplete="off">' +
+      '<div class="sp-err" id="sp-act-err"></div><button class="sp-btn sp-sec" data-a="act">' + tr("Activate") + '</button></details>' +
+      '<p style="font-size:13px;margin:8px 0 0">' + tr("Your shop code") + ': <b>' + prettyCode(T || "") + '</b></p>' +
+      (locked ? '<button class="sp-btn sp-link" data-a="recheck">' + tr("I already paid: check again") + '</button><button class="sp-btn sp-link" style="font-size:14px" data-a="leave">' + tr("Use a different shop on this device") + '</button>' : '<button class="sp-btn sp-sec" data-a="close">' + tr("Close") + '</button>') + '</div>';
     if (!locked) ov.classList.add("sp-lic-open"); else { watchLicence(); supListen(); }
     document.body.appendChild(ov);
     ov.addEventListener("click", async function (ev) {
@@ -434,10 +446,10 @@
       if (a === "pay") supDialog("pay", locked);
       if (a === "msg") supDialog("chat", locked);
       if (a === "leave") { lsSet(K_TENANT, null); lsSet(K_ROLE, null); clearLocalShopCache(); location.href = location.pathname; }
-      if (a === "recheck") { x.disabled = true; var s2 = await licStatus(); x.disabled = false; if (s2 && !s2.over) location.reload(); else er.textContent = "Still not active. Enter a code, or ask the seller."; }
+      if (a === "recheck") { x.disabled = true; var s2 = await licStatus(); x.disabled = false; if (s2 && !s2.over) location.reload(); else { var d0 = ov.querySelector(".sp-more"); if (d0) d0.open = true; er.textContent = tr("Still not active. Tanza has not confirmed your payment yet."); } }
       if (a === "act") {
-        x.disabled = true; er.style.color = "#4a5670"; er.textContent = "Checking…";
-        try { var until = await redeem(ov.querySelector("#sp-act").value); er.style.color = "#157a3d"; er.textContent = "Activated until " + fmtDay(until) + ". Thank you!"; await licStatus(); setTimeout(function () { if (locked) location.reload(); else { ov.remove(); paintBanner(); } }, 1500); }
+        x.disabled = true; er.style.color = "#4a5670"; er.textContent = tr("Checking…");
+        try { var until = await redeem(ov.querySelector("#sp-act").value); er.style.color = "#157a3d"; er.textContent = tr("Activated until") + " " + fmtDay(until) + ". " + tr("Thank you!"); await licStatus(); setTimeout(function () { if (locked) location.reload(); else { ov.remove(); paintBanner(); } }, 1500); }
         catch (e) { er.style.color = ""; er.textContent = e.message; x.disabled = false; }
       }
     });
@@ -448,8 +460,8 @@
     if (lsGet("sp-lic-hide") === String(lic.end) + "|" + lic.left) return;
     addCss();
     b = document.createElement("div"); b.id = "sp-lic-bar"; b.className = "sp-lic-bar";
-    b.innerHTML = '<span>' + (lic.kind === "trial" ? "Free trial" : "Subscription") + ': <b>' + Math.max(0, lic.left) + (lic.left === 1 ? " day" : " days") + ' left</b></span><button data-a="renew">Renew</button><button data-a="x" aria-label="Hide">×</button>';
-    b.addEventListener("click", function (ev) { var a = ev.target.getAttribute("data-a"); if (a === "renew") subDialog(false); if (a === "x") { lsSet("sp-lic-hide", String(lic.end) + "|" + lic.left); b.remove(); } });
+    b.innerHTML = '<span>' + (lic.kind === "trial" ? tr("Free trial") : tr("Subscription")) + ': <b>' + daysTxt(Math.max(0, lic.left)) + ' ' + tr("left") + '</b></span><button data-a="renew">' + tr("Pay now") + '</button><button data-a="x" aria-label="' + esc(tr("Hide")) + '">×</button>';
+    b.addEventListener("click", function (ev) { var a = ev.target.getAttribute("data-a"); if (a === "renew") supDialog("pay"); if (a === "x") { lsSet("sp-lic-hide", String(lic.end) + "|" + lic.left); b.remove(); } });
     document.body.appendChild(b);
   }
   async function licCheck() {
@@ -546,17 +558,17 @@
     var doc = Object.assign({ at: firebase.firestore.FieldValue.serverTimestamp(), t: Date.now(), from: "shop", who: who, name: nm }, body);
     var ref = fs.collection("tenants/" + T + "/support").doc();
     var w1 = ref.set(doc);
-    var w2 = fs.doc("tenants/" + T).set({ sup: { at: firebase.firestore.FieldValue.serverTimestamp(), last: String(body.text || "").slice(0, 140), unread: true, pay: body.kind === "pay" ? true : (SUP.list.some(function (m) { return m.kind === "pay" && m.status === "pending"; })) }, nm: nm || null }, { merge: true });
+    var w2 = fs.doc("tenants/" + T).set({ sup: { at: firebase.firestore.FieldValue.serverTimestamp(), last: String(body.text || "").slice(0, 140), unread: true, pay: body.kind === "pay" ? true : (SUP.list.some(function (m) { return m.kind === "pay" && m.status === "pending"; })) }, nm: nm || null, ph: body.phone || lsGet("sp-payphone") || null }, { merge: true });
     await Promise.race([Promise.all([w1, w2]), new Promise(function (r) { setTimeout(r, 4000); })]);
     return ref.id;
   }
   async function countShops() {
     try {
-      var s = await fs.collection("tenants/" + T + "/shops").get(), n = 0, names = [];
-      s.docs.forEach(function (d) { var x = d.data() || {}; if (x.deleted) return; n++; var st = x.settings || {}; if (st.shopName) names.push(st.shopName); });
+      var s = await fs.collection("tenants/" + T + "/shops").get(), n = 0, names = [], own = "", ph = "", place = "";
+      s.docs.forEach(function (d) { var x = d.data() || {}; if (x.deleted) return; n++; var st = x.settings || {}; if (st.shopName) names.push(st.shopName); if (!own && st.owner) own = st.owner; if (!ph && st.phone) ph = st.phone; if (!place && (st.city || st.location)) place = [st.location, st.city].filter(Boolean).join(", "); });
       if (n) { SUP.nShops = n; lsSet("sp-nshops", String(n)); SUP.shopName = names.join(" · "); lsSet("sp-shopname", SUP.shopName); }
       var t = await fs.doc("tenants/" + T).get(); var td = t.exists ? t.data() : {};
-      if (n && (td.n !== n || td.nm !== SUP.shopName)) fs.doc("tenants/" + T).set({ n: n, nm: SUP.shopName }, { merge: true }).catch(function () {});
+      if (n && (td.n !== n || td.nm !== SUP.shopName || (own && td.own !== own) || (ph && td.oph !== ph) || (place && td.pl !== place))) fs.doc("tenants/" + T).set({ n: n, nm: SUP.shopName, own: own || td.own || null, oph: ph || td.oph || null, pl: place || td.pl || null }, { merge: true }).catch(function () {});
     } catch (e) {}
   }
   SUP.shopName = lsGet("sp-shopname") || "";
@@ -565,7 +577,7 @@
     var old = document.querySelector(".sp-sup-ov"); if (old) old.remove();
     var ov = document.createElement("div"); ov.className = "sp-ov sp-sup-ov"; ov.style.background = "rgba(15,36,102,.88)"; ov.style.zIndex = "100000";
     var sl = (lic && lic.seller) || {}, phone = String(sl.phone || "").trim(), digits = phone.replace(/[^0-9]/g, "");
-    var mode = tab || "chat";
+    var mode = tab || "chat", plan = 1, again = false;
     ov.innerHTML = '<div class="sp-card sp-sup"><div class="sp-sup-h">' + LOGO + '<div><h1>' + tr("Tanza help and payments") + '</h1><div class="sp-sup-st">' + statusLine(lic) + '</div></div></div>' +
       (sl.name || sl.photo ? '<div class="sp-sup-who">' + (sl.photo ? '<img src="' + esc(sl.photo) + '" alt="">' : "") + '<div><b>' + esc(sl.name || "Tanza") + '</b>' + (sl.place || sl.email ? '<small>' + esc([sl.place, sl.email].filter(Boolean).join(" · ")) + '</small>' : "") + (sl.note ? '<small>' + esc(sl.note) + '</small>' : "") + '</div></div>' : "") +
       (phone ? '<div class="sp-sup-c"><a class="sp-sup-b" href="tel:' + esc(phone) + '">📞 ' + tr("Call") + '</a><a class="sp-sup-b" href="https://wa.me/' + esc(digits) + '" target="_blank" rel="noopener">💬 WhatsApp</a><a class="sp-sup-b" href="sms:' + esc(phone) + '">✉️ SMS</a></div>' : "") +
@@ -588,23 +600,39 @@
         var n = SUP.nShops || 1, cur = sl.cur || "TSh", has = +sl.price1 > 0;
         var opts = [[1, tr("1 month")], [3, tr("3 months")], [6, tr("6 months")], [12, tr("1 year")]];
         var pend = SUP.list.filter(function (m) { return m.kind === "pay" && m.status === "pending"; }).pop();
-        body.innerHTML = (pend ? '<div class="sp-seller">⏳ ' + tr("Your payment is waiting for Tanza to confirm. The app opens by itself when it is confirmed.") + '<br><small>' + esc(pend.text || "") + '</small></div>' : "") +
-          '<p style="margin:8px 0 4px">' + (n > 1 ? tr("Your account has $1 shops.").replace("$1", n) : tr("Your account has 1 shop.")) + '</p>' +
-          '<label class="sp-lbl" for="sp-pm">' + tr("How long") + '</label><select class="sp-sel" id="sp-pm">' + opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + (has ? " · " + money(price(sl, o[0], n), cur) : "") + '</option>'; }).join("") + '</select>' +
-          (sl.pay ? '<div class="sp-seller"><b>' + tr("How to pay") + '</b><br>' + esc(sl.pay).replace(/\n/g, "<br>") + '</div>' : (phone ? '<div class="sp-seller"><b>' + tr("How to pay") + '</b><br>' + tr("Send the money to") + ' ' + esc(phone) + (sl.name ? " (" + esc(sl.name) + ")" : "") + '</div>' : "")) +
-          (SUP.shopName ? "" : '<label class="sp-lbl" for="sp-pname">' + tr("Your name and shop name") + '</label><input class="sp-in2" id="sp-pname" placeholder="e.g. Mama Neema, Duka la Neema" value="' + esc(lsGet("sp-myname") || "") + '">') +
-          '<label class="sp-lbl" for="sp-pref">' + tr("Payment code from the SMS") + '</label><input class="sp-in2" id="sp-pref" placeholder="e.g. QK12AB34CD" autocomplete="off">' +
-          '<label class="sp-lbl" for="sp-pph">' + tr("Phone number you paid from") + '</label><input class="sp-in2" id="sp-pph" type="tel" placeholder="07xx xxx xxx">' +
-          '<div class="sp-err" id="sp-perr"></div><button class="sp-btn sp-pri" data-s="paid">' + tr("I have paid: send to Tanza") + '</button>' +
-          '<details style="margin-top:6px"><summary style="cursor:pointer;color:#4a5670;font-size:14px">' + tr("I have an activation code") + '</summary><input class="sp-in" id="sp-act2" placeholder="XXXX-XXXX-XXXX" autocomplete="off" style="margin-top:8px"><div class="sp-err" id="sp-aerr"></div><button class="sp-btn sp-sec" data-s="act">' + tr("Activate") + '</button></details>';
+        var last = SUP.list.filter(function (m) { return m.kind === "ok" || m.kind === "no"; }).pop();
+        if (pend && !again) {
+          body.innerHTML = '<div class="sp-wait"><b>⏳ ' + tr("Payment sent. Waiting for Tanza to confirm.") + '</b>' + tr("Your shop opens by itself when it is confirmed. You get a message here.") + '<br><small>' + esc(pend.text || "") + '</small></div>' +
+            '<button class="sp-btn sp-link" data-s="again">' + tr("Made a mistake? Send the payment again") + '</button>';
+          return;
+        }
+        var amt = has ? price(sl, plan, n) : 0;
+        var payTo = sl.payNo ? '<div class="sp-num">' + (sl.payNet ? '<span>' + esc(sl.payNet) + '</span>' : "") + '<b>' + esc(sl.payNo) + '</b><button data-s="copyno">' + tr("Copy") + '</button></div>' + (sl.payName ? '<div>' + tr("Name") + ': <b>' + esc(sl.payName) + '</b></div>' : "")
+          : (phone ? '<div class="sp-num"><b>' + esc(phone) + '</b><button data-s="copyno">' + tr("Copy") + '</button></div>' + (sl.name ? '<div>' + tr("Name") + ': <b>' + esc(sl.name) + '</b></div>' : "") : "");
+        body.innerHTML = (last && last.kind === "no" ? '<div class="sp-err" style="margin-bottom:6px">' + esc(last.text || "") + '</div>' : "") +
+          '<div class="sp-step"><h3><i>1</i>' + tr("Choose how long") + '</h3><div class="sp-plans">' + opts.map(function (o) {
+            var p = has ? price(sl, o[0], n) : 0, full = has ? price({ price1: sl.price1, priceX: sl.priceX }, o[0], n) : 0;
+            return '<button class="sp-plan' + (o[0] === plan ? " on" : "") + '" data-plan="' + o[0] + '"><b>' + o[1] + '</b>' + (has ? '<span>' + money(p, cur) + '</span>' + (full > p ? '<small>' + tr("You save") + ' ' + money(full - p, cur) + '</small>' : "") : "") + '</button>';
+          }).join("") + '</div>' + (n > 1 ? '<p class="sp-sup-st" style="margin:8px 0 0">' + tr("Price for your $1 shops.").replace("$1", n) + '</p>' : "") + '</div>' +
+          '<div class="sp-step"><h3><i>2</i>' + tr("Send the money") + '</h3><div class="sp-payto">' + (amt ? '<div class="sp-amt">' + money(amt, cur) + '</div>' : "") + payTo +
+            (sl.pay ? '<div style="margin-top:6px">' + esc(sl.pay).replace(/\n/g, "<br>") + '</div>' : "") + (!payTo && !sl.pay ? tr("Tap Message Tanza to ask how to pay.") : "") + '</div></div>' +
+          '<div class="sp-step"><h3><i>3</i>' + tr("Type the code from the payment SMS") + '</h3>' +
+            '<input class="sp-in2" id="sp-pref" placeholder="e.g. QK12AB34CD" autocomplete="off" autocapitalize="characters">' +
+            '<input class="sp-in2" id="sp-pph" type="tel" placeholder="' + esc(tr("Phone number you paid from")) + '" style="margin-top:8px" value="' + esc(lsGet("sp-payphone") || "") + '">' +
+            (SUP.shopName ? "" : '<input class="sp-in2" id="sp-pname" placeholder="' + esc(tr("Your name and shop name")) + '" style="margin-top:8px" value="' + esc(lsGet("sp-myname") || "") + '">') +
+            '<div class="sp-err" id="sp-perr"></div><button class="sp-btn sp-pri sp-big" data-s="paid">' + tr("Send to Tanza") + '</button></div>' +
+          '<details class="sp-more"><summary>' + tr("I have an activation code") + '</summary><input class="sp-in" id="sp-act2" placeholder="XXXX-XXXX-XXXX" autocomplete="off"><div class="sp-err" id="sp-aerr"></div><button class="sp-btn sp-sec" data-s="act">' + tr("Activate") + '</button></details>';
       }
     }
     SUP.panel = { paint: function () { if (mode === "chat") paint(); else { var pe = SUP.list.some(function (m) { return m.kind === "pay" && m.status === "pending"; }); if (pe !== SUP.lastPend) { SUP.lastPend = pe; paint(); } } } };
     paint(); countShops().then(function () { if (mode === "pay" && document.body.contains(ov)) paint(); });
     ov.addEventListener("click", async function (ev) {
+      var pb = ev.target.closest("[data-plan]"); if (pb) { plan = +pb.getAttribute("data-plan"); paint(); return; }
       var b = ev.target.closest("[data-s]"); if (!b) return; var s = b.getAttribute("data-s");
       if (s === "close") { ov.remove(); SUP.panel = null; return; }
-      if (s === "chat" || s === "pay") { mode = s; paint(); return; }
+      if (s === "chat" || s === "pay") { mode = s; again = false; paint(); return; }
+      if (s === "again") { again = true; paint(); return; }
+      if (s === "copyno") { var no = sl.payNo || phone; (navigator.clipboard ? navigator.clipboard.writeText(no) : Promise.reject()).then(function () { b.textContent = tr("Copied"); }, function () {}); return; }
       if (s === "send") {
         var inp = ov.querySelector("#sp-sup-in"), t = inp.value.trim(); if (!t) return;
         b.disabled = true; inp.value = ""; try { await supSend({ text: t }); } catch (e) { inp.value = t; phoneToast(tr("Not sent. Check the internet and try again.")); } b.disabled = false;
@@ -612,12 +640,13 @@
       if (s === "paid") {
         var ref = ov.querySelector("#sp-pref").value.trim(), ph = ov.querySelector("#sp-pph").value.trim(), er = ov.querySelector("#sp-perr");
         var pn = ov.querySelector("#sp-pname"); if (pn && pn.value.trim()) { lsSet("sp-myname", pn.value.trim()); }
-        var months = +ov.querySelector("#sp-pm").value, n = SUP.nShops || 1, amt = price(sl, months, n);
+        var months = plan, n = SUP.nShops || 1, amt = +sl.price1 > 0 ? price(sl, months, n) : 0; if (ph) lsSet("sp-payphone", ph);
         if (ref.length < 4) { er.textContent = tr("Type the payment code from the SMS."); return; }
         b.disabled = true; er.textContent = "";
         var lbl = months === 12 ? "1 year" : months + (months === 1 ? " month" : " months");
         var text = lbl + (amt ? " · " + money(amt, sl.cur) : "") + " · " + n + (n === 1 ? " shop" : " shops") + " · code " + ref + (ph ? " · " + ph : "");
-        try { await supSend({ kind: "pay", text: text, months: months, days: months === 12 ? 365 : months * 30, amount: amt, ref: ref, phone: ph, n: n, status: "pending" }); mode = "chat"; paint(); phoneToast(tr("Sent. Tanza will confirm your payment.")); }
+        again = false;
+        try { await supSend({ kind: "pay", text: text, months: months, days: months === 12 ? 365 : months * 30, amount: amt, ref: ref, phone: ph, n: n, status: "pending" }); paint(); phoneToast(tr("Sent. Tanza will confirm your payment.")); }
         catch (e) { er.textContent = tr("Not sent. Check the internet and try again."); }
         b.disabled = false;
       }
@@ -629,6 +658,7 @@
     });
     ov.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.shiftKey && ev.target.id === "sp-sup-in") { ev.preventDefault(); var sb = ov.querySelector('[data-s="send"]'); if (sb) sb.click(); } });
   }
+  window.__spSyncOwner = function () { if (T && lsGet(K_ROLE) === "owner") setTimeout(countShops, 3000); };
   window.__spSupport = function (tab) { if (!T) return; (lic ? Promise.resolve() : licStatus()).then(function () { supDialog(tab); }); };
   /* while locked: open the shop by itself as soon as Tanza adds time */
   var licWatch = null;
