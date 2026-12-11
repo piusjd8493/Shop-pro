@@ -715,6 +715,7 @@ body.has-bg .top h1,body.has-bg .top .sub{text-shadow:0 1px 2px color-mix(in srg
 .call-b.on svg{background:#fff;color:#0F2466}.call-b.yes svg{background:#1F9D55}.call-b.no svg{background:#D64545}.call-b.no svg{transform:rotate(135deg)}
 @media (max-width:820px){.call-btn span{display:none}.chat-tools .icon-btn{width:36px}}
 .tick{font-size:11px;letter-spacing:-3px;margin-left:3px;opacity:.85}.tick.read{color:#7FD3FF;opacity:1;font-weight:700}.chat-typing{color:var(--accent);font-style:italic}.chat-typing[hidden]{display:none}
+.send-p{cursor:pointer;align-items:center}.send-p input{width:20px;height:20px;flex:0 0 auto}.send-wa{background:var(--sunk);border-radius:10px;padding:10px}.btn.done{opacity:.6}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
@@ -2187,6 +2188,92 @@ async function geoSet(){
   logIt("Set the shop point for the duty location check"); commit(); render(); toast(T("Shop point saved"));
 }
 
+/* ---------- Send messages and reports to phone numbers (SMS / WhatsApp) ---------- */
+function sendContacts(){ var st = state.settings; if (!st.contacts) st.contacts = []; if (!st.cgroups) st.cgroups = []; return st.contacts; }
+function sendPeople(){
+  var out = state.staff.filter(function(w){ return w.active !== false && w.phone; }).map(function(w){ return {id:"w:" + w.id, name:w.name, phone:w.phone, tag:T("Worker")}; });
+  sendContacts().forEach(function(c){ out.push({id:"c:" + c.id, name:c.name, phone:c.phone, tag:c.note || ""}); });
+  return out;
+}
+function cleanPhone(p){ p = String(p || "").replace(/[^0-9+]/g, ""); if (/^0[67]\d{8}$/.test(p)) p = "+255" + p.slice(1); return p; }
+function waPhone(p){ return cleanPhone(p).replace(/^\+/, ""); }
+function sendPicked(){ var all = sendPeople(), pk = ui.sendPick || {}; return all.filter(function(p){ return pk[p.id]; }); }
+function sendGroups(){ return [{id:"g:workers", name:T("All workers"), ids:state.staff.filter(function(w){ return w.active !== false && w.phone; }).map(function(w){ return "w:" + w.id; })}].concat(sendContacts() && state.settings.cgroups.map(function(g){ return {id:g.id, name:g.name, ids:(g.ids || []).slice(), own:true}; })); }
+function reportText(kind){
+  var st = state.settings, nm = st.shopName, r, label;
+  if (kind === "week"){ r = range("week"); label = T("This week"); } else if (kind === "month"){ r = range("month"); label = T("This month"); } else { r = range("today"); label = T("Today"); }
+  var s = summary(r), by = {}, top = {};
+  s.sales.forEach(function(x){ var k = sellerName(x) || T("Owner"); by[k] = (by[k] || 0) + netOf(x); x.items.forEach(function(i){ top[i.name] = (top[i.name] || 0) + i.qty; }); });
+  var topL = Object.keys(top).sort(function(a, b){ return top[b] - top[a]; }).slice(0, 3);
+  var low = lowList().slice(0, 5);
+  var lines = ["*" + nm + "* · " + label + " (" + new Date().toLocaleDateString(LOC(), {day:"numeric", month:"short", year:"numeric"}) + ")",
+    T("Sales") + ": " + plainMoney(s.rev) + " (" + s.count + " " + T(s.count === 1 ? "sale" : "sales") + ")",
+    T("Profit") + ": " + plainMoney(s.gross),
+    T("Expenses") + ": " + plainMoney(s.opex),
+    T("Net profit") + ": " + plainMoney(s.net)];
+  if (s.credit) lines.push(T("Sold on credit, unpaid") + ": " + plainMoney(s.credit));
+  if (Object.keys(by).length) lines.push(T("Sales by worker") + ": " + Object.keys(by).map(function(k){ return k + " " + plainMoney(by[k]); }).join(", "));
+  if (topL.length) lines.push(T("Best sellers") + ": " + topL.join(", "));
+  if (low.length) lines.push(T("Low stock") + ": " + low.map(function(p){ return p.name + " (" + fmtN(p.qty, p.qty % 1 ? 2 : 0) + ")"; }).join(", "));
+  lines.push("— Tanza");
+  return lines.join("\n");
+}
+function lowText(){ var l = lowList(); return "*" + state.settings.shopName + "* · " + T("Low or out of stock") + "\n" + (l.length ? l.map(function(p){ return "• " + p.name + ": " + fmtN(p.qty, p.qty % 1 ? 2 : 0) + " " + (p.unit || ""); }).join("\n") : T("All products are above their reorder level.")) + "\n— Tanza"; }
+function vSend(){
+  sendContacts();
+  var people = sendPeople(), pk = ui.sendPick || (ui.sendPick = {}), picked = sendPicked(), groups = sendGroups();
+  var msg = ui.sendMsg == null ? "" : ui.sendMsg;
+  return '<div class="cols c-2-1"><div class="stack">' +
+    '<section class="card"><div class="card-h"><h2>' + ic("send") + T("Message") + '</h2></div><div class="card-b form-grid">' +
+    '<div class="field full"><label>' + T("Fill in for me") + '</label><div class="toolbar"><button type="button" class="btn sm" data-act="send-fill" data-v="today">' + ic("rep") + T("Today's report") + '</button><button type="button" class="btn sm" data-act="send-fill" data-v="week">' + T("This week's report") + '</button><button type="button" class="btn sm" data-act="send-fill" data-v="month">' + T("This month's report") + '</button><button type="button" class="btn sm" data-act="send-fill" data-v="low">' + ic("stock") + T("Low stock list") + '</button></div></div>' +
+    '<div class="field full"><label for="send-msg">' + T("Message") + '</label><textarea class="input" id="send-msg" rows="8" data-input="send-msg" placeholder="' + esc(T("Type your message, or tap a report above.")) + '">' + esc(msg) + '</textarea></div>' +
+    '<div class="field full"><b>' + T("Send to") + ': </b><span data-nt>' + (picked.length ? esc(picked.map(function(p){ return p.name; }).join(", ")) : '</span><span class="small">' + T("Nobody chosen yet. Pick people or a group below.") + '<span>') + '</span></div>' +
+    '<div class="full toolbar">' +
+      '<button type="button" class="btn primary" data-act="send-sms">' + ic("chat") + T("Send SMS") + (picked.length ? ' <span data-nt>(' + picked.length + ')</span>' : "") + '</button>' +
+      '<button type="button" class="btn" data-act="send-wa-all">' + ic("send") + T("WhatsApp") + '</button>' +
+      '<button type="button" class="btn" data-act="send-share">' + ic("send") + T("Share (WhatsApp group, email…)") + '</button>' +
+      '<button type="button" class="btn" data-act="send-copy">' + T("Copy") + '</button></div>' +
+    (ui.sendWa ? '<div class="full send-wa"><div class="small">' + T("WhatsApp sends to one person at a time. Tap each name:") + '</div><div class="toolbar">' + picked.map(function(p){ return '<button type="button" class="btn sm' + (ui.sendDone && ui.sendDone[p.id] ? " done" : "") + '" data-act="send-wa-one" data-v="' + esc(p.id) + '">' + (ui.sendDone && ui.sendDone[p.id] ? "✓ " : "") + '<span data-nt>' + esc(p.name) + '</span></button>'; }).join("") + '</div></div>' : "") +
+    '<p class="small full">' + T("The message opens in your phone's SMS or WhatsApp, ready to send. You tap Send there. SMS costs the normal price from your phone credit.") + '</p>' +
+    '</div></section></div><div class="stack">' +
+    '<section class="card"><div class="card-h"><h2>' + ic("staff") + T("Groups") + '</h2></div><div class="card-b"><div class="toolbar">' +
+      groups.map(function(g){ var on = g.ids.length && g.ids.every(function(i){ return pk[i]; }); return '<button type="button" class="btn sm' + (on ? " primary" : "") + '" data-act="send-group" data-v="' + esc(g.id) + '"><span data-nt>' + esc(g.name) + '</span> <span class="small" data-nt>(' + g.ids.length + ')</span></button>'; }).join("") +
+      '</div><div class="toolbar" style="margin-top:8px"><button type="button" class="btn sm" data-act="send-group-new">' + ic("plus") + T("Save chosen people as a group") + '</button>' + (groups.some(function(g){ return g.own; }) ? '<button type="button" class="btn sm" data-act="send-group-del">' + T("Delete a group") + '</button>' : "") + '</div></div></section>' +
+    '<section class="card"><div class="card-h"><h2>' + T("People") + '</h2><div class="toolbar"><button type="button" class="btn sm" data-act="send-all">' + T("All") + '</button><button type="button" class="btn sm" data-act="send-none">' + T("None") + '</button></div></div><div class="list">' +
+      (people.length ? people.map(function(p){ return '<label class="li send-p"><input type="checkbox" data-act="send-pick" data-v="' + esc(p.id) + '"' + (pk[p.id] ? " checked" : "") + '><span class="grow"><b data-nt>' + esc(p.name) + '</b><span class="small" data-nt> ' + esc(p.phone) + (p.tag ? " · " + esc(p.tag) : "") + '</span></span>' + (p.id.indexOf("c:") === 0 ? '<button type="button" class="icon-btn" data-act="send-c-del" data-v="' + esc(p.id.slice(2)) + '" aria-label="' + esc(T("Remove")) + '">' + ic("x") + '</button>' : "") + '</label>'; }).join("") : '<div class="empty">' + T("No phone numbers yet. Add workers' phone numbers under Staff, or add people below.") + '</div>') +
+    '</div><form class="card-b form-grid" data-form="send-contact"><div class="field"><label for="sc-name">' + T("Name") + '</label><input class="input" id="sc-name" name="name" required></div><div class="field"><label for="sc-phone">' + T("Phone") + '</label><input class="input" id="sc-phone" name="phone" inputmode="tel" placeholder="+255 7xx xxx xxx" required></div><div class="field full"><label for="sc-note">' + T("Note (optional)") + '</label><input class="input" id="sc-note" name="note" placeholder="' + esc(T("e.g. Supplier, partner, manager")) + '"></div><div class="full"><button class="btn" type="submit">' + ic("plus") + T("Add person") + '</button></div></form></section>' +
+    '</div></div>';
+}
+function sendMsgNow(){ var t = $("#send-msg"); return (t ? t.value : ui.sendMsg || "").trim(); }
+function smsHref(list, msg){ var nums = list.map(function(p){ return cleanPhone(p.phone); }).filter(Boolean).join(/iPhone|iPad/.test(navigator.userAgent) ? "," : ";"); return "sms:" + nums + (/iPhone|iPad/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(msg); }
+function sendAct(a, v){
+  var msg = sendMsgNow(), picked = sendPicked(); ui.sendMsg = msg;
+  if (a === "send-fill"){ ui.sendMsg = v === "low" ? lowText() : reportText(v); render(); return; }
+  if (a === "send-pick"){ ui.sendPick[v] = !ui.sendPick[v]; ui.sendWa = false; render(); return; }
+  if (a === "send-all"){ sendPeople().forEach(function(p){ ui.sendPick[p.id] = true; }); render(); return; }
+  if (a === "send-none"){ ui.sendPick = {}; ui.sendWa = false; render(); return; }
+  if (a === "send-group"){ var g = sendGroups().find(function(x){ return x.id === v; }); if (!g) return; var on = g.ids.every(function(i){ return ui.sendPick[i]; }); g.ids.forEach(function(i){ ui.sendPick[i] = !on; }); ui.sendWa = false; render(); return; }
+  if (!msg && /^send-(sms|wa-all|share|copy)$/.test(a)){ toast(T("Type a message first.")); return; }
+  if (a === "send-copy"){ copyText(msg).then(function(){ toast(T("Copied")); }); return; }
+  if (a === "send-share"){ shareText(msg); return; }
+  if (!picked.length && (a === "send-sms" || a === "send-wa-all")){ toast(T("Pick who to send to.")); return; }
+  if (a === "send-sms"){ location.href = smsHref(picked, msg); logIt("Sent an SMS to " + picked.length + " people"); commit(); return; }
+  if (a === "send-wa-all"){ if (picked.length === 1){ openExt("https://wa.me/" + waPhone(picked[0].phone) + "?text=" + encodeURIComponent(msg)); return; } ui.sendWa = true; ui.sendDone = {}; render(); return; }
+  if (a === "send-wa-one"){ var pp = picked.find(function(x){ return x.id === v; }); if (!pp) return; ui.sendDone = ui.sendDone || {}; ui.sendDone[v] = true; openExt("https://wa.me/" + waPhone(pp.phone) + "?text=" + encodeURIComponent(msg)); setTimeout(render, 400); return; }
+  if (a === "send-c-del"){ state.settings.contacts = sendContacts().filter(function(c){ return c.id !== v; }); delete ui.sendPick["c:" + v]; commit(); render(); return; }
+  if (a === "send-group-new"){ var ids = Object.keys(ui.sendPick).filter(function(k){ return ui.sendPick[k]; }); if (!ids.length){ toast(T("Pick people first, then save them as a group.")); return; }
+    modal("New group", '<div class="field"><label for="g-name">' + T("Group name") + '</label><input class="input" id="g-name" name="gname" placeholder="' + esc(T("e.g. Suppliers")) + '"></div>', "Save group", function(val){ var n = String(val.gname || "").trim(); if (!n) return modalErr(T("Type a name.")), false; sendContacts(); state.settings.cgroups.push({id:"g" + uid(), name:n, ids:ids}); commit(); render(); return true; }); return; }
+  if (a === "send-group-del"){ var own = state.settings.cgroups || []; modal("Delete a group", '<div class="field"><label for="g-del">' + T("Group") + '</label><select class="input" id="g-del" name="gdel" data-nt>' + own.map(function(g){ return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>'; }).join("") + '</select></div>', "Delete", function(val){ state.settings.cgroups = own.filter(function(g){ return g.id !== val.gdel; }); commit(); render(); return true; }, "", true); return; }
+}
+function copyText(t){ try { return navigator.clipboard.writeText(t); } catch(e){ return Promise.reject(e); } }
+function shareText(t){
+  var Cap = window.Capacitor;
+  if (Cap && Cap.Plugins && Cap.Plugins.Share){ Cap.Plugins.Share.share({text:t, dialogTitle:T("Send with")}).catch(function(){}); return; }
+  if (navigator.share){ navigator.share({text:t}).catch(function(){}); return; }
+  openExt("https://wa.me/?text=" + encodeURIComponent(t));
+}
+function openExt(u){ var Cap = window.Capacitor; if (Cap && Cap.isNativePlatform && Cap.isNativePlatform()) location.href = u; else window.open(u, "_blank", "noopener"); }
+
 /* ---------- Chat: the owner and workers talk to each other ---------- */
 var chats = {}, chatLoaded = {};
 function chatMe(){ return meWho() || "owner"; }
@@ -2606,7 +2693,7 @@ function summary(r){
 /* ---------- routing ---------- */
 var ROUTES = [
   ["today","My day","home","shop"],
-  ["overview","Dashboard","home","owner"],["activity","Activity","bell","owner"],["reports","Reports","rep","owner"],["staff","Staff & time","staff","owner"],["expenses","Expenses","exp","owner"],["shops","My shops","shops","owner"],
+  ["overview","Dashboard","home","owner"],["activity","Activity","bell","owner"],["send","Send messages","send","owner"],["reports","Reports","rep","owner"],["staff","Staff & time","staff","owner"],["expenses","Expenses","exp","owner"],["shops","My shops","shops","owner"],
   ["sell","Sell","sell","shop"],["chat","Chat","chat","shop"],["stock","Stock","stock","shop"],["photos","Photos","camera","shop"],["debts","Debts","debt","shop"],
   ["shop-setup","Shop setup","tools","set"],["shop-settings","Settings","set","set"]
 ];
@@ -2732,9 +2819,10 @@ function renderMain(){
   if (isWorker()) title = r === "today" ? "My day" : title;
   var HELP = {today:"Start and end your duty here, and see what you sold today.", overview:"Today's money, who is at work, low stock and the latest changes, at a glance.", activity:"Every change in the shop: who did it and when. New ones are marked.", photos:"Pictures of deliveries, shelves, work done and problems, from you and your workers.", sell:"Tap products to add them to the sale, choose how the customer pays, then complete the sale.", stock:"Your products, how many are left, and deliveries. Tap Restock when goods arrive.", staff:"Your workers, their duty times, their pay and their app sign-in.", expenses:"Money the shop spends, like rent, transport and wages.", debts:"Customers who bought on credit and still owe you.", reports:"Sales, profit and expenses for any period.", shops:"All your shops side by side.", "shop-settings":"Shop name, logo, location, colours, passwords and backup."};
   HELP.chat = "Send messages to everyone in the shop, or to one person.";
+  HELP.send = "Send a message or a report to phone numbers by SMS or WhatsApp. Pick people or a whole group.";
   HELP.overview = ""; HELP["shop-setup"] = "Your shop's name, logo, currency, tax, receipts and location."; HELP["shop-settings"] = "How the app looks, sign-in, staff access, backups and files.";
   if (isWorker() && r === "stock") HELP.stock = "Products and how many are left. Tap Restock when goods arrive, or Add product for something new.";
-  var body = ({today:vToday, photos:vPhotos, activity:vActivity, overview:vDashboard, sell:vSell, chat:vChat, stock:vStock, staff:vStaff, expenses:vExpenses, debts:vDebts, reports:vReports, shops:vShops, "shop-setup":vShopSetup, "shop-settings":vAppSettings})[r]();
+  var body = ({today:vToday, photos:vPhotos, activity:vActivity, overview:vDashboard, sell:vSell, chat:vChat, send:vSend, stock:vStock, staff:vStaff, expenses:vExpenses, debts:vDebts, reports:vReports, shops:vShops, "shop-setup":vShopSetup, "shop-settings":vAppSettings})[r]();
   var others = readyShops();
   var switcher = isWorker() ? "" : '<select class="input shop-switch" id="shop-switch" data-input="shop" aria-label="Shop you are working in">' + others.map(function(x){ return '<option value="' + x.id + '"' + (x === state ? " selected" : "") + '>' + esc(x.settings.shopName) + '</option>'; }).join("") + '<option value="__new">+ Add another shop</option></select>';
   var who = loginOn() && sess ? '<div class="me" data-nt><button type="button" class="av-btn" data-act="me-photo" title="' + esc(T("Profile picture")) + '" aria-label="' + esc(T("Profile picture")) + '">' + avHTML(meName(), myPhoto()) + '</button><span class="me-t"><b>' + esc(meName()) + '</b><span>' + (isWorker() ? "Worker" : "Owner") + '</span></span><button class="icon-btn" data-act="sign-out" title="Sign out" aria-label="Sign out">' + ic("out") + '</button></div>' : "";
@@ -4388,6 +4476,7 @@ document.addEventListener("click", function(ev){
     case "chat-pic-save": chatPicSave(v); return;
     case "chat-file": chatOpenFile(v, id); return;
     case "call-start": startCall(v); return;
+    case "send-fill": case "send-pick": case "send-all": case "send-none": case "send-group": case "send-copy": case "send-share": case "send-sms": case "send-wa-all": case "send-wa-one": case "send-c-del": case "send-group-new": case "send-group-del": sendAct(a, v); return;
     case "team-more": ui.teamN = (ui.teamN || 15) + 30; render(); return;
     case "subscription": ev.preventDefault(); closeModal(false, true); if (window.__spSubscription) window.__spSubscription(); return;
     case "rep-more": ui.repN = (ui.repN || 30) + 50; render(); return;
@@ -4441,6 +4530,7 @@ document.addEventListener("submit", function(ev){
   var f = ev.target, kind = f.getAttribute("data-form"); if (!kind) return;
   ev.preventDefault();
   var v = fd(f);
+  if (kind === "send-contact"){ var pn = cleanPhone(v.phone); if (!String(v.name || "").trim() || pn.replace(/\D/g, "").length < 7){ toast(T("Type a name and a phone number.")); return; } sendContacts().push({id:uid(), name:v.name.trim(), phone:pn, note:String(v.note || "").trim()}); logIt("Added " + v.name.trim() + " to Send messages"); commit(); render(); toast(T("Added")); return; }
   if (kind === "chat-send"){ typingStop(); if (chatSend(v.text)){ var ta = f.querySelector("textarea"); ta.value = ""; ta.style.height = ""; ui.chatDraft = ""; ta.focus(); } return; }
   if (kind === "owner-create"){ doOwnerCreate(f, v); return; }
   if (kind === "owner-nopw"){ (async function(){
@@ -4505,6 +4595,7 @@ document.addEventListener("input", function(ev){
   if (sk && scan){ var si = +ev.target.getAttribute("data-i"), row = scan.rows[si]; if (row){ if (sk === "on") row.on = ev.target.checked; else row[sk] = ev.target.value; } return; }
   var t = ev.target, k = t.getAttribute && t.getAttribute("data-input"); if (!k) return;
   var i = +t.getAttribute("data-i");
+  if (k === "send-msg"){ ui.sendMsg = t.value; return; }
   if (k === "chat-in"){ ui.chatDraft = t.value; if (t.value) typingPing(); else typingStop(); t.style.height = ""; t.style.height = Math.min(t.scrollHeight + 2, 140) + "px"; return; }
   if (k === "sellQ"){ ui.sellQ = t.value; drawProducts(); return; }
   if (k === "cart-qty"){ cart[i].qty = num(t.value); saveCart(); refreshCartTotals(); return; }
