@@ -33,7 +33,7 @@ function createWindow() {
 app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {
   // the camera is used to scan barcodes and take product photos
-  session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(["media", "clipboard-sanitized-write", "clipboard-read"].includes(perm)));
+  session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(["media", "geolocation", "clipboard-sanitized-write", "clipboard-read"].includes(perm)));
   createWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });

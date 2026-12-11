@@ -687,6 +687,13 @@ body.has-bg .top h1,body.has-bg .top .sub{text-shadow:0 1px 2px color-mix(in srg
   .chat-m{max-width:88%}
 }
 [dir=rtl] .chat-list{border-right:0;border-left:1px solid var(--line)}
+
+.pill.loc svg{width:13px;height:13px}.loc-a{text-decoration:none}.loc-td .pill{margin:1px 0}.team-loc{margin-top:3px;display:flex;gap:4px;flex-wrap:wrap}
+.small > svg{width:14px;height:14px;vertical-align:-2px}.geo-box .pill svg,.geo-box .btn svg{width:15px;height:15px}
+.check-row{display:flex;align-items:center;gap:8px;flex-direction:row}
+@media (max-width:700px){.shift-tbl thead{display:none}.shift-tbl,.shift-tbl tbody{display:block}.shift-tbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:12px 14px;border-bottom:1px solid var(--line)}.shift-tbl td{border:0!important;padding:0!important}
+.shift-tbl td:nth-child(1){font-weight:600}.shift-tbl td:nth-child(2){color:var(--muted);font-size:13px}.shift-tbl td:nth-child(5){margin-left:auto;font-weight:700}.shift-tbl td:nth-child(3){flex-basis:auto;order:2}.shift-tbl td:nth-child(4){order:3}.shift-tbl td:nth-child(4)::before{content:"– "}.shift-tbl td:nth-child(6){order:5;flex:1 1 100%}.shift-tbl td:nth-child(7){order:4;margin-left:auto}
+.shift-tbl td:nth-child(3)::after{content:""}.shift-tbl tr::after{content:"";order:1;flex-basis:100%}}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
@@ -730,6 +737,7 @@ var ICON = {
   rep:'<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5"/><path d="M12 16V8"/><path d="M16 16v-3"/>',
   set:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/>',
   bell:'<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
@@ -1974,22 +1982,22 @@ async function doLogin(kind, f, v){
 }
 function dutyPrompt(){
   if (!isWorker() || openShift(sess.staff)) return;
-  modal("Start your duty?", '<p style="margin:0">Tap <b>Start duty</b> when you begin work. The owner is told straight away that you are on duty today.</p>', "Start duty", function(){ clockIn(sess.staff); return true; });
+  modal("Start your duty?", '<p style="margin:0">Tap <b>Start duty</b> when you begin work. The owner is told straight away that you are on duty today.</p><p class="small" style="margin:8px 0 0">' + ic("pin") + ' ' + T("Your location is recorded when you start and end duty.") + '</p>', "Start duty", function(){ var sid = sess.staff; setTimeout(function(){ dutyWithLoc("in", sid); }, 60); return true; });
 }
 function signOut(){
   var wasWorker = isWorker();
   if (wasWorker){ logIt(meName() + " signed out", "login"); commit(); }
   sess = (!wasWorker && amOwner && ownerNoPw()) ? {kind:"out"} : null; saveSess(); cart = []; saveCart(); loginTab = ""; location.hash = ""; render();
 }
-function clockIn(id){
+function clockIn(id, loc){
   var s = staffBy(id); if (!s || openShift(id)) return;
-  state.shifts.push({id:uid(), sid:id, in:new Date().toISOString(), out:null});
+  var shf = {id:uid(), sid:id, in:new Date().toISOString(), out:null}; if (loc) shf.inLoc = loc; state.shifts.push(shf);
   var unplanned = rotaHasPlan() && rotaDay(new Date().getDay()).indexOf(id) < 0;
-  logIt(s.name + " clocked in" + (unplanned ? " (not on today's plan)" : ""), "duty"); toast(s.name + " clocked in at " + fmtTime(new Date()) + (unplanned ? ". Not on today's plan." : ""));
+  logIt(s.name + " clocked in" + (unplanned ? " (not on today's plan)" : "") + (loc ? " · " + locWords(loc) : ""), "duty"); toast(s.name + " clocked in at " + fmtTime(new Date()) + (unplanned ? ". Not on today's plan." : ""));
 }
-function clockOut(id){
+function clockOut(id, loc){
   var o = openShift(id), s = staffBy(id); if (!o || !s) return;
-  o.out = new Date().toISOString(); logIt(s.name + " clocked out after " + hrs(shiftHours(o)), "duty"); toast(s.name + " clocked out · " + hrs(shiftHours(o)));
+  o.out = new Date().toISOString(); if (loc) o.outLoc = loc; logIt(s.name + " clocked out after " + hrs(shiftHours(o)) + (loc ? " · " + locWords(loc) : ""), "duty"); toast(s.name + " clocked out · " + hrs(shiftHours(o)));
 }
 async function saveWorkerLogin(staff, user, pw){
   var path = "auth/w-" + staff.id, cur = credFor(staff.id);
@@ -2062,7 +2070,7 @@ function vToday(){
   var mine = state.sales.filter(function(s){ return s.st === me.id && within(s.at, r); }).slice().reverse();
   var total = sum(mine, function(s){ return s.total; }), low = lowList();
   return '<section class="card duty' + (o ? " on" : "") + '"><div class="card-b duty-b"><div class="duty-who">' + avHTML(me.name, me.photo, "lg") + '<div><h2 data-nt>' + esc(me.name) + '</h2><div class="small">' + esc(me.role || "Worker") + '</div></div></div>' +
-    '<div class="duty-state">' + (o ? '<span class="pill good">On duty</span><div class="small">Clocked in at ' + fmtTime(o.in) + ' · Today: ' + hrs(todayH) + '</div>' : '<span class="pill">Off duty</span><div class="small">Today: ' + hrs(todayH) + '</div>') + '</div>' +
+    '<div class="duty-state">' + (o ? '<span class="pill good">On duty</span><div class="small">Clocked in at ' + fmtTime(o.in) + ' · Today: ' + hrs(todayH) + '</div>' : '<span class="pill">Off duty</span><div class="small">Today: ' + hrs(todayH) + '</div>') + (o && o.inLoc ? '<div class="small">' + locPill(o.inLoc) + '</div>' : "") + '<div class="small">' + ic("pin") + ' ' + T("Your location is recorded when you start and end duty.") + '</div></div>' +
     (o ? '<button class="btn lg" data-act="clock-out" data-id="' + me.id + '">End duty</button>' : '<button class="btn primary lg" data-act="clock-in" data-id="' + me.id + '">Start duty</button>') + '</div></section>' +
     '<div class="tiles">' + tile("My sales today", money(total), mine.length + " sale" + (mine.length === 1 ? "" : "s")) + tile("Low or out of stock", fmtN(low.length, 0), "Tell the owner what to order", low.length ? "warn" : "") + '</div>' +
     '<div class="toolbar"><a class="btn primary lg" href="#sell">' + ic("sell") + 'New sale</a><a class="btn lg" href="#stock">' + ic("stock") + 'Receive stock</a><button class="btn lg" data-act="myday-pdf">' + ic("download") + 'Download my day</button></div>' +
@@ -2082,7 +2090,7 @@ function teamToday(r, me, noList){
   var rows = people.map(function(w){
     var sh = state.shifts.filter(function(x){ return x.sid === w.id && shiftHours(x, r) > 0; }).sort(function(a, b){ return a.in < b.in ? -1 : 1; }), o = openShift(w.id), b = by[w.id] || {n:0, rev:0};
     var times = sh.map(function(x){ return fmtTime(x.in) + "–" + (x.out ? fmtTime(x.out) : "…"); }).join(", ");
-    return '<div class="li team-li">' + avHTML(w.name, w.photo, o ? "on" : "") + '<div class="grow"><b data-nt>' + esc(w.name) + (w.id === me.id ? ' <span class="small">(' + T("You") + ')</span>' : "") + '</b><div class="small"><span class="pill ' + (o ? "good" : "") + '">' + (o ? "Still working" : "Left") + '</span> <span data-nt>' + times + '</span></div></div><div class="num team-n"><b>' + money(b.rev) + '</b><div class="small"><span data-nt>' + b.n + '</span> ' + (b.n === 1 ? "sale" : "sales") + '</div></div></div>';
+    return '<div class="li team-li">' + avHTML(w.name, w.photo, o ? "on" : "") + '<div class="grow"><b data-nt>' + esc(w.name) + (w.id === me.id ? ' <span class="small">(' + T("You") + ')</span>' : "") + '</b><div class="small"><span class="pill ' + (o ? "good" : "") + '">' + (o ? "Still working" : "Left") + '</span> <span data-nt>' + times + '</span></div>' + (function(){ var l = sh[sh.length - 1]; if (!l) return ""; var a = (l.inLoc ? locPill(l.inLoc) : "") + (l.out && l.outLoc ? ' ' + locPill(l.outLoc) : ""); return a && isBoss() ? '<div class="small team-loc">' + a + '</div>' : ""; })() + '</div><div class="num team-n"><b>' + money(b.rev) + '</b><div class="small"><span data-nt>' + b.n + '</span> ' + (b.n === 1 ? "sale" : "sales") + '</div></div></div>';
   });
   if (by.owner) rows.push('<div class="li team-li">' + avHTML(state.settings.owner || T("Owner"), state.settings.ownerPhoto) + '<div class="grow"><b data-nt>' + esc(state.settings.owner || T("Owner")) + '</b><div class="small">' + T("Owner") + '</div></div><div class="num team-n"><b>' + money(by.owner.rev) + '</b><div class="small"><span data-nt>' + by.owner.n + '</span> ' + (by.owner.n === 1 ? "sale" : "sales") + '</div></div></div>');
   var n = ui.teamN || 15, list = sales.slice(0, n);
@@ -2093,6 +2101,61 @@ function teamToday(r, me, noList){
     (list.length ? '<table class="sales-tbl team-sales"><thead><tr><th>Time</th><th>Items</th><th class="n">Total</th><th>Sold by</th></tr></thead><tbody>' + list.map(function(x){
       return '<tr><td class="num">' + fmtTime(x.at) + '</td><td>' + x.items.map(function(i){ return esc(i.name) + ' × ' + fmtN(i.qty, i.qty % 1 ? 2 : 0); }).join(", ") + '</td><td class="n">' + money(x.total) + '</td><td data-nt>' + esc(sellerName(x)) + '</td></tr>'; }).join("") + '</tbody></table>' +
       (sales.length > n ? '<div class="more-row"><button class="more-btn" data-act="team-more">Show more <span data-nt>(' + (sales.length - n) + ')</span></button></div>' : "") : '<div class="empty">No sales yet today.</div>') + '</div></section>';
+}
+
+/* ---------- Duty location: where the worker was at start and end of duty ---------- */
+function getLoc(){
+  return new Promise(function(res){
+    if (!navigator.geolocation) return res({no:"none"});
+    var done = false, t = setTimeout(function(){ if (!done){ done = true; res({no:"none"}); } }, 20000);
+    try {
+      navigator.geolocation.getCurrentPosition(function(p){ if (done) return; done = true; clearTimeout(t); res({lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy || 0)}); },
+        function(e){ if (done) return; done = true; clearTimeout(t); res({no:e && e.code === 1 ? "denied" : "none"}); },
+        {enableHighAccuracy:true, timeout:18000, maximumAge:0});
+    } catch(e){ done = true; clearTimeout(t); res({no:"none"}); }
+  });
+}
+function geoDist(a, b){ var R = 6371000, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r, x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R * Math.asin(Math.min(1, Math.sqrt(x))); }
+function geoR(){ return +state.settings.geoR || 100; }
+function locJudge(loc){ var g = state.settings.geo; if (loc && !loc.no && g){ loc.m = Math.round(geoDist(loc, g)); loc.ok = loc.m <= geoR() + Math.min(loc.acc || 0, 100); } return loc; }
+function distTxt(m){ return m < 1000 ? m + " m" : (m / 1000).toFixed(m < 10000 ? 1 : 0) + " km"; }
+function mapUrl(p){ return "https://www.google.com/maps?q=" + p.lat + "," + p.lng; }
+function locWords(loc){ if (!loc) return ""; if (loc.no) return loc.no === "denied" ? "location blocked" : "location not found"; if (loc.m == null) return "location saved"; return loc.ok ? "at the shop" : distTxt(loc.m) + " from the shop"; }
+function locPill(loc){
+  if (!loc) return "";
+  var cls = loc.no ? "warn" : loc.m == null ? "acc" : loc.ok ? "good" : "bad";
+  var txt = loc.no ? T(loc.no === "denied" ? "Location blocked" : "Location not found") : loc.m == null ? T("See on map") : loc.ok ? T("At the shop") : '<span data-nt>' + distTxt(loc.m) + '</span> ' + T("from the shop");
+  var p = '<span class="pill loc ' + cls + '">' + ic("pin") + txt + '</span>';
+  return loc.lat != null ? '<a class="loc-a" href="' + esc(mapUrl(loc)) + '" target="_blank" rel="noopener" title="' + esc(T("Open in map")) + '">' + p + '</a>' : p;
+}
+var dutyBusy = false;
+async function dutyWithLoc(kind, id){
+  if (dutyBusy) return; dutyBusy = true;
+  toast(T("Checking your location…"));
+  var loc = locJudge(await getLoc()); dutyBusy = false;
+  if (kind === "in" && openShift(id)) return;
+  if (kind === "in" && state.settings.geoStrict && state.settings.geo && !(loc && loc.ok)){
+    var msg = loc.no ? T("Tanza could not find where you are. Turn on location (GPS), allow Tanza to use it, then try again.") : T("You are") + ' <b data-nt>' + distTxt(loc.m) + '</b> ' + T("from the shop. Go to the shop, then start duty.");
+    modal("You are not at the shop", '<p style="margin:0">' + msg + '</p>', "Try again", function(){ setTimeout(function(){ dutyWithLoc("in", id); }, 60); return true; });
+    return;
+  }
+  if (kind === "in") clockIn(id, loc); else clockOut(id, loc);
+  commit(); render();
+}
+function geoSetHTML(st){
+  return '<div class="field full geo-box"><label>' + T("Duty location check") + '</label>' +
+    '<div class="small">' + T("When a worker starts or ends duty, Tanza records where they are and shows you if they are at the shop.") + '</div>' +
+    '<div class="small" style="margin-top:6px">' + (st.geo ? '<span class="pill good">' + ic("pin") + T("Shop point is set") + '</span> <a href="' + esc(mapUrl(st.geo)) + '" target="_blank" rel="noopener">' + T("Open in map") + '</a>' : '<span class="pill warn">' + T("Not set yet") + '</span> ' + T("Stand inside the shop and tap the button below.")) + '</div>' +
+    '<div class="toolbar" style="margin-top:8px"><button type="button" class="btn" data-act="geo-set">' + ic("pin") + T("Use where I am now as the shop") + '</button>' + (st.geo ? '<button type="button" class="btn danger" data-act="geo-clear">' + T("Remove") + '</button>' : "") + '</div></div>' +
+    '<div class="field"><label for="l-geor">' + T("Counts as at the shop within") + '</label><select class="input" id="l-geor" name="geoR" data-nt>' + [50, 100, 200, 500, 1000].map(function(m){ return '<option value="' + m + '"' + (geoR() === m ? " selected" : "") + '>' + distTxt(m) + '</option>'; }).join("") + '</select></div>' +
+    '<label class="field check-row"><input type="checkbox" name="geoStrict"' + (st.geoStrict ? " checked" : "") + '> <span>' + T("Workers must be at the shop to start duty") + '</span></label>';
+}
+async function geoSet(){
+  toast(T("Checking your location…"));
+  var loc = await getLoc();
+  if (loc.no){ modal("Location not found", '<p style="margin:0">' + T("Tanza could not find where you are. Turn on location (GPS), allow Tanza to use it, then try again.") + '</p>', "Done", function(){ return true; }); return; }
+  state.settings.geo = {lat:loc.lat, lng:loc.lng, acc:loc.acc};
+  logIt("Set the shop point for the duty location check"); commit(); render(); toast(T("Shop point saved"));
 }
 
 /* ---------- Chat: the owner and workers talk to each other ---------- */
@@ -2535,7 +2598,7 @@ function vSell(){
   var list = state.sales.filter(function(s){ return within(s.at, r); }).slice().reverse();
   var duty = "";
   if (isWorker()){ var me = meStaff(), sh = me && openShift(me.id);
-    duty = me ? '<div class="duty-bar' + (sh ? " on" : "") + '"><span class="dot"></span><span>' + (sh ? 'On duty since <b data-nt>' + fmtTime(sh.in) + '</b>' : 'You are not on duty') + '</span>' +
+    duty = me ? '<div class="duty-bar' + (sh ? " on" : "") + '"><span class="dot"></span><span>' + (sh ? 'On duty since <b data-nt>' + fmtTime(sh.in) + '</b>' : 'You are not on duty') + '</span>' + (sh && sh.inLoc ? locPill(sh.inLoc) : "") +
       (sh ? '<button class="btn" data-act="clock-out" data-id="' + me.id + '">End duty</button>' : '<button class="btn primary" data-act="clock-in" data-id="' + me.id + '">Start duty</button>') + '</div>' : ""; }
   return duty + '<div class="pos">' +
     '<section class="card"><div class="card-h"><h2>Pick products</h2><span class="hint">Tap an item to add it to the sale</span></div><div class="card-b grid">' +
@@ -2734,8 +2797,8 @@ function vStaff(){
         '<td><div class="row-actions"><button class="btn sm primary" data-act="pay-staff" data-id="' + x.s.id + '" data-due="' + Math.max(0, x.due) + '">Pay</button><button class="btn sm" data-act="staff-edit" data-id="' + x.s.id + '">Edit</button></div></td></tr>';
     }).join("") + '</tbody></table>' : '<div class="empty">No staff yet.</div>') + '</div></section>' +
     '<section class="card"><div class="card-h"><h2>Shift log</h2><div class="toolbar">' + shiftWhoSel() + '<span class="hint">' + labels[ui.payRange] + ' · <span data-nt>' + fmtN(allShifts.length, 0) + ' · ' + hrs(sum(allShifts, function(x){ return shiftHours(x, r); })) + '</span></span></div></div><div class="card-b flush tbl-wrap">' +
-    (shifts.length ? '<table><thead><tr><th>Worker</th><th>Date</th><th>Clocked in</th><th>Clocked out</th><th class="n">Hours</th><th></th></tr></thead><tbody>' + shifts.map(function(x){ var s = staffBy(x.sid);
-      return '<tr><td>' + esc(s ? s.name : "Removed worker") + '</td><td>' + fmtDate(x.in) + '</td><td class="num">' + fmtTime(x.in) + '</td><td class="num">' + (x.out ? fmtTime(x.out) : '<span class="pill good">Still working</span>') + '</td><td class="n">' + hrs(shiftHours(x)) + '</td><td><div class="row-actions"><button class="btn sm" data-act="shift-edit" data-id="' + x.id + '">Edit</button></div></td></tr>';
+    (shifts.length ? '<table class="shift-tbl"><thead><tr><th>Worker</th><th>Date</th><th>Clocked in</th><th>Clocked out</th><th class="n">Hours</th><th>Where</th><th></th></tr></thead><tbody>' + shifts.map(function(x){ var s = staffBy(x.sid);
+      return '<tr><td>' + esc(s ? s.name : "Removed worker") + '</td><td>' + fmtDate(x.in) + '</td><td class="num">' + fmtTime(x.in) + '</td><td class="num">' + (x.out ? fmtTime(x.out) : '<span class="pill good">Still working</span>') + '</td><td class="n">' + hrs(shiftHours(x)) + '</td><td class="loc-td">' + (x.inLoc || x.outLoc ? (x.inLoc ? '<div><span class="small">' + T("Start") + ':</span> ' + locPill(x.inLoc) + '</div>' : "") + (x.outLoc ? '<div><span class="small">' + T("End") + ':</span> ' + locPill(x.outLoc) + '</div>' : "") : '<span class="small">–</span>') + '</td><td><div class="row-actions"><button class="btn sm" data-act="shift-edit" data-id="' + x.id + '">Edit</button></div></td></tr>';
     }).join("") + '</tbody></table>' + (allShifts.length > shifts.length ? '<div class="more-row"><button class="more-btn" data-act="shift-more">Show more <span data-nt>(' + (allShifts.length - shifts.length) + ')</span></button></div>' : "") : '<div class="empty">No shifts recorded yet.</div>') + '</div></section>';
 }
 function shiftWhoSel(){ return '<select class="input who-pick" data-input="shiftWho" aria-label="Worker" data-nt>' + [["", T("All workers")]].concat(state.staff.map(function(x){ return [x.id, x.name]; })).map(function(x){ return '<option value="' + esc(x[0]) + '"' + ((ui.shiftWho || "") === x[0] ? " selected" : "") + '>' + esc(x[1]) + '</option>'; }).join("") + '</select>'; }
@@ -2857,7 +2920,7 @@ function vSettings(){
     '<div class="field full ac-field"><label for="l-city">Town or region</label><input class="input" id="l-city" data-ac="city" autocomplete="off" name="city" value="' + esc(st.city) + '" placeholder="Start typing, e.g. Dar es Salaam or Moshi"></div>' +
     '<div class="field full ac-field"><label for="l-loc">Shop location (area, street or landmark)</label><input class="input" id="l-loc" data-ac="area" autocomplete="off" name="location" value="' + esc(st.location) + '" placeholder="e.g. Kariakoo, Msimbazi Street, near the market"></div>' +
     '<div class="field full"><label for="l-map">Map link (optional)</label><input class="input" id="l-map" name="mapLink" value="' + esc(st.mapLink) + '" placeholder="Paste a Google Maps link to the shop"></div>' +
-    '<div class="small full">To get a map link, open Google Maps on your phone, find the shop, tap Share and copy the link.</div>' +
+    '<div class="small full">To get a map link, open Google Maps on your phone, find the shop, tap Share and copy the link.</div>' + geoSetHTML(st) +
     '<div class="err-text full" id="loc-err"></div><div class="full toolbar"><button class="btn primary" type="submit">Save location</button>' + (amOwner && (st.location || st.city || st.mapLink) ? '<button class="btn danger" type="button" data-act="clear-location">Clear location</button>' : "") + '</div></form></details>' +
     sec("look") + secHead("look", "Appearance", dot + '<span>' + themeName + '</span> · <span>' + (ACCENTS[st.accent] || ACCENTS.shoppro).name + '</span> · <span data-nt>' + langInfo(wantLang())[1] + '</span>') +
     '<div class="card-b form-grid">' +
@@ -4050,8 +4113,10 @@ document.addEventListener("click", function(ev){
     case "shift-edit": shiftForm(state.shifts.filter(function(x){ return x.id === id; })[0]); return;
     case "shift-del": closeModal(); var shd = state.shifts.filter(function(x){ return x.id === id; })[0]; if (!shd) return;
       confirmDelete("Delete this shift?", ((staffBy(shd.sid) || {}).name || "") + " · " + fmtDT(shd.in) + (shd.out ? " – " + fmtTime(shd.out) : ""), "Delete permanently", function(){ state.shifts = state.shifts.filter(function(x){ return x.id !== id; }); toast("Shift deleted"); logIt("Deleted a shift"); }); return;
-    case "clock-in": clockIn(id); mutated = true; break;
-    case "clock-out": clockOut(id); mutated = true; break;
+    case "clock-in": if (isWorker() && id === sess.staff){ dutyWithLoc("in", id); return; } clockIn(id); mutated = true; break;
+    case "clock-out": if (isWorker() && id === sess.staff){ dutyWithLoc("out", id); return; } clockOut(id); mutated = true; break;
+    case "geo-set": geoSet(); return;
+    case "geo-clear": delete state.settings.geo; logIt("Removed the shop point for the duty location check"); commit(); render(); return;
     case "pay-range": ui.payRange = v; render(); return;
     case "rota-tog": (function(){ var d = +v, ids = rotaDay(d).slice(), i = ids.indexOf(id); if (i >= 0) ids.splice(i, 1); else ids.push(id); setRota(d, ids); })(); mutated = true; break;
     case "rota-all": (function(){ var d = +v, staff = state.staff.filter(function(s){ return s.active; }); setRota(d, rotaDay(d).length === staff.length ? [] : staff.map(function(s){ return s.id; })); })(); mutated = true; break;
@@ -4174,7 +4239,7 @@ document.addEventListener("submit", function(ev){
   if (kind === "location"){
     var ml = v.mapLink.trim();
     if (ml && !/^https?:\/\//i.test(ml)){ $("#loc-err").textContent = "The map link should start with https://"; return; }
-    state.settings.location = v.location.trim(); state.settings.city = v.city.trim(); state.settings.mapLink = ml;
+    state.settings.location = v.location.trim(); state.settings.city = v.city.trim(); state.settings.mapLink = ml; if (v.geoR) state.settings.geoR = +v.geoR; state.settings.geoStrict = !!v.geoStrict;
     logIt("Changed the shop location"); commit(); render(); toast("Location saved"); return;
   }
   if (kind === "salesset"){ saveSalesSettings(v); return; }
