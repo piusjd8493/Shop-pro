@@ -1,0 +1,485 @@
+/*
+  Tanza Market: buyers and online orders.
+
+  Public data lives under market/<customer code>, apart from the private shop data (tenants/<shop code>):
+    market/<pub>                 the business's public page (name, type, contacts, photos, listed in the market or not)
+    market/<pub>/items/<id>      products and services with their selling price only (never the buy price or profit)
+    market/<pub>/img/<id>        pictures for that page
+    market/<pub>/staff/<uid>     devices of the business (owner and workers), proven with the private shop code
+    market/<pub>/orders/<id>     orders from buyers
+    market/<pub>/chats/<buyer>   chat between one buyer and the business, messages in /msgs
+    buyers/<uid>                 the buyer's own name, phone, address, businesses and orders
+*/
+(function () {
+  "use strict";
+  var FB = window.__spFB;
+  if (!FB) return;
+  var fs = FB.fs, auth = FB.auth, FV = FB.firebase.firestore.FieldValue;
+
+  function tr(s) { try { return typeof window.T === "function" ? window.T(s) : s; } catch (e) { return s; } }
+  function tf(s) { var a = arguments; return tr(s).replace(/\{(\d)\}/g, function (m, i) { var v = a[+i + 1]; return v == null ? "" : v; }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function uid() { return auth.currentUser ? auth.currentUser.uid : ""; }
+  function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); }
+  function cleanPub(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function prettyPub(c) { c = cleanPub(c); return c.replace(/(.{4})(?=.)/g, "$1-"); }
+  function newPub() { var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", a = new Uint32Array(8), s = ""; crypto.getRandomValues(a); for (var i = 0; i < 8; i++) s += A[a[i] % A.length]; return s; }
+  function money(n, d) { d = d || {}; var dec = +d.dec || 0; return (d.cur ? d.cur + " " : "") + (+n || 0).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+  function cleanPhone(p) { return String(p || "").replace(/[^\d+]/g, ""); }
+  function waLink(p, text) { var n = cleanPhone(p).replace(/^\+/, ""); if (/^0\d{9}$/.test(n)) n = "255" + n.slice(1); return "https://wa.me/" + n + (text ? "?text=" + encodeURIComponent(text) : ""); }
+  function notify(title, body) { try { if (window.__spNotify && window.__spNotify(title, body)) return; } catch (e) {} }
+  function when(iso) { var d = new Date(iso); if (isNaN(d)) return ""; var t = new Date(); var same = d.toDateString() === t.toDateString(); return same ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString([], { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+  var STATUS = { "new": "Waiting for the business", accepted: "Accepted", ready: "Ready to collect", delivering: "On the way", done: "Completed", cancelled: "Cancelled" };
+  var STEPS = ["new", "accepted", "ready", "done"];
+  function statusText(o) { if (o.status === "ready" && o.deliver) return tr("On the way"); return tr(STATUS[o.status] || o.status); }
+
+  /* ---------- pictures ---------- */
+  var IMG = {};
+  function img(pub, id) {
+    if (!id) return Promise.resolve("");
+    var k = pub + "/" + id; if (IMG[k]) return IMG[k];
+    IMG[k] = fs.doc("market/" + pub + "/img/" + id).get().then(function (s) { return s.exists ? (s.data().d || "") : ""; }).catch(function () { delete IMG[k]; return ""; });
+    return IMG[k];
+  }
+  function fillImgs(root) {
+    (root || document).querySelectorAll("img[data-mimg]:not([src])").forEach(function (el) {
+      var p = el.getAttribute("data-mimg").split("/");
+      img(p[0], p[1]).then(function (u) { if (u) el.src = u; else el.classList.add("none"); });
+    });
+  }
+
+  /* =====================================================================
+     Business side: used by the Tanza app of the owner and the workers
+     ===================================================================== */
+  var SHOP = { pub: "", sid: "", unsub: [], orders: [], chats: [], onChange: null, seenAt: Date.now(), staffOk: {} };
+  function ensureStaff(pub, sid, name) {
+    var k = pub + "|" + uid(); if (!uid() || SHOP.staffOk[k]) return SHOP.staffOk[k] || Promise.resolve();
+    var t = FB.tenant(); if (!t) return Promise.resolve();
+    SHOP.staffOk[k] = fs.doc("market/" + pub + "/staff/" + uid()).set({ t: t, sid: sid, name: name || "", at: Date.now() }).catch(function (e) { delete SHOP.staffOk[k]; throw e; });
+    return SHOP.staffOk[k];
+  }
+  function hashOf(o) { var s = JSON.stringify(o), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); }
+  var pubBusy = null, pubAgain = null;
+  /* writes the public page: only what changed since the last time */
+  function publish(pub, sid, name, data) {
+    if (pubBusy) { pubAgain = [pub, sid, name, data]; return pubBusy; }
+    var hk = "tzm-h-" + pub, H = {}; try { H = JSON.parse(lsGet(hk) || "{}") || {}; } catch (e) {}
+    pubBusy = FB.authReady.then(function () { return ensureStaff(pub, sid, name); }).then(function () {
+      var jobs = [], NH = {};
+      var dh = hashOf(Object.assign({}, data.doc, { upd: 0 })); NH.doc = dh; if (H.doc !== dh) jobs.push(fs.doc("market/" + pub).set(data.doc));
+      data.items.forEach(function (it) { var h = hashOf(it); NH["i:" + it.id] = h; if (H["i:" + it.id] !== h) jobs.push(fs.doc("market/" + pub + "/items/" + it.id).set(it)); });
+      Object.keys(H).forEach(function (k) { if (k.indexOf("i:") === 0 && !NH[k]) jobs.push(fs.doc("market/" + pub + "/items/" + k.slice(2)).delete()); });
+      Object.keys(data.imgs).forEach(function (id) { var u = data.imgs[id]; if (!u) return; NH["g:" + id] = 1; if (!H["g:" + id]) jobs.push(fs.doc("market/" + pub + "/img/" + id).set({ d: u })); });
+      return Promise.all(jobs.map(function (j) { return j.catch(function (e) { NH.err = 1; }); })).then(function () { if (!NH.err) lsSet(hk, JSON.stringify(NH)); return jobs.length; });
+    }).catch(function () { return -1; }).then(function (n) {
+      pubBusy = null; if (pubAgain) { var a = pubAgain; pubAgain = null; publish(a[0], a[1], a[2], a[3]); } return n;
+    });
+    return pubBusy;
+  }
+  function unpublish(pub) { return fs.doc("market/" + pub).set({ open: false, listed: false, upd: Date.now() }, { merge: true }).catch(function () {}); }
+  function stopShop() { SHOP.unsub.forEach(function (u) { try { u(); } catch (e) {} }); SHOP.unsub = []; SHOP.pub = ""; SHOP.orders = []; SHOP.chats = []; }
+  /* the business listens to its orders and chats; new ones make an alert */
+  function listenShop(pub, sid, name, onChange) {
+    if (SHOP.pub === pub && SHOP.unsub.length) { SHOP.onChange = onChange; return; }
+    stopShop(); SHOP.pub = pub; SHOP.sid = sid; SHOP.onChange = onChange; SHOP.seenAt = Date.now();
+    var first = { o: true, c: true };
+    FB.authReady.then(function () { return ensureStaff(pub, sid, name); }).then(function () {
+      if (SHOP.pub !== pub) return;
+      SHOP.unsub.push(fs.collection("market/" + pub + "/orders").orderBy("at", "desc").limit(150).onSnapshot(function (snap) {
+        SHOP.orders = snap.docs.map(function (d) { var o = d.data(); o.id = d.id; return o; });
+        if (!first.o) snap.docChanges().forEach(function (ch) {
+          var o = ch.doc.data();
+          if (ch.type === "added" && o.status === "new") notify(tr("New order"), tf("{0} ordered {1} item(s)", o.bname || tr("A buyer"), (o.items || []).length) + " · " + money(o.total, o));
+          if (ch.type === "modified" && o.bpaid && o.bpaid.at && o.bpaid.at > SHOP.seenAt && !o.paid && ch.doc.metadata.hasPendingWrites === false && o.bpaidSeen !== o.bpaid.at) notify(tr("Buyer says they paid"), (o.bname || "") + " · " + money(o.total, o) + (o.bpaid.ref ? " · " + o.bpaid.ref : ""));
+          if (ch.type === "modified" && o.status === "cancelled" && o.cancelBy === "b") notify(tr("Order cancelled by the buyer"), o.bname || "");
+        });
+        first.o = false; if (SHOP.onChange) SHOP.onChange();
+      }, function () {}));
+      SHOP.unsub.push(fs.collection("market/" + pub + "/chats").orderBy("at", "desc").limit(150).onSnapshot(function (snap) {
+        SHOP.chats = snap.docs.map(function (d) { var c = d.data(); c.id = d.id; return c; });
+        if (!first.c) snap.docChanges().forEach(function (ch) { var c = ch.doc.data(); if (ch.type !== "removed" && c.lastFrom === "b" && !ch.doc.metadata.hasPendingWrites) notify(tf("Message from {0}", c.bname || tr("a buyer")), c.last || ""); });
+        first.c = false; if (SHOP.onChange) SHOP.onChange();
+      }, function () {}));
+    }).catch(function () {});
+  }
+  function updateOrder(pub, id, patch) { patch.upd = Date.now(); return fs.doc("market/" + pub + "/orders/" + id).update(patch); }
+  function sendMsg(pub, buyer, from, who, text, extra) {
+    var m = { from: from, who: who || "", text: String(text || "").slice(0, 2000), at: new Date().toISOString() };
+    if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; });
+    var chat = { at: m.at, last: m.text.slice(0, 140), lastFrom: from };
+    if (from === "b") { chat.unreadShop = FV.increment(1); } else { chat.unreadBuyer = FV.increment(1); }
+    if (extra && extra.bname) { chat.bname = extra.bname; chat.bphone = extra.bphone || ""; }
+    return Promise.all([fs.collection("market/" + pub + "/chats/" + buyer + "/msgs").doc(rid()).set(m), fs.doc("market/" + pub + "/chats/" + buyer).set(chat, { merge: true })]);
+  }
+  function listenMsgs(pub, buyer, cb) {
+    return fs.collection("market/" + pub + "/chats/" + buyer + "/msgs").orderBy("at").limitToLast(300).onSnapshot(function (s) { cb(s.docs.map(function (d) { var m = d.data(); m.id = d.id; return m; })); }, function () { cb(null); });
+  }
+  function readChat(pub, buyer, side) { var o = {}; o[side === "b" ? "unreadBuyer" : "unreadShop"] = 0; return fs.doc("market/" + pub + "/chats/" + buyer).set(o, { merge: true }).catch(function () {}); }
+
+  window.TZM = {
+    newPub: newPub, prettyPub: prettyPub, publish: publish, unpublish: unpublish, listenShop: listenShop, stopShop: stopShop,
+    orders: function () { return SHOP.orders; }, chats: function () { return SHOP.chats; },
+    updateOrder: updateOrder, sendMsg: sendMsg, listenMsgs: listenMsgs, readChat: readChat, img: img, fillImgs: fillImgs, money: money, waLink: waLink,
+    statusText: statusText, link: function (pub) { return "https://piusjd8493.github.io/Tanza/?buy=" + cleanPub(pub); }
+  };
+
+  /* =====================================================================
+     Buyer side: a full-screen shop window for customers
+     ===================================================================== */
+  var CSS = ".tzm{position:fixed;inset:0;z-index:99990;background:#F3F5F9;color:#14203a;font-family:'IBM Plex Sans',system-ui,sans-serif;display:flex;flex-direction:column;color-scheme:light}" +
+    ".tzm *{box-sizing:border-box}.tzm button{font:inherit;cursor:pointer}.tzm input,.tzm textarea,.tzm select{font:inherit;background:#fff;color:#14203a;-webkit-text-fill-color:#14203a;border:1.5px solid #D5DCEA;border-radius:12px;padding:11px 12px;width:100%}" +
+    ".tzm-top{background:linear-gradient(135deg,#14307F,#1E4FC4);color:#fff;padding:12px 14px 14px;padding-top:max(12px,env(safe-area-inset-top))}" +
+    ".tzm-row{display:flex;align-items:center;gap:10px}.tzm-grow{flex:1;min-width:0}.tzm-top h1{font-size:18px;margin:0}.tzm-top small{opacity:.8}" +
+    ".tzm-ib{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:12px;min-width:40px;height:40px;font-size:18px;display:inline-flex;align-items:center;justify-content:center;position:relative}" +
+    ".tzm-ib i{position:absolute;top:-4px;right:-4px;background:#F26A0F;color:#fff;font-style:normal;font-size:11px;font-weight:700;border-radius:10px;min-width:18px;height:18px;line-height:18px;padding:0 4px}" +
+    ".tzm-search{margin-top:10px;position:relative}.tzm-search input{border:0;padding-left:38px;height:44px}.tzm-search span{position:absolute;left:12px;top:11px;opacity:.55}" +
+    ".tzm-body{flex:1;overflow:auto;padding:14px;padding-bottom:110px;-webkit-overflow-scrolling:touch}.tzm-body h2{font-size:16px;margin:18px 0 8px}" +
+    ".tzm-card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(20,32,58,.08);margin-bottom:10px}" +
+    ".tzm-biz{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px;box-shadow:0 1px 3px rgba(20,32,58,.08);margin-bottom:10px;width:100%;border:0;text-align:left;color:inherit}" +
+    ".tzm-biz .ph{width:64px;height:64px;border-radius:12px;background:#E7ECF7;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:28px}.tzm-biz .ph img{width:100%;height:100%;object-fit:cover}" +
+    ".tzm-biz b{display:block;font-size:15px}.tzm-biz small{color:#5d6980;display:block;margin-top:2px}.tzm-pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:20px;padding:2px 8px;background:#E7ECF7;color:#14307F;margin:4px 4px 0 0}" +
+    ".tzm-pill.ok{background:#DFF3EA;color:#0E7C5A}.tzm-pill.low{background:#FFF0DB;color:#A65C00}.tzm-pill.out{background:#FDE2E2;color:#B42318}" +
+    ".tzm-code{display:flex;gap:8px}.tzm-code input{text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:700}" +
+    ".tzm-btn{border:0;border-radius:12px;padding:12px 16px;font-weight:600;background:#EEF2FB;color:#14307F;white-space:nowrap}.tzm-btn.pri{background:#F26A0F;color:#fff}.tzm-btn.go{background:#0E7C5A;color:#fff}.tzm-btn.full{width:100%;display:block;margin-top:10px;padding:14px}.tzm-btn.sm{padding:8px 12px;font-size:13px}" +
+    ".tzm-gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-14px -14px 12px;padding:0}.tzm-gal img{height:200px;min-width:86%;object-fit:cover;scroll-snap-align:start;background:#dde3ef}.tzm-gal.one img{min-width:100%}" +
+    ".tzm-contact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.tzm-contact a,.tzm-contact button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:12px;background:#EEF2FB;color:#14307F;padding:9px 4px;font-size:12px;font-weight:600;text-decoration:none}.tzm-contact span{font-size:19px}" +
+    ".tzm-chips{display:flex;gap:6px;overflow-x:auto;margin:12px 0 6px;padding-bottom:4px}.tzm-chips button{border:1.5px solid #D5DCEA;background:#fff;border-radius:20px;padding:6px 12px;white-space:nowrap;font-size:13px;color:#14203a}.tzm-chips button.on{background:#14307F;border-color:#14307F;color:#fff}" +
+    ".tzm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}" +
+    ".tzm-p{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(20,32,58,.08);display:flex;flex-direction:column}.tzm-p .im{aspect-ratio:4/3;background:#E7ECF7;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}.tzm-p .im img{width:100%;height:100%;object-fit:cover}.tzm-p .im img.none{display:none}" +
+    ".tzm-p .tx{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px;flex:1}.tzm-p b{font-size:14px;line-height:1.25}.tzm-p .pr{color:#0E7C5A;font-weight:700;font-size:15px}.tzm-p .ad{margin-top:auto;padding-top:6px}" +
+    ".tzm-step{display:inline-flex;align-items:center;border:1.5px solid #D5DCEA;border-radius:12px;overflow:hidden;background:#fff}.tzm-step button{border:0;background:#fff;width:34px;height:34px;font-size:18px;color:#14307F}.tzm-step span{min-width:30px;text-align:center;font-weight:700}" +
+    ".tzm-bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:99991}.tzm-bar button{width:100%;border:0;border-radius:16px;background:#F26A0F;color:#fff;padding:15px 18px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;box-shadow:0 8px 24px rgba(242,106,15,.35)}" +
+    ".tzm-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF1F6}.tzm-line:last-child{border:0}.tzm-tot{display:flex;justify-content:space-between;font-size:17px;font-weight:700;padding-top:10px}" +
+    ".tzm-lbl{display:block;font-size:13px;font-weight:600;color:#4a5670;margin:10px 0 4px}.tzm-err{color:#B42318;font-size:14px;min-height:18px;margin-top:6px}" +
+    ".tzm-seg{display:flex;gap:8px}.tzm-seg label{flex:1}.tzm-seg input{position:absolute;opacity:0;width:auto}.tzm-seg span{display:block;text-align:center;border:1.5px solid #D5DCEA;border-radius:12px;padding:10px;font-weight:600;background:#fff}.tzm-seg input:checked+span{border-color:#14307F;background:#E7ECF7;color:#14307F}" +
+    ".tzm-tl{display:flex;justify-content:space-between;margin:12px 0 4px;position:relative}.tzm-tl:before{content:'';position:absolute;left:12px;right:12px;top:11px;height:3px;background:#E1E6F0}.tzm-tl div{position:relative;text-align:center;font-size:11px;color:#8a94a8;flex:1}.tzm-tl div i{display:block;width:24px;height:24px;border-radius:50%;background:#E1E6F0;margin:0 auto 4px;font-style:normal;line-height:24px;color:#fff;font-size:13px}.tzm-tl div.on{color:#0E7C5A;font-weight:600}.tzm-tl div.on i{background:#0E7C5A}" +
+    ".tzm-chat{display:flex;flex-direction:column;gap:6px}.tzm-m{max-width:80%;padding:8px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:14.5px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}.tzm-m.me{align-self:flex-end;background:#DCF3E8}.tzm-m small{display:block;font-size:11px;color:#7a8499;margin-top:2px}" +
+    ".tzm-send{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;box-shadow:0 -2px 10px rgba(0,0,0,.06);z-index:99991}" +
+    ".tzm-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;box-shadow:0 -2px 12px rgba(20,32,58,.08);padding-bottom:env(safe-area-inset-bottom);z-index:99990}.tzm-nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:11.5px;color:#5d6980;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}.tzm-nav button span{font-size:20px}.tzm-nav button.on{color:#14307F;font-weight:700}.tzm-nav i{position:absolute;top:4px;left:55%;background:#F26A0F;color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:9px;min-width:16px;height:16px;line-height:16px;padding:0 3px}" +
+    ".tzm-empty{text-align:center;color:#6b7690;padding:26px 10px}.tzm-empty span{font-size:40px;display:block;margin-bottom:6px}.tzm-muted{color:#6b7690;font-size:13.5px}.tzm-toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#14203a;color:#fff;padding:10px 16px;border-radius:12px;z-index:99999;font-size:14px;max-width:90%}" +
+    ".tzm-hit{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);color:inherit}.tzm-hit b{font-size:14px}.tzm-hit small{display:block;color:#5d6980}";
+  var B = { el: null, view: "home", pub: "", shop: null, items: [], cat: "", q: "", cart: {}, listed: [], prof: null, orders: {}, ounsub: {}, chats: {}, cunsub: {}, msgs: null, munsub: null, chatPub: "", hist: [] };
+  function cartKey() { return "tzm-cart"; }
+  function loadCart() { try { B.cart = JSON.parse(lsGet(cartKey()) || "{}") || {}; } catch (e) { B.cart = {}; } }
+  function saveCart() { lsSet(cartKey(), JSON.stringify(B.cart)); }
+  function cartOf(pub) { return B.cart[pub] || (B.cart[pub] = {}); }
+  function cartCount(pub) { var c = B.cart[pub] || {}, n = 0; Object.keys(c).forEach(function (k) { n += c[k].q; }); return n; }
+  function cartTotal(pub) { var c = B.cart[pub] || {}, t = 0; Object.keys(c).forEach(function (k) { t += c[k].q * c[k].price; }); return t; }
+  function toast(t) { var d = document.createElement("div"); d.className = "tzm-toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
+  function profKey() { return "buyers/" + uid(); }
+  function saveProf(p) { B.prof = Object.assign(B.prof || {}, p); lsSet("tzm-prof", JSON.stringify(B.prof)); return fs.doc(profKey()).set(p, { merge: true }).catch(function () {}); }
+  function bizEmoji(d) { var m = { shop: "🏪", supermarket: "🛒", wholesale: "📦", kiosk: "🏬", salon: "💇", barber: "💈", beauty: "💅", tailor: "🧵", restaurant: "🍲", fastfood: "🍟", cafe: "☕", bakery: "🥐", juice: "🥤", bar: "🍺", butchery: "🥩", fish: "🐟", greengrocer: "🥬", farm: "🌾", livestock: "🐄", agrovet: "🌱", pharmacy: "💊", clinic: "🩺", cosmetics: "💄", fashion: "👗", mitumba: "👕", electronics: "📱", repairs: "🔧", hardware: "🔨", garage: "🚗", spares: "⚙️", fuel: "⛽", stationery: "📚", mobile: "💸", transport: "🚚", carwash: "🧽", school: "🎓", lodge: "🛏️", events: "🎉", photo: "📷", gym: "🏋️", crafts: "🧺", furniture: "🪑", water: "💧", online: "🌐" }; return m[d && d.biz] || "🛍️"; }
+
+  function shell(title, sub, back, extra) {
+    return '<div class="tzm-top"><div class="tzm-row">' + (back ? '<button class="tzm-ib" data-b="back" aria-label="' + esc(tr("Back")) + '">‹</button>' : '<button class="tzm-ib" data-b="menu" aria-label="' + esc(tr("More")) + '">☰</button>') +
+      '<div class="tzm-grow"><h1>' + esc(title) + '</h1>' + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</div>' + (extra || "") + '</div>' + (back ? "" : '<div class="tzm-search"><span>🔍</span><input data-bq placeholder="' + esc(tr("Search businesses or products")) + '" value="' + esc(B.q) + '"></div>') + '</div>';
+  }
+  function nav() {
+    var unreadO = Object.keys(B.orders).filter(function (k) { var o = B.orders[k]; return o && o.upd > (+(lsGet("tzm-oseen-" + k) || 0)); }).length;
+    var unreadC = Object.keys(B.chats).reduce(function (n, k) { return n + ((B.chats[k] && B.chats[k].unreadBuyer) || 0); }, 0);
+    var it = [["home", "🏠", "Market"], ["orders", "🧾", "My orders", unreadO], ["chats", "💬", "Messages", unreadC], ["me", "👤", "Me"]];
+    return '<div class="tzm-nav">' + it.map(function (x) { return '<button class="' + (B.view === x[0] ? "on" : "") + '" data-b="go" data-v="' + x[0] + '"><span>' + x[1] + '</span>' + tr(x[2]) + (x[3] ? '<i>' + x[3] + '</i>' : "") + '</button>'; }).join("") + '</div>';
+  }
+  function render() {
+    if (!B.el) return;
+    var h = "";
+    if (B.view === "home") h = vHome(); else if (B.view === "shop") h = vShop(); else if (B.view === "cart") h = vCart(); else if (B.view === "orders") h = vOrders(); else if (B.view === "order") h = vOrder(); else if (B.view === "chats") h = vChats(); else if (B.view === "chat") h = vChat(); else if (B.view === "me") h = vMe();
+    var sc = B.el.querySelector(".tzm-body"), keep = sc && B.lastView === B.view ? sc.scrollTop : 0, focus = document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute("data-bq");
+    B.el.innerHTML = h; B.lastView = B.view;
+    var nb = B.el.querySelector(".tzm-body"); if (nb) nb.scrollTop = B.view === "chat" ? nb.scrollHeight : keep;
+    if (focus) { var q = B.el.querySelector("[data-bq]"); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+    fillImgs(B.el);
+  }
+  function go(v, push) { if (push !== false && B.view !== v) B.hist.push(B.view); B.view = v; render(); }
+  function back() { var v = B.hist.pop() || "home"; if (B.munsub && v !== "chat") { B.munsub(); B.munsub = null; } B.view = v; render(); }
+
+  /* ----- market home ----- */
+  function loadListed() {
+    return fs.collection("market").where("listed", "==", true).limit(300).get().then(function (s) {
+      B.listed = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; }).filter(function (x) { return x.open !== false; });
+      B.listed.sort(function (a, b) { return (b.upd || 0) - (a.upd || 0); }); render();
+    }).catch(function () { B.listedErr = 1; render(); });
+  }
+  function bizCard(d, extra) {
+    var ph = d.photos && d.photos[0] ? '<img data-mimg="' + d.id + '/' + esc(d.photos[0]) + '" alt="">' : (d.logo ? '<img data-mimg="' + d.id + '/' + esc(d.logo) + '" alt="">' : bizEmoji(d));
+    return '<button class="tzm-biz" data-b="open" data-v="' + d.id + '"><span class="ph">' + ph + '</span><span class="tzm-grow"><b>' + esc(d.name || "") + '</b><small>' + esc([tr(d.bizName || ""), d.city].filter(Boolean).join(" · ")) + '</small>' + (extra || (d.n ? '<span class="tzm-pill">' + tf("{0} products", d.n) + '</span>' : "")) + (d.deliver ? '<span class="tzm-pill ok">🚚 ' + tr("Delivery") + '</span>' : "") + '</span><span>›</span></button>';
+  }
+  function vHome() {
+    var q = norm(B.q), mine = (B.prof && B.prof.shops) || [];
+    var h = shell(tr("Tanza Market"), tr("Find businesses, see their products and order"), false, '<button class="tzm-ib" data-b="go" data-v="cart" aria-label="' + esc(tr("Basket")) + '">🧺' + (allCartCount() ? '<i>' + allCartCount() + '</i>' : "") + '</button>');
+    h += '<div class="tzm-body">';
+    if (q) {
+      var biz = B.listed.filter(function (d) { return norm([d.name, d.bizName, d.city, d.location].join(" ")).indexOf(q) >= 0; });
+      var prods = []; B.listed.forEach(function (d) { (d.kw || []).forEach(function (k) { if (norm(k).indexOf(q) >= 0) prods.push([d, k]); }); });
+      h += '<h2>' + tr("Businesses") + '</h2>' + (biz.length ? biz.slice(0, 30).map(function (d) { return bizCard(d); }).join("") : '<p class="tzm-muted">' + tr("No business matches.") + '</p>');
+      h += '<h2>' + tr("Products") + '</h2>' + (prods.length ? prods.slice(0, 40).map(function (x) { return '<button class="tzm-hit" data-b="open" data-v="' + x[0].id + '" data-q="' + esc(x[1]) + '"><b>' + esc(x[1]) + '</b><small>' + esc(x[0].name) + (x[0].city ? " · " + esc(x[0].city) : "") + '</small></button>'; }).join("") : '<p class="tzm-muted">' + tr("No product matches.") + '</p>');
+    } else {
+      h += '<div class="tzm-card"><b>' + tr("Have a customer code?") + '</b><p class="tzm-muted" style="margin:4px 0 10px">' + tr("Businesses give their customer code or link. Type it to open their shop.") + '</p><div class="tzm-code"><input data-bcode placeholder="XXXX-XXXX" autocomplete="off"><button class="tzm-btn pri" data-b="code">' + tr("Open") + '</button></div><div class="tzm-err" id="tzm-cerr"></div></div>';
+      if (mine.length) h += '<h2>' + tr("Your businesses") + '</h2>' + mine.slice(0, 12).map(function (m) { return bizCard({ id: m.pub, name: m.name, bizName: m.bizName, city: m.city, photos: m.photo ? [m.photo] : [] }, " "); }).join("");
+      h += '<h2>' + tr("Discover businesses") + '</h2>' + (B.listed.length ? B.listed.slice(0, 60).map(function (d) { return bizCard(d); }).join("") : '<div class="tzm-empty"><span>🏪</span>' + (B.listedErr ? tr("Could not load businesses. Check the internet.") : tr("Loading…")) + '</div>');
+    }
+    return h + '</div>' + nav();
+  }
+  function allCartCount() { var n = 0; Object.keys(B.cart).forEach(function (p) { n += cartCount(p); }); return n; }
+
+  /* ----- one business ----- */
+  function openShop(pub, q) {
+    pub = cleanPub(pub); if (!pub) return Promise.resolve(false);
+    B.pub = pub; B.shop = null; B.items = []; B.cat = ""; B.iq = q || "";
+    if (B.view !== "shop") go("shop");
+    return fs.doc("market/" + pub).get().then(function (s) {
+      if (!s.exists || s.data().open === false) { B.shop = { missing: true }; render(); return false; }
+      B.shop = s.data(); B.shop.id = pub; render();
+      var mine = ((B.prof && B.prof.shops) || []).filter(function (m) { return m.pub !== pub; });
+      mine.unshift({ pub: pub, name: B.shop.name || "", bizName: B.shop.bizName || "", city: B.shop.city || "", photo: (B.shop.photos || [])[0] || "" });
+      saveProf({ shops: mine.slice(0, 30) });
+      listenChat(pub);
+      return fs.collection("market/" + pub + "/items").get().then(function (s2) {
+        B.items = s2.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+        render(); return true;
+      });
+    }).catch(function () { B.shop = { missing: true, err: true }; render(); return false; });
+  }
+  function stockPill(it, d) {
+    if (it.st === "svc") return '<span class="tzm-pill">' + tr("Service") + '</span>';
+    if (it.st === "out") return '<span class="tzm-pill out">' + tr("Out of stock") + '</span>';
+    if (it.st === "low") return '<span class="tzm-pill low">' + (d.showQty && it.qty != null ? tf("Only {0} left", it.qty) : tr("Few left")) + '</span>';
+    return '<span class="tzm-pill ok">' + (d.showQty && it.qty != null ? tf("{0} in stock", it.qty) : tr("Available")) + '</span>';
+  }
+  function vShop() {
+    var d = B.shop;
+    if (!d) return shell(tr("Loading…"), "", true) + '<div class="tzm-body"><div class="tzm-empty"><span>⏳</span>' + tr("Loading…") + '</div></div>';
+    if (d.missing) return shell(tr("Not found"), "", true) + '<div class="tzm-body"><div class="tzm-empty"><span>🔎</span>' + (d.err ? tr("Could not open. Check the internet and try again.") : tr("No business has this customer code, or it is closed now.")) + '</div></div>';
+    var pub = d.id, c = cartOf(pub), cats = [], q = norm(B.iq);
+    B.items.forEach(function (it) { if (it.cat && cats.indexOf(it.cat) < 0) cats.push(it.cat); });
+    var list = B.items.filter(function (it) { return (!B.cat || it.cat === B.cat) && (!q || norm(it.name + " " + it.cat).indexOf(q) >= 0); });
+    var gal = (d.photos || []).filter(Boolean);
+    var h = shell(d.name || "", [tr(d.bizName || ""), d.city].filter(Boolean).join(" · "), true, '<button class="tzm-ib" data-b="go" data-v="cart" aria-label="' + esc(tr("Basket")) + '">🧺' + (cartCount(pub) ? '<i>' + cartCount(pub) + '</i>' : "") + '</button>');
+    h += '<div class="tzm-body"><div class="tzm-card">' + (gal.length ? '<div class="tzm-gal' + (gal.length === 1 ? " one" : "") + '">' + gal.map(function (g) { return '<img data-mimg="' + pub + '/' + esc(g) + '" alt="">'; }).join("") + '</div>' : "") +
+      '<div class="tzm-row"><span style="font-size:30px">' + bizEmoji(d) + '</span><div class="tzm-grow"><b style="font-size:17px">' + esc(d.name) + '</b><div class="tzm-muted">' + esc([d.location, d.city].filter(Boolean).join(", ")) + '</div></div></div>' +
+      (d.about ? '<p style="margin:10px 0 0;white-space:pre-wrap">' + esc(d.about) + '</p>' : "") +
+      '<div style="margin-top:6px">' + (d.deliver ? '<span class="tzm-pill ok">🚚 ' + tr("Delivery") + (d.delNote ? " · " + esc(d.delNote) : "") + '</span>' : '<span class="tzm-pill">🏬 ' + tr("Pick up at the business") + '</span>') + (d.hours ? '<span class="tzm-pill">🕘 ' + esc(d.hours) + '</span>' : "") + (d.pay ? '<span class="tzm-pill">💳 ' + esc(d.pay) + '</span>' : "") + '</div>' +
+      '<div class="tzm-contact">' + (d.phone ? '<a href="tel:' + esc(cleanPhone(d.phone)) + '"><span>📞</span>' + tr("Call") + '</a><a href="' + esc(waLink(d.phone, tf("Hello {0}, I saw your shop on Tanza.", d.name))) + '" target="_blank" rel="noopener"><span>🟢</span>WhatsApp</a>' : "") +
+        '<button data-b="chat" data-v="' + pub + '"><span>💬</span>' + tr("Chat") + '</button>' + (d.map || d.geo ? '<a href="' + esc(d.map || ("https://www.google.com/maps?q=" + d.geo.lat + "," + d.geo.lng)) + '" target="_blank" rel="noopener"><span>📍</span>' + tr("Map") + '</a>' : "") + '</div>' +
+      (d.phone || d.owner ? '<p class="tzm-muted" style="margin:10px 0 0">' + esc([d.owner, d.phone].filter(Boolean).join(" · ")) + '</p>' : "") + '</div>';
+    h += '<input data-iq placeholder="🔍 ' + esc(tr("Search products")) + '" value="' + esc(B.iq) + '" style="margin-top:4px">';
+    if (cats.length > 1) h += '<div class="tzm-chips"><button class="' + (B.cat ? "" : "on") + '" data-b="cat" data-v="">' + tr("All") + '</button>' + cats.map(function (k) { return '<button class="' + (B.cat === k ? "on" : "") + '" data-b="cat" data-v="' + esc(k) + '">' + esc(tr(k)) + '</button>'; }).join("") + '</div>';
+    h += list.length ? '<div class="tzm-grid" style="margin-top:10px">' + list.map(function (it) {
+      var inC = c[it.id] ? c[it.id].q : 0, out = it.st === "out";
+      return '<div class="tzm-p"><div class="im">' + (it.photo ? '<img data-mimg="' + pub + '/' + esc(it.photo) + '" alt="">' : "🛍️") + '</div><div class="tx"><b>' + esc(it.name) + '</b><span class="pr">' + money(it.price, d) + (it.unit ? '<small style="color:#5d6980;font-weight:400"> / ' + esc(it.unit) + '</small>' : "") + '</span>' + stockPill(it, d) +
+        '<div class="ad">' + (out ? "" : inC ? '<span class="tzm-step"><button data-b="dec" data-v="' + it.id + '">−</button><span>' + inC + '</span><button data-b="inc" data-v="' + it.id + '">+</button></span>' : '<button class="tzm-btn sm go" data-b="inc" data-v="' + it.id + '">+ ' + tr("Add") + '</button>') + '</div></div></div>';
+    }).join("") + '</div>' : '<div class="tzm-empty"><span>📦</span>' + (B.items.length ? tr("No product matches.") : tr("This business has not added products yet.")) + '</div>';
+    h += '</div>';
+    if (cartCount(pub)) h += '<div class="tzm-bar"><button data-b="go" data-v="cart"><span>🧺 ' + tf("{0} in basket", cartCount(pub)) + '</span><span>' + money(cartTotal(pub), d) + ' ›</span></button></div>';
+    return h;
+  }
+
+  /* ----- basket and order ----- */
+  var shopCache = {};
+  function vCart() {
+    var pubs = Object.keys(B.cart).filter(function (p) { return cartCount(p); });
+    var h = shell(tr("Basket"), "", true) + '<div class="tzm-body">';
+    if (!pubs.length) return h + '<div class="tzm-empty"><span>🧺</span>' + tr("Your basket is empty. Open a business and add products.") + '</div></div>';
+    var p = pubs.indexOf(B.pub) >= 0 ? B.pub : pubs[0], d = (B.shop && B.shop.id === p) ? B.shop : (shopCache[p] || {}), c = cartOf(p), prof = B.prof || {};
+    if (pubs.length > 1) h += '<div class="tzm-chips">' + pubs.map(function (x) { var dx = (B.shop && B.shop.id === x) ? B.shop : (shopCache[x] || {}); return '<button class="' + (x === p ? "on" : "") + '" data-b="cartp" data-v="' + x + '">' + esc(dx.name || prettyPub(x)) + ' (' + cartCount(x) + ')</button>'; }).join("") + '</div>';
+    h += '<div class="tzm-card"><b>' + esc(d.name || prettyPub(p)) + '</b>' + Object.keys(c).map(function (id) { var l = c[id]; return '<div class="tzm-line"><div class="tzm-grow"><b style="font-size:14px">' + esc(l.name) + '</b><div class="tzm-muted">' + money(l.price, d) + '</div></div><span class="tzm-step"><button data-b="dec" data-v="' + id + '" data-p="' + p + '">−</button><span>' + l.q + '</span><button data-b="inc" data-v="' + id + '" data-p="' + p + '">+</button></span></div>'; }).join("") +
+      '<div class="tzm-tot"><span>' + tr("Total") + '</span><span>' + money(cartTotal(p), d) + '</span></div></div>';
+    h += '<div class="tzm-card"><b>' + tr("Your details") + '</b><p class="tzm-muted" style="margin:2px 0 0">' + tr("The business sees your name and phone so they can reach you.") + '</p>' +
+      '<label class="tzm-lbl">' + tr("Your name") + '</label><input data-f="name" value="' + esc(prof.name || "") + '" autocomplete="name">' +
+      '<label class="tzm-lbl">' + tr("Phone number") + '</label><input data-f="phone" value="' + esc(prof.phone || "") + '" inputmode="tel" autocomplete="tel">' +
+      '<label class="tzm-lbl">' + tr("How do you want it?") + '</label><div class="tzm-seg"><label><input type="radio" name="tzm-how" value="pick"' + (B.how !== "del" ? " checked" : "") + '><span>🏬 ' + tr("I will pick it up") + '</span></label>' + (d.deliver ? '<label><input type="radio" name="tzm-how" value="del"' + (B.how === "del" ? " checked" : "") + '><span>🚚 ' + tr("Deliver to me") + '</span></label>' : "") + '</div>' +
+      '<label class="tzm-lbl">' + tr("Address or place (for delivery)") + '</label><input data-f="addr" value="' + esc(prof.addr || "") + '" placeholder="' + esc(tr("e.g. Sinza, near the market")) + '">' +
+      '<label class="tzm-lbl">' + tr("Note for the business (optional)") + '</label><textarea data-f="note" rows="2"></textarea>' +
+      '<div class="tzm-err" id="tzm-oerr"></div><button class="tzm-btn pri full" data-b="place" data-v="' + p + '">' + tr("Send order") + ' · ' + money(cartTotal(p), d) + '</button>' +
+      '<p class="tzm-muted" style="margin:8px 0 0">' + tr("You pay the business when you get your order, or as you agree in the chat.") + '</p></div>';
+    return h + '</div>';
+  }
+  function placeOrder(p) {
+    var f = function (k) { var e = B.el.querySelector('[data-f="' + k + '"]'); return e ? e.value.trim() : ""; };
+    var name = f("name"), phone = f("phone"), addr = f("addr"), note = f("note"), how = (B.el.querySelector("input[name=tzm-how]:checked") || {}).value || "pick", er = B.el.querySelector("#tzm-oerr");
+    if (!name) { er.textContent = tr("Type your name."); return; }
+    if (cleanPhone(phone).replace(/\D/g, "").length < 9) { er.textContent = tr("Type a phone number the business can call."); return; }
+    if (how === "del" && !addr) { er.textContent = tr("Type where to deliver."); return; }
+    var c = cartOf(p), d = (B.shop && B.shop.id === p) ? B.shop : (shopCache[p] || {});
+    var items = Object.keys(c).map(function (id) { var l = c[id]; return { pid: id, name: l.name, qty: l.q, price: l.price }; });
+    var total = items.reduce(function (a, x) { return a + x.qty * x.price; }, 0);
+    var id = rid(), now = Date.now();
+    var o = { buyer: uid(), bname: name, bphone: phone, baddr: addr, note: note, deliver: how === "del", items: items, total: total, cur: d.cur || "", dec: +d.dec || 0, status: "new", paid: false, at: new Date().toISOString(), upd: now, shopName: d.name || "" };
+    var btn = B.el.querySelector('[data-b="place"]'); if (btn) { btn.disabled = true; btn.style.opacity = ".6"; }
+    saveProf({ name: name, phone: phone, addr: addr });
+    fs.doc("market/" + p + "/orders/" + id).set(o).then(function () {
+      var ol = ((B.prof && B.prof.orders) || []).filter(function (x) { return x.oid !== id; }); ol.unshift({ pub: p, oid: id, at: o.at, name: d.name || "" });
+      saveProf({ orders: ol.slice(0, 40) });
+      delete B.cart[p]; saveCart(); watchOrder(p, id); B.oid = id; B.opub = p; B.hist = ["home", "orders"]; B.view = "order"; render();
+      toast(tr("Order sent. The business will answer soon."));
+    }).catch(function () { if (btn) { btn.disabled = false; btn.style.opacity = ""; } er.textContent = tr("Order not sent. Check the internet and try again."); });
+  }
+  function watchOrder(pub, oid) {
+    var k = pub + "/" + oid; if (B.ounsub[k]) return;
+    var first = true;
+    B.ounsub[k] = fs.doc("market/" + pub + "/orders/" + oid).onSnapshot(function (s) {
+      if (!s.exists) { delete B.orders[k]; render(); return; }
+      var o = s.data(), old = B.orders[k]; o.id = oid; o.pub = pub; B.orders[k] = o;
+      if (!first && old && !s.metadata.hasPendingWrites) {
+        if (old.status !== o.status) notify(o.shopName || "Tanza", tf("Your order is now: {0}", statusText(o)));
+        if (!old.paid && o.paid) notify(o.shopName || "Tanza", tr("Payment received. Thank you!"));
+      }
+      first = false; if (B.view === "orders" || B.view === "order" || B.view === "home" || B.view === "me") render(); else updNav();
+    }, function () {});
+  }
+  function updNav() { var n = B.el && B.el.querySelector(".tzm-nav"); if (n) { var t = document.createElement("div"); t.innerHTML = nav(); n.replaceWith(t.firstChild); } }
+  function orderList() { return Object.keys(B.orders).map(function (k) { return B.orders[k]; }).filter(Boolean).sort(function (a, b) { return a.at < b.at ? 1 : -1; }); }
+  function vOrders() {
+    var l = orderList(), h = shell(tr("My orders"), "", false) + '<div class="tzm-body">';
+    if (!l.length) return h + '<div class="tzm-empty"><span>🧾</span>' + tr("No orders yet. Open a business, add products to the basket and send your order.") + '</div></div>' + nav();
+    h += l.map(function (o) { var k = o.pub + "/" + o.id, nw = o.upd > (+(lsGet("tzm-oseen-" + k) || 0)); return '<button class="tzm-biz" data-b="order" data-v="' + k + '"><span class="ph">🧾</span><span class="tzm-grow"><b>' + esc(o.shopName || prettyPub(o.pub)) + (nw ? ' <span class="tzm-pill low">' + tr("New") + '</span>' : "") + '</b><small>' + when(o.at) + ' · ' + (o.items || []).length + ' · ' + money(o.total, o) + '</small><span class="tzm-pill ' + (o.status === "done" ? "ok" : o.status === "cancelled" ? "out" : "low") + '">' + statusText(o) + (o.paid ? " · " + tr("Paid") : "") + '</span></span><span>›</span></button>'; }).join("");
+    return h + '</div>' + nav();
+  }
+  function vOrder() {
+    var k = B.opub + "/" + B.oid, o = B.orders[k];
+    var h = shell(tr("Order"), o ? o.shopName : "", true) + '<div class="tzm-body">';
+    if (!o) return h + '<div class="tzm-empty"><span>⏳</span>' + tr("Loading…") + '</div></div>';
+    lsSet("tzm-oseen-" + k, String(o.upd || Date.now()));
+    var si = o.status === "delivering" ? 2 : STEPS.indexOf(o.status);
+    h += '<div class="tzm-card"><div class="tzm-row"><b class="tzm-grow" style="font-size:16px">' + statusText(o) + '</b>' + (o.paid ? '<span class="tzm-pill ok">✓ ' + tr("Paid") + '</span>' : "") + '</div>' +
+      (o.status === "cancelled" ? '<p class="tzm-muted">' + (o.cancelBy === "b" ? tr("You cancelled this order.") : tr("The business cancelled this order.")) + (o.reason ? " " + esc(o.reason) : "") + '</p>' :
+      '<div class="tzm-tl">' + STEPS.map(function (s, i) { var lab = s === "ready" ? (o.deliver ? "On the way" : "Ready to collect") : s === "new" ? "Sent" : s === "done" ? "Completed" : STATUS[s]; return '<div class="' + (i <= si ? "on" : "") + '"><i>' + (i <= si ? "✓" : i + 1) + '</i>' + tr(lab) + '</div>'; }).join("") + '</div>') +
+      (o.eta ? '<p class="tzm-muted">🕘 ' + esc(o.eta) + '</p>' : "") + (o.shopNote ? '<p style="margin:6px 0 0">💬 ' + esc(o.shopNote) + '</p>' : "") + '</div>';
+    h += '<div class="tzm-card">' + (o.items || []).map(function (i) { return '<div class="tzm-line"><div class="tzm-grow">' + esc(i.name) + ' <span class="tzm-muted">× ' + i.qty + '</span></div><b>' + money(i.qty * i.price, o) + '</b></div>'; }).join("") + '<div class="tzm-tot"><span>' + tr("Total") + '</span><span>' + money(o.total, o) + '</span></div>' +
+      '<p class="tzm-muted" style="margin:8px 0 0">' + (o.deliver ? "🚚 " + tr("Deliver to") + ": " + esc(o.baddr) : "🏬 " + tr("I will pick it up")) + (o.note ? "<br>📝 " + esc(o.note) : "") + '<br>' + when(o.at) + '</p></div>';
+    h += '<button class="tzm-btn full" data-b="chat" data-v="' + o.pub + '">💬 ' + tr("Chat with the business") + '</button>';
+    if (!o.paid && o.status !== "cancelled") h += o.bpaid ? '<p class="tzm-muted" style="text-align:center">' + tr("You told the business you paid. They will confirm.") + '</p>' : '<button class="tzm-btn go full" data-b="ipaid">' + tr("I have paid (mobile money or bank)") + '</button>';
+    if (o.status === "new") h += '<button class="tzm-btn full" data-b="cancel" style="color:#B42318">' + tr("Cancel order") + '</button>';
+    h += '<button class="tzm-btn full" data-b="open" data-v="' + o.pub + '">🏪 ' + tr("Open the business again") + '</button>';
+    return h + '</div>';
+  }
+
+  /* ----- chat ----- */
+  function listenChat(pub) {
+    if (B.cunsub[pub] || !uid()) return;
+    var first = true;
+    B.cunsub[pub] = fs.doc("market/" + pub + "/chats/" + uid()).onSnapshot(function (s) {
+      var c = s.exists ? s.data() : null, old = B.chats[pub]; B.chats[pub] = c;
+      if (!first && c && c.lastFrom === "s" && (!old || old.at !== c.at) && !(B.view === "chat" && B.chatPub === pub)) notify(c.shopName || tr("Message from the business"), c.last || "");
+      first = false; if (B.view === "chats") render(); else updNav();
+    }, function () {});
+  }
+  function vChats() {
+    var mine = (B.prof && B.prof.shops) || [];
+    var withChat = mine.filter(function (m) { return B.chats[m.pub]; });
+    var h = shell(tr("Messages"), "", false) + '<div class="tzm-body">';
+    if (!withChat.length) return h + '<div class="tzm-empty"><span>💬</span>' + tr("No messages yet. Open a business and tap Chat to ask about a product.") + '</div></div>' + nav();
+    h += withChat.map(function (m) { var c = B.chats[m.pub]; return '<button class="tzm-biz" data-b="chat" data-v="' + m.pub + '"><span class="ph">💬</span><span class="tzm-grow"><b>' + esc(m.name) + (c.unreadBuyer ? ' <span class="tzm-pill low">' + c.unreadBuyer + '</span>' : "") + '</b><small>' + esc(c.last || "") + '</small></span><span class="tzm-muted">' + when(c.at) + '</span></button>'; }).join("");
+    return h + '</div>' + nav();
+  }
+  function openChat(pub) {
+    B.chatPub = pub; B.msgs = null; go("chat");
+    if (!shopCache[pub] && !(B.shop && B.shop.id === pub)) fs.doc("market/" + pub).get().then(function (s) { if (s.exists) { shopCache[pub] = s.data(); shopCache[pub].id = pub; render(); } }).catch(function () {});
+    if (B.munsub) B.munsub();
+    listenChat(pub);
+    B.munsub = listenMsgs(pub, uid(), function (l) { B.msgs = l || []; if (B.view === "chat") render(); readChat(pub, uid(), "b"); });
+  }
+  function vChat() {
+    var pub = B.chatPub, d = (B.shop && B.shop.id === pub) ? B.shop : (shopCache[pub] || {});
+    var h = shell(d.name || tr("Chat"), d.phone ? d.phone : "", true, d.phone ? '<a class="tzm-ib" href="tel:' + esc(cleanPhone(d.phone)) + '" style="text-decoration:none">📞</a>' : "") + '<div class="tzm-body" style="padding-bottom:90px">';
+    if (!B.prof || !B.prof.name || !B.prof.phone) h += '<div class="tzm-card"><b>' + tr("Your details") + '</b><p class="tzm-muted" style="margin:2px 0 0">' + tr("The business sees your name and phone so they can reach you.") + '</p><label class="tzm-lbl">' + tr("Your name") + '</label><input data-f="name" value="' + esc((B.prof || {}).name || "") + '"><label class="tzm-lbl">' + tr("Phone number") + '</label><input data-f="phone" inputmode="tel" value="' + esc((B.prof || {}).phone || "") + '"></div>';
+    h += '<div class="tzm-chat">' + (B.msgs == null ? '<p class="tzm-muted">' + tr("Loading…") + '</p>' : B.msgs.length ? B.msgs.map(function (m) { var me = m.from === "b"; return '<div class="tzm-m' + (me ? " me" : "") + '">' + esc(m.text) + '<small>' + (me ? "" : esc(m.who || d.name || "") + " · ") + when(m.at) + '</small></div>'; }).join("") : '<p class="tzm-muted" style="text-align:center">' + tr("Ask about a product, the price or delivery. The owner and the workers answer here.") + '</p>') + '</div></div>';
+    h += '<form class="tzm-send" data-b="sendf"><input data-msg placeholder="' + esc(tr("Type a message")) + '" autocomplete="off"><button class="tzm-btn pri" type="submit">' + tr("Send") + '</button></form>';
+    return h;
+  }
+  function sendBuyerMsg() {
+    var inp = B.el.querySelector("[data-msg]"), t = inp && inp.value.trim(); if (!t) return;
+    var nf = B.el.querySelector('[data-f="name"]'), pf = B.el.querySelector('[data-f="phone"]');
+    if (nf || pf) { var nm = nf ? nf.value.trim() : "", ph = pf ? pf.value.trim() : ""; if (!nm || cleanPhone(ph).replace(/\D/g, "").length < 9) { toast(tr("Type your name and phone first.")); return; } saveProf({ name: nm, phone: ph }); }
+    inp.value = "";
+    var d = (B.shop && B.shop.id === B.chatPub) ? B.shop : (shopCache[B.chatPub] || {});
+    sendMsg(B.chatPub, uid(), "b", B.prof.name, t, { bname: B.prof.name, bphone: B.prof.phone, shopName: d.name || "" }).catch(function () { toast(tr("Message not sent. Check the internet and try again.")); });
+    fs.doc("market/" + B.chatPub + "/chats/" + uid()).set({ shopName: d.name || "", buyer: uid() }, { merge: true }).catch(function () {});
+  }
+
+  /* ----- me ----- */
+  function vMe() {
+    var p = B.prof || {};
+    var h = shell(tr("Me"), "", false) + '<div class="tzm-body"><div class="tzm-card"><b>' + tr("Your details") + '</b><p class="tzm-muted" style="margin:2px 0 0">' + tr("Saved on this phone and shared only with businesses you order from or chat with.") + '</p>' +
+      '<label class="tzm-lbl">' + tr("Your name") + '</label><input data-f="name" value="' + esc(p.name || "") + '"><label class="tzm-lbl">' + tr("Phone number") + '</label><input data-f="phone" inputmode="tel" value="' + esc(p.phone || "") + '"><label class="tzm-lbl">' + tr("Address or place (for delivery)") + '</label><input data-f="addr" value="' + esc(p.addr || "") + '"><button class="tzm-btn pri full" data-b="saveme">' + tr("Save") + '</button></div>' +
+      '<div class="tzm-card"><b>' + tr("Language") + '</b><select data-blang style="margin-top:8px">' + [["en", "English"], ["sw", "Kiswahili"], ["fr", "Français"], ["pt", "Português"], ["es", "Español"], ["ar", "العربية"], ["zh", "中文"], ["hi", "हिन्दी"], ["de", "Deutsch"], ["rw", "Kinyarwanda"]].map(function (l) { var cur = ""; try { cur = (JSON.parse(lsGet("duka-prefs") || "{}") || {}).lang || "en"; } catch (e) {} return '<option value="' + l[0] + '"' + (l[0] === cur ? " selected" : "") + '>' + l[1] + '</option>'; }).join("") + '</select></div>' +
+      '<div class="tzm-card"><b>' + tr("Do you own or work in a business?") + '</b><p class="tzm-muted" style="margin:2px 0 10px">' + tr("Open Tanza for your business to sell, manage stock and answer orders.") + '</p><button class="tzm-btn full" data-b="seller">🏪 ' + tr("Open Tanza for my business") + '</button></div></div>';
+    return h + nav();
+  }
+
+  /* ----- events ----- */
+  function onClick(e) {
+    var t = e.target.closest("[data-b]"); if (!t || !B.el.contains(t)) return;
+    var a = t.getAttribute("data-b"), v = t.getAttribute("data-v");
+    if (a === "sendf") return;
+    if (a === "back") return back();
+    if (a === "go") { if (v === "cart" && B.view !== "cart") { Object.keys(B.cart).forEach(function (p) { if (!shopCache[p] && !(B.shop && B.shop.id === p)) fs.doc("market/" + p).get().then(function (s) { if (s.exists) { shopCache[p] = s.data(); render(); } }).catch(function () {}); }); } if (["home", "orders", "chats", "me"].indexOf(v) >= 0) B.hist = []; return go(v); }
+    if (a === "menu") { B.hist = []; return go("me"); }
+    if (a === "open") { B.hist.push(B.view); B.view = "shop"; return openShop(v, t.getAttribute("data-q") || ""); }
+    if (a === "code") { var c = cleanPub((B.el.querySelector("[data-bcode]") || {}).value); if (c.length < 6) { B.el.querySelector("#tzm-cerr").textContent = tr("Type the full customer code."); return; } B.hist.push(B.view); B.view = "shop"; return openShop(c); }
+    if (a === "cat") { B.cat = v; return render(); }
+    if (a === "inc" || a === "dec") {
+      var pub = t.getAttribute("data-p") || B.pub, c2 = cartOf(pub), it = B.items.filter(function (x) { return x.id === v; })[0];
+      if (a === "inc") { if (!c2[v]) { if (!it) return; c2[v] = { name: it.name, price: it.price, q: 0 }; } c2[v].q += 1; if (it && it.st !== "svc" && it.qty != null && c2[v].q > it.qty && it.qty > 0) toast(tf("Only {0} left", it.qty)); }
+      else if (c2[v]) { c2[v].q -= 1; if (c2[v].q <= 0) delete c2[v]; }
+      if (B.shop && B.shop.id === pub) shopCache[pub] = B.shop;
+      saveCart(); return render();
+    }
+    if (a === "cartp") { B.pub = v; return render(); }
+    if (a === "place") return placeOrder(v);
+    if (a === "order") { var p2 = v.split("/"); B.opub = p2[0]; B.oid = p2[1]; return go("order"); }
+    if (a === "chat") return openChat(v);
+    if (a === "ipaid") {
+      var ref = window.prompt ? null : null;
+      var k = B.opub + "/" + B.oid; showPaid(k); return;
+    }
+    if (a === "cancel") { if (!confirm(tr("Cancel this order?"))) return; updateOrder(B.opub, B.oid, { status: "cancelled", cancelBy: "b" }).catch(function () { toast(tr("Not saved. Check the internet and try again.")); }); return; }
+    if (a === "saveme") { var g = function (k2) { var el = B.el.querySelector('[data-f="' + k2 + '"]'); return el ? el.value.trim() : ""; }; saveProf({ name: g("name"), phone: g("phone"), addr: g("addr") }); toast(tr("Saved")); return; }
+    if (a === "seller") { lsSet("tz-buyer", null); location.href = location.pathname; return; }
+    if (a === "paidok") { var k3 = t.getAttribute("data-k").split("/"), how = (B.el.querySelector("[data-pm]") || {}).value || "", rf = ((B.el.querySelector("[data-pref]") || {}).value || "").trim(); updateOrder(k3[0], k3[1], { bpaid: { method: how, ref: rf, at: Date.now() } }).then(function () { toast(tr("Sent. The business will confirm your payment.")); }).catch(function () { toast(tr("Not saved. Check the internet and try again.")); }); var m = B.el.querySelector(".tzm-pay"); if (m) m.remove(); return; }
+    if (a === "paidx") { var m2 = B.el.querySelector(".tzm-pay"); if (m2) m2.remove(); return; }
+  }
+  function showPaid(k) {
+    var d = document.createElement("div"); d.className = "tzm-pay"; d.style.cssText = "position:fixed;inset:0;background:rgba(10,20,40,.5);z-index:99995;display:flex;align-items:flex-end;justify-content:center";
+    d.innerHTML = '<div class="tzm-card" style="width:100%;max-width:480px;border-radius:18px 18px 0 0;margin:0;padding:18px"><b style="font-size:16px">' + tr("I have paid") + '</b><label class="tzm-lbl">' + tr("How did you pay?") + '</label><select data-pm><option>' + tr("Mobile money") + '</option><option>' + tr("Bank") + '</option><option>' + tr("Cash") + '</option></select><label class="tzm-lbl">' + tr("Payment code from the SMS (optional)") + '</label><input data-pref autocomplete="off"><button class="tzm-btn go full" data-b="paidok" data-k="' + esc(k) + '">' + tr("Send to the business") + '</button><button class="tzm-btn full" data-b="paidx">' + tr("Cancel") + '</button></div>';
+    B.el.appendChild(d);
+  }
+  function onInput(e) {
+    var t = e.target;
+    if (t.hasAttribute("data-bq")) { B.q = t.value; render(); return; }
+    if (t.hasAttribute("data-iq")) { B.iq = t.value; var pos = t.selectionStart; render(); var n = B.el.querySelector("[data-iq]"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } return; }
+    if (t.name === "tzm-how") { B.how = t.value === "del" ? "del" : "pick"; return; }
+  }
+  function onChange(e) {
+    var t = e.target;
+    if (t.hasAttribute("data-blang")) { try { var p = JSON.parse(lsGet("duka-prefs") || "{}") || {}; p.lang = t.value; lsSet("duka-prefs", JSON.stringify(p)); } catch (er) {} location.reload(); }
+    if (t.name === "tzm-how") B.how = t.value === "del" ? "del" : "pick";
+  }
+
+  window.__tzBuyer = function (pubLink) {
+    if (B.el) return;
+    lsSet("tz-buyer", "1");
+    var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    B.el = document.createElement("div"); B.el.className = "tzm"; document.body.appendChild(B.el);
+    try { B.prof = JSON.parse(lsGet("tzm-prof") || "null"); } catch (e) {}
+    loadCart(); render();
+    B.el.addEventListener("click", onClick);
+    B.el.addEventListener("input", onInput);
+    B.el.addEventListener("change", onChange);
+    B.el.addEventListener("submit", function (e) { e.preventDefault(); if (e.target.matches("[data-b=sendf]")) sendBuyerMsg(); });
+    window.addEventListener("popstate", function () { if (B.view !== "home") { back(); try { history.pushState({ tzm: 1 }, ""); } catch (e) {} } });
+    try { history.pushState({ tzm: 1 }, ""); } catch (e) {}
+    FB.authReady.then(function () {
+      return fs.doc(profKey()).get().then(function (s) { if (s.exists) { B.prof = Object.assign({}, B.prof || {}, s.data()); lsSet("tzm-prof", JSON.stringify(B.prof)); } }).catch(function () {});
+    }).then(function () {
+      ((B.prof && B.prof.orders) || []).slice(0, 25).forEach(function (o) { watchOrder(o.pub, o.oid); });
+      ((B.prof && B.prof.shops) || []).slice(0, 15).forEach(function (m) { listenChat(m.pub); });
+      loadListed();
+      if (pubLink) { B.hist = ["home"]; B.view = "shop"; openShop(pubLink); } else render();
+      try { if (window.__spAlertsSetup) window.__spAlertsSetup(false); } catch (e) {}
+    });
+  };
+})();

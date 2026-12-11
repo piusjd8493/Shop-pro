@@ -57,6 +57,7 @@
     });
   });
 
+  window.__spFB = { fs: fs, auth: auth, authReady: authReady, firebase: firebase, tenant: function () { return T; }, write: function (p) { return write(p); }, newId: newId };
   /* ---------- error codes: Firebase -> the codes the app expects ---------- */
   function mapErr(e) {
     var c = (e && e.code) || "unknown";
@@ -217,7 +218,7 @@
     ".sp-card,.sp-ov{color-scheme:light}.sp-card input,.sp-card textarea,.sp-card select{background:#fff!important;color:#14203a!important;-webkit-text-fill-color:#14203a;caret-color:#2F6BFF;color-scheme:light}#sp-user,#sp-pw{text-transform:none;letter-spacing:.3px;font-size:18px}.sp-card .pw-eye{color:#2F6BFF!important;opacity:1}.sp-card input::placeholder,.sp-card textarea::placeholder{color:#7a86a3;-webkit-text-fill-color:#7a86a3;opacity:1}" +
     ".sp-card h1{font-size:22px;margin:10px 0 4px}.sp-card p{margin:6px 0 14px;color:#4a5670;font-size:15px;line-height:1.45}" +
     ".sp-btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;margin:10px 0;cursor:pointer}" +
-    ".sp-pri{background:#F26A0F;color:#fff}.sp-sec{background:#eef2fb;color:#14307F}" +
+    ".sp-pri{background:#F26A0F;color:#fff}.sp-sec{background:#eef2fb;color:#14307F}.sp-buy{background:#0E7C5A;color:#fff}.sp-or{display:flex;align-items:center;gap:10px;color:#8a94a8;font-size:13px;margin:6px 0 0}.sp-or:before,.sp-or:after{content:'';flex:1;height:1px;background:#e1e6f0}" +
     ".sp-in{width:100%;box-sizing:border-box;font-size:20px;letter-spacing:2px;text-transform:uppercase;padding:12px;border:2px solid #c9d3ea;border-radius:12px;text-align:center}" +
     ".sp-err{color:#c0262d;font-size:14px;min-height:18px}.sp-logo{width:56px;height:56px}" +
     ".sp-code{font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;background:#eef2fb;border-radius:12px;padding:12px;margin:8px 0;color:#14307F;user-select:all}" +
@@ -241,6 +242,7 @@
         '<button class="sp-btn sp-pri" data-a="login">' + tr("Log in") + '</button>' +
         '<button class="sp-btn sp-sec" data-a="new">' + tr("Sign up: create a new shop") + '</button>' +
         '<button class="sp-btn sp-sec" data-a="join" style="font-size:14px;padding:11px">' + tr("Join a shop with its code") + '</button>' +
+        '<div class="sp-or"><span>' + tr("or") + '</span></div><button class="sp-btn sp-buy" data-a="buyer">🛍️ ' + tr("I want to buy: find businesses and order") + '</button>' +
         (isWeb() ? '<a class="sp-dl" href="download.html">' + tr("Download the app for phone or computer") + '</a>' : "") + '</div>';
     }
     function screenJoin(err, code) {
@@ -321,6 +323,7 @@
         created = code; screenCreated(code);
       }
       else if (a === "join") screenJoin("", fromLink);
+      else if (a === "buyer") { lsSet("tz-buyer", "1"); ov.remove(); if (window.__tzBuyer) window.__tzBuyer(); }
       else if (a === "login") screenLogin("");
       else if (a === "join-worker") join("worker");
       else if (a === "join-owner") join("owner");
@@ -705,6 +708,8 @@
   function chooseShop() { return new Promise(function (resolve) {
     var fromLink = cleanCode(new URLSearchParams(location.search).get("shop") || "");
     var saved = cleanCode(lsGet(K_TENANT));
+    var buyLink = new URLSearchParams(location.search).get("buy");
+    if (buyLink || (lsGet("tz-buyer") === "1" && !fromLink)) { var openB = function () { if (window.__tzBuyer) window.__tzBuyer(buyLink); }; if (document.body) openB(); else document.addEventListener("DOMContentLoaded", openB); return; }
     if (saved && (!fromLink || fromLink === saved)) { T = saved; resolve(); return; }
     function begin() { showSetup(fromLink, function (code, role) { T = code; resolve(); }); }
     if (document.body) begin(); else document.addEventListener("DOMContentLoaded", begin);

@@ -91,5 +91,59 @@ service cloud.firestore {
         && getAfter(licPath(request.resource.data.used)).data.code == code
       );
     }
+
+    // ---------- Buyers and the marketplace ----------
+    // market/<customer code> is a business's public page: name, photos, products and selling prices only.
+    // The customer code is NOT the secret business code. A device proves it belongs to the business by
+    // writing market/<code>/staff/<its uid> with the business code; the rule checks that business really uses that customer code.
+    function isShop(pub) { return signedIn() && exists(/databases/$(database)/documents/market/$(pub)/staff/$(request.auth.uid)); }
+
+    match /market/{pub} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.listed == true;
+      allow write: if isShop(pub);
+
+      match /staff/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.t is string && request.resource.data.sid is string
+          && get(/databases/$(database)/documents/tenants/$(request.resource.data.t)/shops/$(request.resource.data.sid)).data.settings.pub == pub;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+      match /items/{id} {
+        allow read: if signedIn();
+        allow write: if isShop(pub);
+      }
+      match /img/{id} {
+        allow read: if signedIn();
+        allow write: if isShop(pub);
+      }
+      match /orders/{id} {
+        allow get: if signedIn() && (isShop(pub) || resource.data.buyer == request.auth.uid);
+        allow list: if isShop(pub);
+        allow create: if signedIn() && request.resource.data.buyer == request.auth.uid
+          && request.resource.data.status == 'new' && request.resource.data.paid == false
+          && exists(/databases/$(database)/documents/market/$(pub));
+        // the business changes anything; the buyer may only say they paid, or cancel while the order is new
+        allow update: if isShop(pub) || (signedIn() && resource.data.buyer == request.auth.uid
+          && request.resource.data.buyer == resource.data.buyer
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bpaid', 'status', 'cancelBy', 'upd'])
+          && (request.resource.data.status == resource.data.status
+              || (resource.data.status == 'new' && request.resource.data.status == 'cancelled' && request.resource.data.cancelBy == 'b')));
+        allow delete: if false;
+      }
+      match /chats/{buyer} {
+        allow read, write: if isShop(pub) || (signedIn() && request.auth.uid == buyer);
+        match /msgs/{id} {
+          allow read, create: if isShop(pub) || (signedIn() && request.auth.uid == buyer);
+          allow update, delete: if false;
+        }
+      }
+    }
+
+    // a buyer's own profile: name, phone, saved businesses
+    match /buyers/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
   }
 }
