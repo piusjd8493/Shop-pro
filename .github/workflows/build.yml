@@ -82,17 +82,17 @@ jobs:
             ./gradlew assembleRelease || { sleep 30; ./gradlew assembleRelease --refresh-dependencies; }
             BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
             "$ANDROID_HOME/build-tools/$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-            "$ANDROID_HOME/build-tools/$BT/apksigner" sign --ks shoppro.keystore --ks-pass env:KS_PASS --ks-key-alias shoppro --key-pass env:KS_PASS --out ../ShopPro.apk aligned.apk
+            "$ANDROID_HOME/build-tools/$BT/apksigner" sign --ks shoppro.keystore --ks-pass env:KS_PASS --ks-key-alias shoppro --key-pass env:KS_PASS --out ../Tanza-build.apk aligned.apk
             rm shoppro.keystore
             echo "Signed with the Tanza key"
           else
             [ -n "$KS_B64" ] && echo "::warning::The Android signing secrets could not be read. Check ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD."
             rm -f shoppro.keystore
             ./gradlew assembleDebug || { sleep 30; ./gradlew assembleDebug --refresh-dependencies; }
-            cp app/build/outputs/apk/debug/app-debug.apk ../ShopPro.apk
+            cp app/build/outputs/apk/debug/app-debug.apk ../Tanza-build.apk
           fi
       - uses: actions/upload-artifact@v4
-        with: { name: android, path: ShopPro.apk }
+        with: { name: android, path: Tanza-build.apk }
 
   windows:
     runs-on: windows-latest
@@ -120,9 +120,7 @@ jobs:
           cd files
           for f in Tanza-Setup-*.exe; do mv "$f" Tanza-Setup.exe; done
           for f in Tanza-Portable-*.exe; do mv "$f" Tanza-Portable.exe; done
-          mv ShopPro.apk Tanza.apk
-          # old names too, so links shared before the rename keep working
-          cp Tanza.apk ShopPro.apk; cp Tanza-Setup.exe ShopPro-Setup.exe
+          mv Tanza-build.apk Tanza.apk
           ls -l
       - uses: softprops/action-gh-release@v2
         with:
