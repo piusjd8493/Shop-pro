@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Tanza Admin</title>
 <link rel="icon" href="icon-192.png">
-<style>
+<style>html.eye-on::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147483646;background:#FF9628;opacity:var(--eye);mix-blend-mode:multiply}
   :root{--navy:#0F2466;--blue:#1E3FA8;--orange:#F26B1D;--ink:#17201C;--muted:#5D6964;--line:#DCE2DE;--bg:#F2F4F1;--good:#157a3d;--bad:#c0262d}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
@@ -241,6 +241,12 @@
   <!-- SETTINGS -->
   <div class="tab" id="t-set">
     <section class="card">
+      <h2>👁️ Eye protection</h2>
+      <p class="muted">A warm screen that is easier on your eyes, especially at night.</p>
+      <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="eye-on"> Turn on eye protection</label>
+      <label style="display:flex;gap:10px;align-items:center">Warmth <input type="range" id="eye-l" min="10" max="70" step="5" style="flex:1"> <b id="eye-v"></b></label>
+    </section>
+    <section class="card">
       <h2>Your profile</h2>
       <p class="muted">Customers see your name, picture and contacts in "Help and payments" and on the lock screen.</p>
       <div class="pf"><img id="p-img" alt=""><div><button class="sec sm" id="p-pick">Change picture</button> <button class="sec sm" id="p-rm">Remove</button><input type="file" id="p-file" accept="image/*" hidden></div></div>
@@ -316,7 +322,7 @@
   async function alertsOn(ask){
     var LN = plug("LocalNotifications");
     if (LN){ try { var p = await LN.checkPermissions(); if (p.display !== "granted" && ask) p = await LN.requestPermissions(); nativeOk = p.display === "granted";
-        if (nativeOk){ try { await LN.createChannel({id:"tanza-alerts", name:"Tanza Admin alerts", importance:5, visibility:1, vibration:true}); } catch(e){}
+        if (nativeOk){ try { await LN.createChannel({id:"tanza-sound", name:"Tanza Admin alerts", importance:5, visibility:1, vibration:true}); } catch(e){}
           var FS = plug("ForegroundService"); if (FS){ try { await FS.createNotificationChannel({id:"tanza-run", name:"Tanza Admin running", importance:2}); } catch(e){} try { await FS.startForegroundService({id:4243, title:"Tanza Admin", body:"On: you get alerts when a business writes or pays.", smallIcon:"ic_stat_tanza", silent:true, notificationChannelId:"tanza-run"}); } catch(e){} } } } catch(e){} paintAlerts(); return nativeOk; }
     if ("Notification" in window && Notification.permission !== "granted" && ask){ try { await Notification.requestPermission(); } catch(e){} }
     paintAlerts(); return "Notification" in window && Notification.permission === "granted";
@@ -327,7 +333,7 @@
   function alertMe(title, body){
     ding();
     var LN = plug("LocalNotifications");
-    if (LN){ if (nativeOk && document.hidden) LN.schedule({notifications:[{id:(alertNo++ % 100000) + 1, title:title, body:body, channelId:"tanza-alerts", smallIcon:"ic_stat_tanza", iconColor:"#F26B1D", autoCancel:true}]}).catch(function(){}); return; }
+    if (LN){ if (nativeOk && document.hidden) LN.schedule({notifications:[{id:(alertNo++ % 100000) + 1, title:title, body:body, channelId:"tanza-sound", smallIcon:"ic_stat_tanza", iconColor:"#F26B1D", autoCancel:true}]}).catch(function(){}); return; }
     if ("Notification" in window && Notification.permission === "granted" && (document.hidden || !document.hasFocus())){ try { var n = new Notification(title, {body:body, icon:"icon-192.png"}); n.onclick = function(){ try { if (window.tanzaPC) window.tanzaPC.show(); window.focus(); } catch(e){} }; } catch(e){} }
   }
   $("alerts-on").addEventListener("click", function(){ alertsOn(true); });
@@ -1075,6 +1081,10 @@
     }, function(){});
     if (r.sup && r.sup.unread){ db.doc("tenants/" + id).set({sup:{unread:false}}, {merge:true}).catch(function(){}); r.sup.unread = false; badges(); drawConvs(); }
   }
+  (function(){ function ap(){ var on = localStorage.getItem("adm-eye") === "1", l = +(localStorage.getItem("adm-eye-l") || 35); document.documentElement.classList.toggle("eye-on", on); document.documentElement.style.setProperty("--eye", String(l / 100)); var c = document.getElementById("eye-on"), r = document.getElementById("eye-l"), v = document.getElementById("eye-v"); if (c) c.checked = on; if (r) r.value = l; if (v) v.textContent = l + "%"; }
+    ap(); var c = document.getElementById("eye-on"), r = document.getElementById("eye-l");
+    if (c) c.addEventListener("change", function(){ localStorage.setItem("adm-eye", c.checked ? "1" : "0"); ap(); });
+    if (r) r.addEventListener("input", function(){ localStorage.setItem("adm-eye-l", r.value); ap(); }); })();
   var ADMRP = null, TYU = {}, devTyLast = 0;
   function avOf(r){ return '<span class="tz-av">' + (r && r.pic ? '<img src="' + esc(r.pic) + '" alt="">' : esc(((r && (r.owner || r.name)) || "?").trim().charAt(0).toUpperCase())) + '</span>'; }
   function admTyPaint(){ var el = document.getElementById("conv-ty"); if (!el) return; var on = OPEN && (TYU[OPEN] || 0) > Date.now(), r = OPEN && rowOf(OPEN); el.textContent = on ? ((r && (r.owner || r.name)) || "Business") + " is typing…" : ""; el.hidden = !on; }

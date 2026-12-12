@@ -592,7 +592,7 @@
         var p = await LN.checkPermissions();
         if (p.display !== "granted" && ask !== false) p = await LN.requestPermissions();
         if (p.display !== "granted") return false;
-        try { await LN.createChannel({ id: "tanza-alerts", name: "Tanza alerts", description: "Sales, chat, calls and subscription", importance: 5, visibility: 1, vibration: true, lights: true }); } catch (e) {}
+        try { await LN.createChannel({ id: "tanza-sound", name: "Tanza alerts with sound", description: "Sales, chat, calls and subscription", importance: 5, visibility: 1, vibration: true, lights: true }); } catch (e) {}
         var FS = plug("ForegroundService");
         if (FS) {
           try { await FS.createNotificationChannel({ id: "tanza-run", name: "Tanza running", description: "Keeps Tanza ready to alert you", importance: 2 }); } catch (e) {}
@@ -615,7 +615,7 @@
     if (LN) {
       alertsSetup(false).then(function (ok) {
         if (!ok) return;
-        LN.schedule({ notifications: [{ id: (alertNo++ % 100000) + 1, title: String(title || "Tanza"), body: String(body || ""), channelId: "tanza-alerts", smallIcon: "ic_stat_tanza", iconColor: "#F26B1D", autoCancel: true }] }).catch(function () {});
+        LN.schedule({ notifications: [{ id: (alertNo++ % 100000) + 1, title: String(title || "Tanza"), body: String(body || ""), channelId: "tanza-sound", smallIcon: "ic_stat_tanza", iconColor: "#F26B1D", autoCancel: true }] }).catch(function () {});
       });
       return true;
     }

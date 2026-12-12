@@ -58,6 +58,12 @@ function createWindow() {
 
 app.on("second-instance", showWin);
 ipcMain.on("tanza-show", showWin);
+// see-through window over the desktop (Windows 11 acrylic), turned on from the app's Display settings
+ipcMain.on("tanza-glass", (e, on) => {
+  if (!win) return;
+  try { win.setBackgroundColor(on ? "#00000000" : "#0F2466"); } catch (err) {}
+  try { if (win.setBackgroundMaterial) win.setBackgroundMaterial(on ? "acrylic" : "none"); } catch (err) {}
+});
 app.on("before-quit", () => { quitting = true; });
 app.whenReady().then(() => {
   // the camera is used to scan barcodes and take product photos

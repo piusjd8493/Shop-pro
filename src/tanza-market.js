@@ -409,11 +409,62 @@
     return h + '</div>';
   }
   /* ---------- maps (free OpenStreetMap, shown inside the app) ---------- */
+  /* maps with every layer to choose: street, satellite, satellite with names, terrain, physical, roads, humanitarian, light, dark */
   function mapEmbed(lat, lng, h) {
     lat = +lat; lng = +lng; if (!isFinite(lat) || !isFinite(lng)) return "";
-    var dx = 0.006, bb = [lng - dx, lat - dx * 0.7, lng + dx, lat + dx * 0.7].map(function (v) { return v.toFixed(5); }).join(",");
-    return '<div class="tzm-map" style="height:' + (h || 180) + 'px"><iframe loading="lazy" title="Map" src="https://www.openstreetmap.org/export/embed.html?bbox=' + bb + '&amp;layer=mapnik&amp;marker=' + lat.toFixed(6) + ',' + lng.toFixed(6) + '"></iframe></div>';
+    setTimeout(initMaps, 30);
+    return '<div class="tzm-map tz-lmap" data-lat="' + lat.toFixed(6) + '" data-lng="' + lng.toFixed(6) + '" style="height:' + (h || 180) + 'px"></div>';
   }
+  var lfLoad = null;
+  function leaflet() {
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (lfLoad) return lfLoad;
+    lfLoad = new Promise(function (res, rej) {
+      var c = document.createElement("link"); c.rel = "stylesheet"; c.href = "vendor/leaflet/leaflet.css"; document.head.appendChild(c);
+      var st = document.createElement("style"); st.textContent = ".tz-lmap{position:relative;z-index:0}.tz-lmap .leaflet-control-layers-expanded{font-size:14px;padding:8px 12px;max-height:260px;overflow:auto}.tz-lmap .leaflet-control-layers label{display:flex!important;align-items:center;gap:6px;margin:3px 0}"; document.head.appendChild(st);
+      var sc = document.createElement("script"); sc.src = "vendor/leaflet/leaflet.js"; sc.onload = function () { window.L ? res(window.L) : rej(); }; sc.onerror = function () { lfLoad = null; rej(); }; document.head.appendChild(sc);
+    });
+    return lfLoad;
+  }
+  function baseLayers(L) {
+    var ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/", EA = "Tiles &copy; Esri", OA = "&copy; OpenStreetMap", CA = "&copy; OpenStreetMap &copy; CARTO";
+    function lab() { return L.layerGroup([L.tileLayer(ESRI + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 }), L.tileLayer(ESRI + "Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 })]); }
+    var o = {};
+    o["🗺️ " + tr("Street")] = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: OA });
+    o["🛰️ " + tr("Satellite")] = L.tileLayer(ESRI + "World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: EA });
+    o["🛰️ " + tr("Satellite with names")] = L.layerGroup([L.tileLayer(ESRI + "World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: EA }), lab()]);
+    o["⛰️ " + tr("Terrain")] = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17, subdomains: "abc", attribution: OA + ", SRTM &copy; OpenTopoMap" });
+    o["🌍 " + tr("Physical")] = L.tileLayer(ESRI + "World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: EA });
+    o["🛣️ " + tr("Roads")] = L.tileLayer(ESRI + "World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: EA });
+    o["🤝 " + tr("Humanitarian")] = L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", { maxZoom: 19, subdomains: "abc", attribution: OA });
+    o["☀️ " + tr("Light")] = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd", attribution: CA });
+    o["🌙 " + tr("Dark")] = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd", attribution: CA });
+    return o;
+  }
+  function initMaps() {
+    var els = document.querySelectorAll(".tz-lmap:not(.on)"); if (!els.length) return;
+    leaflet().then(function (L) {
+      document.querySelectorAll(".tz-lmap:not(.on)").forEach(function (el) {
+        el.classList.add("on");
+        var lat = +el.getAttribute("data-lat"), lng = +el.getAttribute("data-lng");
+        var m = L.map(el, { zoomControl: true, scrollWheelZoom: false }).setView([lat, lng], 16), base = baseLayers(L), keys = Object.keys(base);
+        var pick = 0; try { pick = +(localStorage.getItem("tz-map-li") || 0); } catch (e) {}
+        (base[keys[pick]] || base[keys[0]]).addTo(m);
+        L.control.layers(base, null, { collapsed: true, position: "topright" }).addTo(m);
+        m.on("baselayerchange", function (e) { try { localStorage.setItem("tz-map-li", String(Math.max(0, keys.indexOf(e.name)))); } catch (er) {} });
+        L.circleMarker([lat, lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#F26A0F", fillOpacity: 1 }).addTo(m);
+        el._lmap = m; setTimeout(function () { m.invalidateSize(); }, 200);
+      });
+    }).catch(function () {
+      document.querySelectorAll(".tz-lmap:not(.on)").forEach(function (el) {
+        el.classList.add("on"); var lat = +el.getAttribute("data-lat"), lng = +el.getAttribute("data-lng"), dx = 0.006;
+        var bb = [lng - dx, lat - dx * 0.7, lng + dx, lat + dx * 0.7].map(function (v) { return v.toFixed(5); }).join(",");
+        el.innerHTML = '<iframe loading="lazy" title="Map" src="https://www.openstreetmap.org/export/embed.html?bbox=' + bb + '&amp;layer=mapnik&amp;marker=' + lat.toFixed(6) + ',' + lng.toFixed(6) + '"></iframe>';
+      });
+    });
+  }
+  try { new MutationObserver(function () { if (document.querySelector(".tz-lmap:not(.on)")) setTimeout(initMaps, 30); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.querySelectorAll) setTimeout(function () { d.querySelectorAll(".tz-lmap.on").forEach(function (el) { if (el._lmap) el._lmap.invalidateSize(); }); }, 60); }, true);
   function dirLink(lat, lng) { return "https://www.google.com/maps/dir/?api=1&destination=" + (+lat).toFixed(6) + "," + (+lng).toFixed(6); }
   function myLoc() {
     function one(hi, ms) { return new Promise(function (res, rej) { if (!navigator.geolocation) return rej(new Error("no")); var done = false, t = setTimeout(function () { if (!done) { done = true; rej(new Error("timeout")); } }, ms + 500);
