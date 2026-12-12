@@ -5,6 +5,8 @@ set -e
 M=android/app/src/main/AndroidManifest.xml
 sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />#' "$M"
 sed -i 's#</application>#    <receiver android:name="io.capawesome.capacitorjs.plugins.foregroundservice.NotificationActionBroadcastReceiver" />\n        <service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService" android:foregroundServiceType="specialUse" android:exported="false">\n            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps the shop app connected so the owner and workers get alerts for new sales, chat messages and calls." />\n        </service>\n    </application>#' "$M"
+# tapping a background-check alert opens Tanza
+sed -i '0,/<intent-filter>/s#<intent-filter>#<intent-filter>\n                <action android:name=".NOTIFICATION_CLICKED" />\n                <category android:name="android.intent.category.DEFAULT" />\n            </intent-filter>\n            <intent-filter>#' "$M"
 D=android/app/src/main/res/drawable
 mkdir -p "$D"
 cat > "$D/ic_stat_tanza.xml" <<'XML'
@@ -13,3 +15,16 @@ cat > "$D/ic_stat_tanza.xml" <<'XML'
 </vector>
 XML
 grep -c "AndroidForegroundService" "$M" >/dev/null && echo "Android alerts set up"
+
+# Instant push alerts (Firebase Cloud Messaging). Only when resources/google-services.json is in the repo:
+# the file goes into the Android app, and push.json tells the app it may turn push on.
+WEB="${1:-www}"
+if [ -s resources/google-services.json ]; then
+  cp resources/google-services.json android/app/google-services.json
+  printf '%s' '{"on":true}' > "$WEB/push.json"
+  sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_tanza" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@android:color/holo_orange_dark" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="tanza-sound" />\n    </application>#' "$M"
+  echo "Push alerts set up"
+else
+  rm -f "$WEB/push.json"
+  echo "No resources/google-services.json yet: push alerts are off in this build"
+fi

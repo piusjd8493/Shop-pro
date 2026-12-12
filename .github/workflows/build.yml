@@ -108,10 +108,10 @@ jobs:
       - name: Make the Tanza Admin Android project
         run: |
           mkdir www-admin && cp -r www/. www-admin/ && cp www/admin.html www-admin/index.html
-          printf '%s' '{"appId":"com.tanza.admin","appName":"Tanza Admin","webDir":"www-admin","server":{"androidScheme":"https"},"android":{"allowMixedContent":false}}' > capacitor.config.json
+          printf '%s' '{"appId":"com.tanza.admin","appName":"Tanza Admin","webDir":"www-admin","server":{"androidScheme":"https"},"android":{"allowMixedContent":false},"plugins":{"BackgroundRunner":{"label":"com.tanza.check","src":"runners/check.js","event":"check","repeat":true,"interval":15,"autoStart":true}}}' > capacitor.config.json
           npx cap add android
           npx --yes @capacitor/assets generate --android --iconBackgroundColor '#F26B1D' --splashBackgroundColor '#0F2466' || echo "icons skipped"
-          bash scripts/android-extras.sh
+          bash scripts/android-extras.sh www-admin
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
           npx cap sync android
       - name: Build the admin APK

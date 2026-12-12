@@ -96,6 +96,8 @@ writeFileSync(join(out, "i18n.js"), "window.SHOPPRO_I18N = " + JSON.stringify(bu
 console.log("Languages bundled:", ["en", "sw", ...Object.keys(bundle)].join(", "));
 
 // Firebase files are copied from node_modules so the app also opens with no internet.
+mkdirSync(join(out, "runners"), { recursive: true });
+copyFileSync(join(src, "runners", "check.js"), join(out, "runners", "check.js"));
 mkdirSync(join(out, "vendor"), { recursive: true });
 const fbDir = dirname(require.resolve("firebase/package.json"));
 for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"]) {

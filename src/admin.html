@@ -325,7 +325,22 @@
         if (nativeOk){ try { await LN.createChannel({id:"tanza-sound", name:"Tanza Admin alerts", importance:5, visibility:1, vibration:true}); } catch(e){}
           var FS = plug("ForegroundService"); if (FS){ try { await FS.createNotificationChannel({id:"tanza-run", name:"Tanza Admin running", importance:2}); } catch(e){} try { await FS.startForegroundService({id:4243, title:"Tanza Admin", body:"On: you get alerts when a business writes or pays.", smallIcon:"ic_stat_tanza", silent:true, notificationChannelId:"tanza-run"}); } catch(e){} } } } catch(e){} paintAlerts(); return nativeOk; }
     if ("Notification" in window && Notification.permission !== "granted" && ask){ try { await Notification.requestPermission(); } catch(e){} }
+    if (nativeOk) pushOn();
     paintAlerts(); return "Notification" in window && Notification.permission === "granted";
+  }
+  /* instant push alerts: the server rings this phone when a business writes, pays or calls, even when the app is closed */
+  var PUSHA = {tok:"", live:false, on:false};
+  async function pushOn(){
+    var PN = plug("PushNotifications"); if (!PN || PUSHA.on) return; PUSHA.on = true;
+    try { var r = await fetch("push.json", {cache:"no-store"}); var cfg = r.ok ? await r.json() : null; if (!cfg || !cfg.on){ PUSHA.on = false; return; } } catch(e){ PUSHA.on = false; return; }
+    try {
+      try { await PN.createChannel({id:"tanza-sound", name:"Tanza Admin alerts", importance:5, visibility:1, vibration:true}); } catch(e){}
+      var p = await PN.checkPermissions(); if (p.receive !== "granted") p = await PN.requestPermissions(); if (p.receive !== "granted") return;
+      await PN.addListener("registration", function(t){ if (!t || !t.value) return; PUSHA.tok = t.value; var id = String(t.value).slice(-60).replace(/[^A-Za-z0-9_-]/g, "_"), o = {}; o[id] = t.value; db.doc("config/private").set({pushTok:o}, {merge:true}).catch(function(){}); });
+      await PN.addListener("pushNotificationActionPerformed", function(a){ var d = (a && a.notification && a.notification.data) || {}; try { if (d.T && typeof openConv === "function") openConv(d.T); } catch(e){} });
+      await PN.register();
+      db.doc("config/push").get().then(function(s){ PUSHA.live = !!(s.exists && s.data().live); }).catch(function(){});
+    } catch(e){}
   }
   function paintAlerts(){ var on = plug("LocalNotifications") ? nativeOk : ("Notification" in window && Notification.permission === "granted"); $("alerts-on").hidden = on; $("alerts-txt").textContent = on ? "Alerts are on. You get a sound and a message when a customer writes or pays" + (IS_PC ? ", also when Tanza Admin is closed to the tray." : plug("LocalNotifications") ? ", also when the app is in the background." : " while this page is open.") : "Get an alert with sound when a customer writes or pays."; }
   var actx = null;
@@ -333,7 +348,7 @@
   function alertMe(title, body){
     ding();
     var LN = plug("LocalNotifications");
-    if (LN){ if (nativeOk && document.hidden) LN.schedule({notifications:[{id:(alertNo++ % 100000) + 1, title:title, body:body, channelId:"tanza-sound", smallIcon:"ic_stat_tanza", iconColor:"#F26B1D", autoCancel:true}]}).catch(function(){}); return; }
+    if (LN){ if (nativeOk && document.hidden && !(PUSHA.live && PUSHA.tok)) LN.schedule({notifications:[{id:(alertNo++ % 100000) + 1, title:title, body:body, channelId:"tanza-sound", smallIcon:"ic_stat_tanza", iconColor:"#F26B1D", autoCancel:true}]}).catch(function(){}); return; }
     if ("Notification" in window && Notification.permission === "granted" && (document.hidden || !document.hasFocus())){ try { var n = new Notification(title, {body:body, icon:"icon-192.png"}); n.onclick = function(){ try { if (window.tanzaPC) window.tanzaPC.show(); window.focus(); } catch(e){} }; } catch(e){} }
   }
   $("alerts-on").addEventListener("click", function(){ alertsOn(true); });

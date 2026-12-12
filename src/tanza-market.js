@@ -268,6 +268,12 @@
     ".tzm-send{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;box-shadow:0 -2px 10px rgba(0,0,0,.06);z-index:99991}" +
     ".tzm-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;box-shadow:0 -2px 12px rgba(20,32,58,.08);padding-bottom:env(safe-area-inset-bottom);z-index:99990}.tzm-nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:11.5px;color:#5d6980;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}.tzm-nav button span{font-size:20px}.tzm-nav button.on{color:#14307F;font-weight:700}.tzm-nav i{position:absolute;top:4px;left:55%;background:#F26A0F;color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:9px;min-width:16px;height:16px;line-height:16px;padding:0 3px}" +
     ".tzm-empty{text-align:center;color:#6b7690;padding:26px 10px}.tzm-empty span{font-size:40px;display:block;margin-bottom:6px}.tzm-muted{color:#6b7690;font-size:13.5px}.tzm-toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#14203a;color:#fff;padding:10px 16px;border-radius:12px;z-index:99999;font-size:14px;max-width:90%}" +
+    ".tzm-opt{display:flex;align-items:center;gap:6px;border-top:1px dashed #e3e8f0;padding:6px 0}.tzm-opt small{display:block;color:#5d6980}.tzm-opt .pr{display:block;margin:0}.tzm-opt.pk small{color:#b45309;font-weight:600}" +
+    ".tzm-hrs{margin-top:10px;border-top:1px solid #eef1f6;padding-top:8px}.tzm-hrs summary{cursor:pointer;font-weight:600;font-size:14px}.tzm-hrs .tzm-line.on b,.tzm-hrs .tzm-line.on span{color:#F26A0F;font-weight:700}" +
+    ".tzm-warn{background:#fff4e5;color:#8a4b00;border-radius:10px;padding:8px 10px;margin:10px 0 0;font-size:13.5px}.tzm-lpic{width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:zoom-in}" +
+    ".tzm-pick{position:fixed;inset:0;z-index:99996;background:#fff;display:flex;flex-direction:column}.tzm-pick-h{padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid #eef1f6}.tzm-pmap{flex:1;position:relative}.tzm-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:40px;z-index:99997;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}.tzm-pick-f{display:flex;gap:8px;align-items:center;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid #eef1f6}" +
+    ".tzm-meav{width:64px;height:64px;border-radius:50%;background:#F26A0F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;overflow:hidden;flex:none}.tzm-meav img{width:100%;height:100%;object-fit:cover}.tzm-mehead{align-items:center;gap:12px}" +
+    ".tzm-sec summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.tzm-sec summary::-webkit-details-marker{display:none}.tzm-sec summary small{margin-left:auto;color:#6b7690}.tzm-sec summary::after{content:'›';font-size:20px;color:#6b7690;transition:transform .2s}.tzm-sec[open] summary::after{transform:rotate(90deg)}" +
     ".tzm-hit{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);color:inherit}.tzm-hit b{font-size:14px}.tzm-hit small{display:block;color:#5d6980}";
   var B = { ty: {}, tyN: {}, el: null, view: "home", pub: "", shop: null, items: [], cat: "", q: "", cart: {}, listed: [], prof: null, orders: {}, ounsub: {}, chats: {}, cunsub: {}, msgs: null, munsub: null, chatPub: "", hist: [] };
   function cartKey() { return "tzm-cart"; }
@@ -279,7 +285,7 @@
   function toast(t) { var d = document.createElement("div"); d.className = "tzm-toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
   function profKey() { return "buyers/" + uid(); }
   function saveProf(p) { B.prof = Object.assign(B.prof || {}, p); lsSet("tzm-prof", JSON.stringify(B.prof)); return fs.doc(profKey()).set(p, { merge: true }).catch(function () {}); }
-  function bizEmoji(d) { var m = { shop: "🏪", supermarket: "🛒", wholesale: "📦", kiosk: "🏬", salon: "💇", barber: "💈", beauty: "💅", tailor: "🧵", restaurant: "🍲", fastfood: "🍟", cafe: "☕", bakery: "🥐", juice: "🥤", bar: "🍺", butchery: "🥩", fish: "🐟", greengrocer: "🥬", farm: "🌾", livestock: "🐄", agrovet: "🌱", pharmacy: "💊", clinic: "🩺", cosmetics: "💄", fashion: "👗", mitumba: "👕", electronics: "📱", repairs: "🔧", hardware: "🔨", garage: "🚗", spares: "⚙️", fuel: "⛽", stationery: "📚", mobile: "💸", transport: "🚚", carwash: "🧽", school: "🎓", lodge: "🛏️", events: "🎉", photo: "📷", gym: "🏋️", crafts: "🧺", furniture: "🪑", water: "💧", online: "🌐" }; return m[d && d.biz] || "🛍️"; }
+  function bizEmoji(d) { var m = { shop: "🏪", supermarket: "🛒", wholesale: "📦", kiosk: "🏬", salon: "💇", barber: "💈", beauty: "💅", tailor: "🧵", restaurant: "🍲", fastfood: "🍟", cafe: "☕", bakery: "🥐", juice: "🥤", bar: "🍺", butchery: "🥩", fish: "🐟", greengrocer: "🥬", farm: "🌾", livestock: "🐄", agrovet: "🌱", pharmacy: "💊", clinic: "🩺", cosmetics: "💄", fashion: "👗", mitumba: "👕", electronics: "📱", repairs: "🔧", hardware: "🔨", garage: "🚗", spares: "⚙️", fuel: "⛽", stationery: "📚", mobile: "💸", transport: "🚚", carwash: "🧽", school: "🎓", lodge: "🛏️", events: "🎉", photo: "📷", gym: "🏋️", crafts: "🧺", furniture: "🪑", water: "💧", online: "🌐", rental: "👗", hire: "🚜" }; return m[d && d.biz] || "🛍️"; }
 
   function shell(title, sub, back, extra) {
     return '<div class="tzm-top"><div class="tzm-row">' + (back ? '<button class="tzm-ib" data-b="back" aria-label="' + esc(tr("Back")) + '">‹</button>' : '<button class="tzm-ib" data-b="menu" aria-label="' + esc(tr("More")) + '">☰</button>') +
@@ -313,11 +319,11 @@
   }
   function bizCard(d, extra) {
     var ph = d.photos && d.photos[0] ? '<img data-mimg="' + d.id + '/' + esc(d.photos[0]) + '" alt="">' : (d.logo ? '<img data-mimg="' + d.id + '/' + esc(d.logo) + '" alt="">' : bizEmoji(d));
-    return '<button class="tzm-biz" data-b="open" data-v="' + d.id + '"><span class="ph">' + ph + '</span><span class="tzm-grow"><b>' + esc(d.name || "") + '</b><small>' + esc([tr(d.bizName || ""), d.city].filter(Boolean).join(" · ")) + '</small>' + (extra || (d.n ? '<span class="tzm-pill">' + tf("{0} products", d.n) + '</span>' : "")) + (d.deliver ? '<span class="tzm-pill ok">🚚 ' + tr("Delivery") + '</span>' : "") + '</span><span>›</span></button>';
+    return '<button class="tzm-biz" data-b="open" data-v="' + d.id + '"><span class="ph">' + ph + '</span><span class="tzm-grow"><b>' + esc(d.name || "") + '</b><small>' + esc([tr(d.bizName || ""), d.city].filter(Boolean).join(" · ")) + '</small>' + (extra || (d.n ? '<span class="tzm-pill">' + tf("{0} products", d.n) + '</span>' : "")) + (d.deliver ? '<span class="tzm-pill ok">🚚 ' + tr("Delivery") + '</span>' : "") + openPill(d) + (d.geo && myPlace() ? '<span class="tzm-pill">📏 ' + kmTxt(km(myPlace(), d.geo)) + '</span>' : "") + '</span><span>›</span></button>';
   }
   function vHome() {
     var q = norm(B.q), mine = (B.prof && B.prof.shops) || [];
-    var h = shell(tr("Tanza Market"), tr("Find businesses, see their products and order"), false, '<button class="tzm-ib" data-b="go" data-v="cart" aria-label="' + esc(tr("Basket")) + '">🧺' + (allCartCount() ? '<i>' + allCartCount() + '</i>' : "") + '</button>');
+    var h = shell(tr("Tanza Market"), tr("Find businesses, see their products and order"), false, '<button class="tzm-ib" data-b="first" aria-label="' + esc(tr("First screen")) + '" title="' + esc(tr("Back to the first screen (buyer, worker or owner)")) + '">↩️</button><button class="tzm-ib" data-b="go" data-v="cart" aria-label="' + esc(tr("Basket")) + '">🧺' + (allCartCount() ? '<i>' + allCartCount() + '</i>' : "") + '</button>');
     h += '<div class="tzm-body">';
     if (q) {
       var biz = B.listed.filter(function (d) { return norm([d.name, d.bizName, d.city, d.location].join(" ")).indexOf(q) >= 0; });
@@ -351,7 +357,49 @@
       });
     }).catch(function () { B.shop = { missing: true, err: true }; render(); return false; });
   }
+  var WDN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function hm(x) { var q = String(x || "").split(":"); return (+q[0] || 0) * 60 + (+q[1] || 0); }
+  /* is the business open now? uses the owner's week hours in the business's own time zone */
+  function openInfo(d) {
+    if (!d) return null;
+    if (d.shut) return { open: false, t: tr("Closed for now") };
+    var wk = d.wk; if (!wk || wk.length !== 7) return null;
+    var off = d.tzo != null ? +d.tzo : -new Date().getTimezoneOffset(), n = new Date(Date.now() + off * 60000);
+    var day = n.getUTCDay(), mins = n.getUTCHours() * 60 + n.getUTCMinutes(), w = wk[day], y = wk[(day + 6) % 7];
+    if (y && y.o && hm(y.t) <= hm(y.f) && mins < hm(y.t)) return { open: true, t: tf("Open now · closes {0}", y.t) };
+    if (w && w.o) { var f = hm(w.f), t = hm(w.t); if (t <= f) t += 1440; if (mins >= f && mins < t) return { open: true, t: tf("Open now · closes {0}", w.t) }; if (mins < f) return { open: false, t: tf("Closed now · opens today at {0}", w.f) }; }
+    for (var i = 1; i <= 7; i++) { var x = wk[(day + i) % 7]; if (x && x.o) return { open: false, t: i === 1 ? tf("Closed now · opens tomorrow at {0}", x.f) : tf("Closed now · opens {0} at {1}", tr(WDN[(day + i) % 7]), x.f) }; }
+    return { open: false, t: tr("Closed") };
+  }
+  function openPill(d) { var o = openInfo(d); return o ? '<span class="tzm-pill ' + (o.open ? "ok" : "out") + '">' + (o.open ? "🟢 " : "🔴 ") + esc(o.t) + '</span>' : (d && d.hours ? '<span class="tzm-pill">🕘 ' + esc(d.hours) + '</span>' : ""); }
+  function hoursTable(d) {
+    if (!d || !d.wk || d.wk.length !== 7) return "";
+    var off = d.tzo != null ? +d.tzo : -new Date().getTimezoneOffset(), today = new Date(Date.now() + off * 60000).getUTCDay();
+    return '<details class="tzm-hrs"><summary>🕘 ' + tr("Opening hours") + '</summary>' + [1, 2, 3, 4, 5, 6, 0].map(function (i) { var w = d.wk[i] || {}; return '<div class="tzm-line' + (i === today ? " on" : "") + '"><span class="tzm-grow">' + tr(WDN[i]) + '</span><b>' + (w.o ? esc(w.f + " – " + w.t) : tr("Closed")) + '</b></div>'; }).join("") + (d.hours ? '<div class="tzm-muted">' + esc(d.hours) + '</div>' : "") + '</details>';
+  }
+  /* distance between two places in km */
+  function km(a, b) {
+    if (!a || !b) return null; var R = 6371, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dg = (b.lng - a.lng) * r;
+    var x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dg / 2) * Math.sin(dg / 2);
+    var v = 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); return isFinite(v) ? v : null;
+  }
+  function kmTxt(v) { return v == null ? "" : v < 1 ? Math.round(v * 1000) + " m" : (v < 10 ? v.toFixed(1) : Math.round(v)) + " km"; }
+  function myPlace() { return B.loc || (B.prof && B.prof.loc) || null; }
+  /* make a picture small enough to send */
+  function shrink(file, max, q) {
+    return new Promise(function (res, rej) {
+      if (!file || !/^image\//.test(file.type || "image/")) return rej(new Error("not image"));
+      var fr = new FileReader(); fr.onerror = rej; fr.onload = function () {
+        var im = new Image(); im.onerror = rej; im.onload = function () {
+          var sc = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", q || 0.7));
+        }; im.src = fr.result;
+      }; fr.readAsDataURL(file);
+    });
+  }
+  function picOk(u) { return typeof u === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(u) ? u : ""; }
   function stockPill(it, d) {
+    if (it.kind === "rent") return '<span class="tzm-pill ' + (it.av > 0 || it.av == null ? "ok" : "out") + '">🔁 ' + (it.av == null ? tr("For rent") : it.av > 0 ? tf("For rent · {0} available", it.av) : tr("All rented out now")) + '</span>';
     if (it.st === "svc") return '<span class="tzm-pill">' + tr("Service") + '</span>';
     if (it.st === "out") return '<span class="tzm-pill out">' + tr("Out of stock") + '</span>';
     if (it.st === "low") return '<span class="tzm-pill low">' + (d.showQty && it.qty != null ? tf("Only {0} left", it.qty) : tr("Few left")) + '</span>';
@@ -365,22 +413,25 @@
     B.items.forEach(function (it) { if (it.cat && cats.indexOf(it.cat) < 0) cats.push(it.cat); });
     var list = B.items.filter(function (it) { return (!B.cat || it.cat === B.cat) && (!q || norm(it.name + " " + it.cat).indexOf(q) >= 0); });
     var gal = (d.photos || []).filter(Boolean);
-    var h = shell(d.name || "", [tr(d.bizName || ""), d.city].filter(Boolean).join(" · "), true, '<button class="tzm-ib" data-b="go" data-v="cart" aria-label="' + esc(tr("Basket")) + '">🧺' + (cartCount(pub) ? '<i>' + cartCount(pub) + '</i>' : "") + '</button>');
+    var h = shell(d.name || "", [tr(d.bizName || ""), d.city].filter(Boolean).join(" · "), true, '<button class="tzm-ib" data-b="go" data-v="home" aria-label="' + esc(tr("All businesses")) + '" title="' + esc(tr("All businesses")) + '">🏠</button><button class="tzm-ib" data-b="go" data-v="cart" aria-label="' + esc(tr("Basket")) + '">🧺' + (cartCount(pub) ? '<i>' + cartCount(pub) + '</i>' : "") + '</button>');
     h += '<div class="tzm-body"><div class="tzm-card">' + (gal.length ? '<div class="tzm-gal' + (gal.length === 1 ? " one" : "") + '">' + gal.map(function (g) { return '<img data-mimg="' + pub + '/' + esc(g) + '" alt="">'; }).join("") + '</div>' : "") +
       '<div class="tzm-row"><span style="font-size:30px">' + bizEmoji(d) + '</span><div class="tzm-grow"><b style="font-size:17px">' + esc(d.name) + '</b><div class="tzm-muted">' + esc([d.location, d.city].filter(Boolean).join(", ")) + '</div></div></div>' +
       (d.about ? '<p style="margin:10px 0 0;white-space:pre-wrap">' + esc(d.about) + '</p>' : "") +
-      '<div style="margin-top:6px">' + (d.deliver ? '<span class="tzm-pill ok">🚚 ' + tr("Delivery") + (d.delNote ? " · " + esc(d.delNote) : "") + '</span>' : '<span class="tzm-pill">🏬 ' + tr("Pick up at the business") + '</span>') + (d.hours ? '<span class="tzm-pill">🕘 ' + esc(d.hours) + '</span>' : "") + (d.pay ? '<span class="tzm-pill">💳 ' + esc(d.pay) + '</span>' : "") + '</div>' +
+      '<div style="margin-top:6px">' + (d.deliver ? '<span class="tzm-pill ok">🚚 ' + tr("Delivery") + (d.delNote ? " · " + esc(d.delNote) : "") + '</span>' : '<span class="tzm-pill">🏬 ' + tr("Pick up at the business") + '</span>') + openPill(d) + (d.geo && myPlace() ? '<span class="tzm-pill">📏 ' + tf("{0} from you", kmTxt(km(myPlace(), d.geo))) + '</span>' : "") + (d.pay ? '<span class="tzm-pill">💳 ' + esc(d.pay) + '</span>' : "") + '</div>' +
       '<div class="tzm-contact">' + (d.phone ? '<a href="tel:' + esc(cleanPhone(d.phone)) + '"><span>📞</span>' + tr("Call") + '</a><a href="' + esc(waLink(d.phone, tf("Hello {0}, I saw your shop on Tanza.", d.name))) + '" target="_blank" rel="noopener"><span>🟢</span>WhatsApp</a>' : "") +
         '<button data-b="chat" data-v="' + pub + '"><span>💬</span>' + tr("Chat") + '</button>' + (d.map || d.geo ? '<a href="' + esc(d.map || ("https://www.google.com/maps?q=" + d.geo.lat + "," + d.geo.lng)) + '" target="_blank" rel="noopener"><span>📍</span>' + tr("Map") + '</a>' : "") + '</div>' +
       (d.phone || d.owner ? '<p class="tzm-muted" style="margin:10px 0 0">' + esc([d.owner, d.phone].filter(Boolean).join(" · ")) + '</p>' : "") +
-      payBox(d.pays, d.payName) +
+      hoursTable(d) + payBox(d.pays, d.payName) +
       (d.geo ? '<div style="margin-top:10px"><b style="font-size:14px">📍 ' + tr("Where we are") + '</b>' + mapEmbed(d.geo.lat, d.geo.lng, 190) + '<a class="tzm-btn full" style="margin-top:6px;text-align:center;text-decoration:none;display:block" href="' + esc(dirLink(d.geo.lat, d.geo.lng)) + '" target="_blank" rel="noopener">🧭 ' + tr("Directions") + '</a></div>' : "") + '</div>';
     h += '<input data-iq placeholder="🔍 ' + esc(tr("Search products")) + '" value="' + esc(B.iq) + '" style="margin-top:4px">';
     if (cats.length > 1) h += '<div class="tzm-chips"><button class="' + (B.cat ? "" : "on") + '" data-b="cat" data-v="">' + tr("All") + '</button>' + cats.map(function (k) { return '<button class="' + (B.cat === k ? "on" : "") + '" data-b="cat" data-v="' + esc(k) + '">' + esc(tr(k)) + '</button>'; }).join("") + '</div>';
     h += list.length ? '<div class="tzm-grid" style="margin-top:10px">' + list.map(function (it) {
-      var inC = c[it.id] ? c[it.id].q : 0, out = it.st === "out";
-      return '<div class="tzm-p"><div class="im">' + (it.photo ? '<img data-mimg="' + pub + '/' + esc(it.photo) + '" alt="">' : "🛍️") + '</div><div class="tx"><b>' + esc(it.name) + '</b><span class="pr">' + money(it.price, d) + (it.unit ? '<small style="color:#5d6980;font-weight:400"> / ' + esc(it.unit) + '</small>' : "") + '</span>' + stockPill(it, d) +
-        '<div class="ad">' + (out ? "" : inC ? '<span class="tzm-step"><button data-b="dec" data-v="' + it.id + '">−</button><span>' + inC + '</span><button data-b="inc" data-v="' + it.id + '">+</button></span>' : '<button class="tzm-btn sm go" data-b="inc" data-v="' + it.id + '">+ ' + tr("Add") + '</button>') + '</div></div></div>';
+      var out = it.st === "out" || (it.kind === "rent" && it.av === 0), rent = it.kind === "rent";
+      function ctl(k, lab) { var n = c[k] ? c[k].q : 0; return out ? "" : n ? '<span class="tzm-step"><button data-b="dec" data-v="' + esc(k) + '">−</button><span>' + (rent ? tf("{0} days", n) : n) + '</span><button data-b="inc" data-v="' + esc(k) + '">+</button></span>' : '<button class="tzm-btn sm go" data-b="inc" data-v="' + esc(k) + '">+ ' + (lab || tr("Add")) + '</button>'; }
+      var pk = it.pk && it.pk.n > 1 && it.pk.price > 0 ? it.pk : null;
+      return '<div class="tzm-p"><div class="im">' + (it.photo ? '<img data-mimg="' + pub + '/' + esc(it.photo) + '" alt="">' : rent ? "🔁" : "🛍️") + '</div><div class="tx"><b>' + esc(it.name) + '</b>' +
+        (pk ? '<div class="tzm-opt"><span class="tzm-grow"><small>' + tr("Single") + (it.unit ? " · " + esc(it.unit) : "") + '</small><span class="pr">' + money(it.price, d) + '</span></span>' + ctl(it.id) + '</div><div class="tzm-opt pk"><span class="tzm-grow"><small>📦 ' + esc(tf("{0} of {1}", it.pk.u, it.pk.n)) + '</small><span class="pr">' + money(pk.price, d) + '</span></span>' + ctl(it.id + "|pk") + '</div>' + stockPill(it, d)
+          : '<span class="pr">' + money(it.price, d) + (rent ? '<small style="color:#5d6980;font-weight:400"> / ' + tr("day") + '</small>' : it.unit ? '<small style="color:#5d6980;font-weight:400"> / ' + esc(it.unit) + '</small>' : "") + '</span>' + stockPill(it, d) + '<div class="ad">' + ctl(it.id, rent ? tr("Rent") : "") + '</div>') + '</div></div>';
     }).join("") + '</div>' : '<div class="tzm-empty"><span>📦</span>' + (B.items.length ? tr("No product matches.") : tr("This business has not added products yet.")) + '</div>';
     h += '</div>';
     if (cartCount(pub)) h += '<div class="tzm-bar"><button data-b="go" data-v="cart"><span>🧺 ' + tf("{0} in basket", cartCount(pub)) + '</span><span>' + money(cartTotal(pub), d) + ' ›</span></button></div>';
@@ -402,8 +453,9 @@
       '<label class="tzm-lbl">' + tr("Phone number") + '</label><input data-f="phone" value="' + esc(prof.phone || "") + '" inputmode="tel" autocomplete="tel">' +
       '<label class="tzm-lbl">' + tr("How do you want it?") + '</label><div class="tzm-seg"><label><input type="radio" name="tzm-how" value="pick"' + (B.how !== "del" ? " checked" : "") + '><span>🏬 ' + tr("I will pick it up") + '</span></label>' + (d.deliver ? '<label><input type="radio" name="tzm-how" value="del"' + (B.how === "del" ? " checked" : "") + '><span>🚚 ' + tr("Deliver to me") + '</span></label>' : "") + '</div>' +
       '<label class="tzm-lbl">' + tr("Address or place (for delivery)") + '</label><input data-f="addr" value="' + esc(prof.addr || "") + '" placeholder="' + esc(tr("e.g. Sinza, near the market")) + '">' +
-      (d.deliver ? '<div id="tzm-loc" style="margin-top:8px">' + locBox() + '</div>' : "") +
+      (d.deliver ? '<div id="tzm-loc" style="margin-top:8px">' + locBox(d) + '</div>' : "") +
       '<label class="tzm-lbl">' + tr("Note for the business (optional)") + '</label><textarea data-f="note" rows="2"></textarea>' +
+      (function () { var oi = openInfo(d); return oi && !oi.open ? '<p class="tzm-warn">🔴 ' + esc(oi.t) + '. ' + tr("You can still send your order. The business sees it when they open.") + '</p>' : ""; })() +
       '<div class="tzm-err" id="tzm-oerr"></div><button class="tzm-btn pri full" data-b="place" data-v="' + p + '">' + tr("Send order") + ' · ' + money(cartTotal(p), d) + '</button>' +
       '<p class="tzm-muted" style="margin:8px 0 0">' + tr("You pay the business when you get your order, or as you agree in the chat.") + '</p></div>';
     return h + '</div>';
@@ -471,11 +523,35 @@
       navigator.geolocation.getCurrentPosition(function (p) { if (done) return; done = true; clearTimeout(t); res({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy || 0) }); }, function (e) { if (done) return; done = true; clearTimeout(t); rej(e); }, { enableHighAccuracy: hi, timeout: ms, maximumAge: 120000 }); }); }
     return one(false, 8000).catch(function (e) { if (e && e.code === 1) throw e; return one(true, 12000); });
   }
-  function locBox() {
-    var l = B.loc || (B.prof && B.prof.loc);
-    return l ? '<div class="tzm-locok">' + mapEmbed(l.lat, l.lng, 160) + '<div class="tzm-row" style="margin-top:6px"><span class="tzm-grow tzm-muted">📍 ' + tr("Your location will be sent with the order") + (l.acc ? " (±" + l.acc + " m)" : "") + '</span><button class="tzm-btn" data-b="myloc">' + tr("Update") + '</button><button class="tzm-btn" data-b="locx">' + tr("Remove") + '</button></div></div>'
-      : '<button class="tzm-btn full" data-b="myloc">📍 ' + tr("Share my location for delivery") + '</button><p class="tzm-muted" style="margin:4px 0 0">' + tr("The business sees your place on a map and finds you faster.") + '</p>';
+  function locBox(d) {
+    var l = myPlace(), sg = d && d.geo, dist = l && sg ? km(l, sg) : null, pic = picOk(B.locPic);
+    var picH = '<div class="tzm-row" style="margin-top:8px;flex-wrap:wrap">' + (pic ? '<img class="tzm-lpic" src="' + pic + '" alt="" data-zoom><button class="tzm-btn" data-b="locpicx">' + tr("Remove photo") + '</button>' : '<label class="tzm-btn">📷 ' + tr("Add a photo of the place") + '<input type="file" accept="image/*" data-locpic hidden></label>') + '</div><p class="tzm-muted" style="margin:4px 0 0">' + tr("A photo of the gate, building or a sign helps the delivery person find you.") + '</p>';
+    return (l ? '<div class="tzm-locok">' + mapEmbed(l.lat, l.lng, 170) + '<p class="tzm-muted" style="margin:6px 0 0">📍 ' + (l.pin ? tr("You chose this place on the map") : tr("Your location now")) + (l.acc ? " (±" + l.acc + " m)" : "") + (dist != null ? ' · 📏 <b>' + tf("{0} from the business", kmTxt(dist)) + '</b>' : "") + '</p></div>' : '<p class="tzm-muted" style="margin:0 0 6px">' + tr("Show the business where to bring your order.") + '</p>') +
+      '<div class="tzm-row" style="flex-wrap:wrap;margin-top:6px"><button class="tzm-btn" data-b="myloc">📍 ' + tr(l ? "Use where I am now" : "Share my location for delivery") + '</button><button class="tzm-btn" data-b="pickmap">📌 ' + tr("Choose on the map") + '</button>' + (l ? '<button class="tzm-btn" data-b="locx">' + tr("Remove") + '</button>' : "") + '</div>' + picH;
   }
+  /* full screen map: move the map under the pin, then tap Use this place */
+  function pickMap() {
+    var start = myPlace() || (B.shop && B.shop.geo) || { lat: -6.7924, lng: 39.2083 };
+    var ov = document.createElement("div"); ov.className = "tzm-pick";
+    ov.innerHTML = '<div class="tzm-pick-h"><b>📌 ' + tr("Move the map so the pin is on your place") + '</b></div><div class="tzm-pmap"></div><div class="tzm-pin">📍</div><div class="tzm-pick-f"><button class="tzm-btn" data-x="me">🎯 ' + tr("Where I am") + '</button><span class="tzm-grow"></span><button class="tzm-btn" data-x="no">' + tr("Cancel") + '</button><button class="tzm-btn pri" data-x="ok">' + tr("Use this place") + '</button></div>';
+    document.body.appendChild(ov);
+    var map = null;
+    leaflet().then(function (L) {
+      var el = ov.querySelector(".tzm-pmap"), base = baseLayers(L), keys = Object.keys(base), pick = 0; try { pick = +(localStorage.getItem("tz-map-li") || 0); } catch (e) {}
+      map = L.map(el, { zoomControl: true }).setView([start.lat, start.lng], myPlace() ? 17 : 14);
+      (base[keys[pick]] || base[keys[0]]).addTo(map); L.control.layers(base, null, { collapsed: true, position: "topright" }).addTo(map);
+      map.on("baselayerchange", function (e) { try { localStorage.setItem("tz-map-li", String(Math.max(0, keys.indexOf(e.name)))); } catch (er) {} });
+      if (B.shop && B.shop.geo) L.circleMarker([B.shop.geo.lat, B.shop.geo.lng], { radius: 8, color: "#fff", weight: 3, fillColor: "#F26A0F", fillOpacity: 1 }).addTo(map).bindTooltip(B.shop.name || tr("The business"));
+      setTimeout(function () { map.invalidateSize(); }, 150);
+    }).catch(function () { ov.querySelector(".tzm-pmap").innerHTML = '<p class="tzm-muted" style="padding:20px">' + tr("Could not load the map. Check the internet.") + '</p>'; });
+    ov.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-x]"); if (!b) return; var x = b.getAttribute("data-x");
+      if (x === "no") { ov.remove(); return; }
+      if (x === "me") { myLoc().then(function (l) { if (map) map.setView([l.lat, l.lng], 17); }, function () { toast(tr("Could not get your location. Turn on location for Tanza, then try again.")); }); return; }
+      if (x === "ok" && map) { var c = map.getCenter(), l = { lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6), acc: 0, pin: 1 }; B.loc = l; var pr = B.prof || {}; pr.loc = l; B.prof = pr; ov.remove(); var bx = B.el.querySelector("#tzm-loc"); if (bx) bx.innerHTML = locBox(curShop()); if (B.view === "me") saveProf({ loc: l }); }
+    });
+  }
+  function curShop() { return B.view === "cart" ? ((B.shop && B.shop.id === B.pub) ? B.shop : (shopCache[B.pub] || B.shop || {})) : (B.view === "me" ? null : B.shop); }
   function placeOrder(p) {
     var f = function (k) { var e = B.el.querySelector('[data-f="' + k + '"]'); return e ? e.value.trim() : ""; };
     var name = f("name"), phone = f("phone"), addr = f("addr"), note = f("note"), how = (B.el.querySelector("input[name=tzm-how]:checked") || {}).value || "pick", er = B.el.querySelector("#tzm-oerr");
@@ -483,12 +559,14 @@
     if (cleanPhone(phone).replace(/\D/g, "").length < 9) { er.textContent = tr("Type a phone number the business can call."); return; }
     if (how === "del" && !addr) { er.textContent = tr("Type where to deliver."); return; }
     var c = cartOf(p), d = (B.shop && B.shop.id === p) ? B.shop : (shopCache[p] || {});
-    var items = Object.keys(c).map(function (id) { var l = c[id]; return { pid: id, name: l.name, qty: l.q, price: l.price }; });
+    var items = Object.keys(c).map(function (id) { var l = c[id], x = { pid: l.pid || id.split("|")[0], name: l.name, qty: l.q, price: l.price }; if (l.pk) { x.pk = l.pk; x.pu = l.pu; } if (l.rent) x.rent = 1; return x; });
     var total = items.reduce(function (a, x) { return a + x.qty * x.price; }, 0);
     var id = rid(), now = Date.now();
     var o = { buyer: uid(), bname: name, bphone: phone, baddr: addr, note: note, deliver: how === "del", items: items, total: total, cur: d.cur || "", dec: +d.dec || 0, status: "new", paid: false, at: new Date().toISOString(), upd: now, shopName: d.name || "" };
     if (d.pays && d.pays.length) { o.pays = d.pays; if (d.payName) o.payName = d.payName; }
-    var bl = B.loc || (B.prof && B.prof.loc); if (how === "del" && bl) o.bloc = { lat: bl.lat, lng: bl.lng, acc: bl.acc || 0 };
+    var bl = B.loc || (B.prof && B.prof.loc); if (how === "del" && bl) { o.bloc = { lat: bl.lat, lng: bl.lng, acc: bl.acc || 0 }; if (bl.pin) o.bloc.pin = 1; if (d.geo) o.km = Math.round(km(bl, d.geo) * 10) / 10; }
+    if (how === "del" && picOk(B.locPic)) o.bpic = B.locPic;
+    if (picOk(B.prof && B.prof.pic)) o.bav = B.prof.pic;
     var btn = B.el.querySelector('[data-b="place"]'); if (btn) { btn.disabled = true; btn.style.opacity = ".6"; }
     saveProf({ name: name, phone: phone, addr: addr, loc: bl || null });
     fs.doc("market/" + p + "/orders/" + id).set(o).then(function () {
@@ -590,15 +668,18 @@
     var ex = { bname: B.prof.name, bphone: B.prof.phone, shopName: d.name || "" }; if (B.rp && B.rp.pub === B.chatPub) ex.rp = TzReply.clean(B.rp); B.rp = null; B.el.querySelectorAll(".tzr-bar").forEach(function (b) { b.remove(); });
     stopTyping(B.chatPub, uid(), "b");
     sendMsg(B.chatPub, uid(), "b", B.prof.name, t, ex).catch(function () { toast(tr("Message not sent. Check the internet and try again.")); });
-    fs.doc("market/" + B.chatPub + "/chats/" + uid()).set({ shopName: d.name || "", buyer: uid() }, { merge: true }).catch(function () {});
+    fs.doc("market/" + B.chatPub + "/chats/" + uid()).set({ shopName: d.name || "", buyer: uid(), bpic: picOk(B.prof && B.prof.pic) }, { merge: true }).catch(function () {});
   }
 
   /* ----- me ----- */
   function vMe() {
-    var p = B.prof || {};
-    var h = shell(tr("Me"), "", false) + '<div class="tzm-body"><div class="tzm-card"><b>' + tr("Your details") + '</b><p class="tzm-muted" style="margin:2px 0 0">' + tr("Saved on this phone and shared only with businesses you order from or chat with.") + '</p>' +
-      '<label class="tzm-lbl">' + tr("Your name") + '</label><input data-f="name" value="' + esc(p.name || "") + '"><label class="tzm-lbl">' + tr("Phone number") + '</label><input data-f="phone" inputmode="tel" value="' + esc(p.phone || "") + '"><label class="tzm-lbl">' + tr("Address or place (for delivery)") + '</label><input data-f="addr" value="' + esc(p.addr || "") + '"><button class="tzm-btn pri full" data-b="saveme">' + tr("Save") + '</button></div>' +
-      '<div class="tzm-card"><b>' + tr("Language") + '</b><select data-blang style="margin-top:8px">' + [["en", "English"], ["sw", "Kiswahili"], ["fr", "Français"], ["pt", "Português"], ["es", "Español"], ["ar", "العربية"], ["zh", "中文"], ["hi", "हिन्दी"], ["de", "Deutsch"], ["rw", "Kinyarwanda"]].map(function (l) { var cur = ""; try { cur = (JSON.parse(lsGet("duka-prefs") || "{}") || {}).lang || "en"; } catch (e) {} return '<option value="' + l[0] + '"' + (l[0] === cur ? " selected" : "") + '>' + l[1] + '</option>'; }).join("") + '</select></div>' +
+    var p = B.prof || {}, pic = picOk(p.pic);
+    var h = shell(tr("Me"), "", false) + '<div class="tzm-body"><div class="tzm-card"><div class="tzm-row tzm-mehead"><span class="tzm-meav"' + (pic ? ' data-zoom' : "") + '>' + (pic ? '<img src="' + pic + '" alt="">' : esc(((p.name || "?").trim()[0] || "?").toUpperCase())) + '</span><div class="tzm-grow"><b style="font-size:17px">' + esc(p.name || tr("Your details")) + '</b><div class="tzm-muted">' + esc(p.phone || "") + '</div><div class="tzm-row" style="margin-top:6px;flex-wrap:wrap"><label class="tzm-btn sm">📷 ' + tr(pic ? "Change picture" : "Add a profile picture") + '<input type="file" accept="image/*" data-mepic hidden></label>' + (pic ? '<button class="tzm-btn sm" data-b="mepicx">' + tr("Remove") + '</button>' : "") + '</div></div></div>' +
+      '<p class="tzm-muted" style="margin:8px 0 0">' + tr("Saved on this phone and shared only with businesses you order from or chat with.") + '</p>' +
+      '<label class="tzm-lbl">' + tr("Your name") + '</label><input data-f="name" value="' + esc(p.name || "") + '" autocomplete="name"><label class="tzm-lbl">' + tr("Phone number") + '</label><input data-f="phone" inputmode="tel" autocomplete="tel" value="' + esc(p.phone || "") + '" placeholder="' + esc(tr("e.g. 0712 345 678")) + '"><label class="tzm-lbl">' + tr("Address or place (for delivery)") + '</label><input data-f="addr" value="' + esc(p.addr || "") + '" placeholder="' + esc(tr("e.g. Sinza, near the market")) + '"><button class="tzm-btn pri full" data-b="saveme">' + tr("Save") + '</button></div>' +
+      '<details class="tzm-card tzm-sec"><summary><b>📍 ' + tr("My delivery place") + '</b><small>' + tr(myPlace() ? "Saved on the map" : "Not set yet") + '</small></summary><div id="tzm-loc" style="margin-top:8px">' + locBox(null) + '</div></details>' +
+      '<details class="tzm-card tzm-sec"><summary><b>🌐 ' + tr("Language") + '</b></summary><select data-blang style="margin-top:8px">' + [["en", "English"], ["sw", "Kiswahili"], ["fr", "Français"], ["pt", "Português"], ["es", "Español"], ["ar", "العربية"], ["zh", "中文"], ["hi", "हिन्दी"], ["de", "Deutsch"], ["rw", "Kinyarwanda"]].map(function (l) { var cur = ""; try { cur = (JSON.parse(lsGet("duka-prefs") || "{}") || {}).lang || "en"; } catch (e) {} return '<option value="' + l[0] + '"' + (l[0] === cur ? " selected" : "") + '>' + l[1] + '</option>'; }).join("") + '</select></details>' +
+      '<div class="tzm-card"><button class="tzm-btn full" data-b="go" data-v="home">🏪 ' + tr("Back to all businesses") + '</button><button class="tzm-btn full" data-b="start" style="margin-top:8px">↩️ ' + tr("Back to the first screen (buyer, worker or owner)") + '</button></div>' +
       '<div class="tzm-card"><b>' + tr("Do you own or work in a business?") + '</b><p class="tzm-muted" style="margin:2px 0 10px">' + tr("Open Tanza for your business to sell, manage stock and answer orders.") + '</p><button class="tzm-btn full" data-b="seller">🏪 ' + tr("Open Tanza for my business") + '</button></div></div>';
     return h + nav();
   }
@@ -611,12 +692,18 @@
     if (a === "back") return back();
     if (a === "go") { if (v === "cart" && B.view !== "cart") { Object.keys(B.cart).forEach(function (p) { if (!shopCache[p] && !(B.shop && B.shop.id === p)) fs.doc("market/" + p).get().then(function (s) { if (s.exists) { shopCache[p] = s.data(); render(); } }).catch(function () {}); }); } if (["home", "orders", "chats", "me"].indexOf(v) >= 0) B.hist = []; return go(v); }
     if (a === "menu") { B.hist = []; return go("me"); }
+    if (a === "first") { if (!confirm(tr("Go back to the first screen to choose: buyer, worker or business owner?"))) return; lsSet("tz-buyer", null); location.href = location.pathname; return; }
     if (a === "open") { B.hist.push(B.view); B.view = "shop"; return openShop(v, t.getAttribute("data-q") || ""); }
     if (a === "code") { var c = cleanPub((B.el.querySelector("[data-bcode]") || {}).value); if (c.length < 6) { B.el.querySelector("#tzm-cerr").textContent = tr("Type the full customer code."); return; } B.hist.push(B.view); B.view = "shop"; return openShop(c); }
     if (a === "cat") { B.cat = v; return render(); }
     if (a === "inc" || a === "dec") {
-      var pub = t.getAttribute("data-p") || B.pub, c2 = cartOf(pub), it = B.items.filter(function (x) { return x.id === v; })[0];
-      if (a === "inc") { if (!c2[v]) { if (!it) return; c2[v] = { name: it.name, price: it.price, q: 0 }; } c2[v].q += 1; if (it && it.st !== "svc" && it.qty != null && c2[v].q > it.qty && it.qty > 0) toast(tf("Only {0} left", it.qty)); }
+      var pub = t.getAttribute("data-p") || B.pub, c2 = cartOf(pub), base = String(v).split("|")[0], isPk = /\|pk$/.test(v), it = B.items.filter(function (x) { return x.id === base; })[0];
+      if (a === "inc") {
+        if (!c2[v]) { if (!it) return; c2[v] = isPk && it.pk ? { name: it.name + " (" + it.pk.u + " " + it.pk.n + ")", price: it.pk.price, q: 0, pid: base, pk: it.pk.n, pu: it.pk.u } : { name: it.name + (it.kind === "rent" ? " (" + tr("rent per day") + ")" : ""), price: it.price, q: 0 }; if (it.kind === "rent") c2[v].rent = 1; }
+        c2[v].q += 1;
+        if (it && it.kind === "rent") { if (c2[v].q === 1) toast(tr("For rent: use + and − to choose how many days.")); }
+        else if (it && it.st !== "svc" && it.kind !== "rent" && it.qty != null && it.qty > 0) { var units = 0; Object.keys(c2).forEach(function (k) { if (k.split("|")[0] === base) units += c2[k].q * (c2[k].pk || 1); }); if (units > it.qty) toast(tf("Only {0} left", it.qty)); }
+      }
       else if (c2[v]) { c2[v].q -= 1; if (c2[v].q <= 0) delete c2[v]; }
       if (B.shop && B.shop.id === pub) shopCache[pub] = B.shop;
       saveCart(); return render();
@@ -630,9 +717,13 @@
       var k = B.opub + "/" + B.oid; showPaid(k); return;
     }
     if (a === "cancel") { if (!confirm(tr("Cancel this order?"))) return; updateOrder(B.opub, B.oid, { status: "cancelled", cancelBy: "b" }).catch(function () { toast(tr("Not saved. Check the internet and try again.")); }); return; }
-    if (a === "myloc") { var lb = B.el.querySelector("#tzm-loc"); if (lb) lb.innerHTML = '<p class="tzm-muted">📍 ' + tr("Finding your location…") + '</p>'; myLoc().then(function (l) { B.loc = l; var pr = B.prof || {}; pr.loc = l; B.prof = pr; var x = B.el.querySelector("#tzm-loc"); if (x) x.innerHTML = locBox(); }, function () { var x = B.el.querySelector("#tzm-loc"); if (x) x.innerHTML = locBox() + '<p class="tzm-err">' + tr("Could not get your location. Turn on location for Tanza, then try again.") + '</p>'; }); return; }
-    if (a === "locx") { B.loc = null; if (B.prof) B.prof.loc = null; var x2 = B.el.querySelector("#tzm-loc"); if (x2) x2.innerHTML = locBox(); return; }
-    if (a === "saveme") { var g = function (k2) { var el = B.el.querySelector('[data-f="' + k2 + '"]'); return el ? el.value.trim() : ""; }; saveProf({ name: g("name"), phone: g("phone"), addr: g("addr") }); toast(tr("Saved")); return; }
+    if (a === "myloc") { var lb = B.el.querySelector("#tzm-loc"); if (lb) lb.innerHTML = '<p class="tzm-muted">📍 ' + tr("Finding your location…") + '</p>'; myLoc().then(function (l) { B.loc = l; var pr = B.prof || {}; pr.loc = l; B.prof = pr; var x = B.el.querySelector("#tzm-loc"); if (x) x.innerHTML = locBox(curShop()); if (B.view === "me") saveProf({ loc: l }); }, function () { var x = B.el.querySelector("#tzm-loc"); if (x) x.innerHTML = locBox(curShop()) + '<p class="tzm-err">' + tr("Could not get your location. Turn on location for Tanza, then try again.") + '</p>'; }); return; }
+    if (a === "locx") { B.loc = null; if (B.prof) B.prof.loc = null; if (B.view === "me") saveProf({ loc: null }); var x2 = B.el.querySelector("#tzm-loc"); if (x2) x2.innerHTML = locBox(curShop()); return; }
+    if (a === "pickmap") return pickMap();
+    if (a === "locpicx") { B.locPic = ""; var x3 = B.el.querySelector("#tzm-loc"); if (x3) x3.innerHTML = locBox(curShop()); return; }
+    if (a === "mepicx") { saveProf({ pic: "" }); render(); return; }
+    if (a === "start") { if (!confirm(tr("Go back to the first screen to choose: buyer, worker or business owner?"))) return; lsSet("tz-buyer", null); location.href = location.pathname; return; }
+    if (a === "saveme") { var g = function (k2) { var el = B.el.querySelector('[data-f="' + k2 + '"]'); return el ? el.value.trim() : ""; }; if (!g("name")) { toast(tr("Type your name.")); return; } if (g("phone") && cleanPhone(g("phone")).replace(/\D/g, "").length < 9) { toast(tr("Type a phone number the business can call.")); return; } saveProf({ name: g("name"), phone: g("phone"), addr: g("addr"), loc: myPlace() }); toast(tr("Saved")); return; }
     if (a === "seller") { lsSet("tz-buyer", null); location.href = location.pathname; return; }
     if (a === "paidok") { var k3 = t.getAttribute("data-k").split("/"), how = (B.el.querySelector("[data-pm]") || {}).value || "", rf = ((B.el.querySelector("[data-pref]") || {}).value || "").trim(); updateOrder(k3[0], k3[1], { bpaid: { method: how, ref: rf, at: Date.now() } }).then(function () { toast(tr("Sent. The business will confirm your payment.")); }).catch(function () { toast(tr("Not saved. Check the internet and try again.")); }); var m = B.el.querySelector(".tzm-pay"); if (m) m.remove(); return; }
     if (a === "paidx") { var m2 = B.el.querySelector(".tzm-pay"); if (m2) m2.remove(); return; }
@@ -657,6 +748,8 @@
   }
   function onChange(e) {
     var t = e.target;
+    if (t.hasAttribute("data-locpic") && t.files && t.files[0]) { shrink(t.files[0], 900, 0.6).then(function (u) { B.locPic = u; var x = B.el.querySelector("#tzm-loc"); if (x) x.innerHTML = locBox(curShop()); }, function () { toast(tr("Could not use this picture. Try another one.")); }); return; }
+    if (t.hasAttribute("data-mepic") && t.files && t.files[0]) { shrink(t.files[0], 240, 0.75).then(function (u) { saveProf({ pic: u }); render(); toast(tr("Profile picture saved")); }, function () { toast(tr("Could not use this picture. Try another one.")); }); return; }
     if (t.hasAttribute("data-blang")) { try { var p = JSON.parse(lsGet("duka-prefs") || "{}") || {}; p.lang = t.value; lsSet("duka-prefs", JSON.stringify(p)); } catch (er) {} location.reload(); }
     if (t.name === "tzm-how") B.how = t.value === "del" ? "del" : "pick";
   }
@@ -668,6 +761,8 @@
     if (B.view !== "home") { back(); return true; }
     return false;
   };
+  /* what the background check looks at for a buyer: recent orders and the businesses they chat with */
+  window.__tzmBg = function () { var pr = B.prof || {}; return { o: (pr.orders || []).slice(0, 8).map(function (x) { return { p: x.pub, o: x.oid }; }), s: (pr.shops || []).slice(0, 8).map(function (m) { return m.pub; }) }; };
   window.__tzBuyer = function (pubLink) {
     if (B.el) return;
     lsSet("tz-buyer", "1");
@@ -690,6 +785,7 @@
       loadListed();
       if (pubLink) { B.hist = ["home"]; B.view = "shop"; openShop(pubLink); } else render();
       try { if (window.__spAlertsSetup) window.__spAlertsSetup(false); } catch (e) {}
+      try { if (window.__tzPushTok) window.__tzPushTok(function (t) { if (lsGet("tzm-push") === uid() + t) return; fs.doc(profKey()).set({ push: FV.arrayUnion(t) }, { merge: true }).then(function () { lsSet("tzm-push", uid() + t); }).catch(function () {}); }); } catch (e) {}
     });
   };
 })();

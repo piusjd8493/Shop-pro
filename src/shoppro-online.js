@@ -598,12 +598,63 @@
           try { await FS.createNotificationChannel({ id: "tanza-run", name: "Tanza running", description: "Keeps Tanza ready to alert you", importance: 2 }); } catch (e) {}
           try { await FS.startForegroundService({ id: 4242, title: "Tanza", body: tr("Tanza is on. You get alerts for sales, chat and calls."), smallIcon: "ic_stat_tanza", silent: true, notificationChannelId: "tanza-run" }); } catch (e) {}
         }
+        pushSetup();
         return true;
       } catch (e) { return false; }
     })();
     return alertReady;
   }
   window.__spAlertsSetup = alertsSetup;
+  /* ---------- instant push alerts (Firebase Cloud Messaging): they ring even when the app is closed ---------- */
+  var PUSH = { tok: lsGet("sp-push-tok") || "", live: false, on: null, who: "", cbs: [] };
+  function pushId(t) { return String(t).slice(-60).replace(/[^A-Za-z0-9_-]/g, "_"); }
+  function pushSetup() {
+    var PN = plug("PushNotifications"); if (!PN || PUSH.on) return PUSH.on;
+    PUSH.on = fetch("push.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(async function (cfg) {
+      if (!cfg || !cfg.on) return false;
+      try {
+        try { await PN.createChannel({ id: "tanza-sound", name: "Tanza alerts with sound", description: "Sales, chat, calls and subscription", importance: 5, visibility: 1, vibration: true, lights: true }); } catch (e) {}
+        var p = await PN.checkPermissions(); if (p.receive !== "granted") p = await PN.requestPermissions(); if (p.receive !== "granted") return false;
+        await PN.addListener("registration", function (t) { if (!t || !t.value) return; PUSH.tok = t.value; lsSet("sp-push-tok", t.value); pushSave(); PUSH.cbs.forEach(function (f) { try { f(t.value); } catch (e) {} }); });
+        await PN.addListener("registrationError", function () {});
+        await PN.addListener("pushNotificationActionPerformed", function (a) {
+          var d = (a && a.notification && a.notification.data) || {};
+          try { if (lsGet("tz-buyer") === "1") return; if (d.k === "order" || d.k === "mchat") location.hash = "orders"; else if (d.k === "team" || d.k === "call" || d.k === "meet") location.hash = "chat"; else if (d.k === "support") { if (typeof supDialog === "function") supDialog("chat"); } } catch (e) {}
+        });
+        await PN.register();
+        fs.doc("config/push").get().then(function (s) { PUSH.live = !!(s.exists && s.data().live); }).catch(function () {});
+        return true;
+      } catch (e) { return false; }
+    });
+    return PUSH.on;
+  }
+  function pushSave() {
+    if (!PUSH.tok || !T || lsGet("tz-buyer") === "1") return;
+    var w = PUSH.who || "owner", key = T + "|" + w + "|" + PUSH.tok;
+    if (lsGet("sp-push-saved") === key) return;
+    fs.doc("tenants/" + T + "/push/" + pushId(PUSH.tok)).set({ t: PUSH.tok, w: w, at: Date.now(), dev: String(navigator.userAgent || "").slice(0, 90) }).then(function () { lsSet("sp-push-saved", key); }).catch(function () {});
+  }
+  /* the page says who uses this phone (owner or a worker), so alerts reach the right person */
+  window.__spPushWho = function (w) { w = w || "owner"; if (w === PUSH.who) return; PUSH.who = w; pushSave(); };
+  /* the buyer app asks for the token to save it in the buyer's profile */
+  window.__tzPushTok = function (cb) { if (PUSH.tok) cb(PUSH.tok); PUSH.cbs.push(cb); };
+  window.__spPushLive = function () { return PUSH.live && !!PUSH.tok; };
+  /* ---------- free background check: Android wakes runners/check.js about every 15 minutes, even when Tanza is closed ---------- */
+  var BG_L = ["New order", "Customer says they paid", "The customer cancelled.", "Customer", "Missed call", "New message from Tanza", "New message", "more", "Your order was updated"];
+  var BG_ST = { accepted: "Your order was accepted", ready: "Your order is ready", done: "Your order is complete", cancelled: "Your order was cancelled" };
+  function bgSync() {
+    var BR = plug("BackgroundRunner"); if (!BR) return;
+    var u = auth.currentUser; if (!u || !u.refreshToken || !CFG.apiKey) return;
+    var buyer = lsGet("tz-buyer") === "1", info = (!buyer && window.__spBgInfo && window.__spBgInfo()) || {}, L = {};
+    BG_L.forEach(function (k) { L[k] = tr(k); }); Object.keys(BG_ST).forEach(function (k) { L["st_" + k] = tr(BG_ST[k]); });
+    var c = { k: CFG.apiKey, p: CFG.projectId, rt: u.refreshToken, L: L };
+    if (buyer) { c.buyer = u.uid; c.bo = (window.__tzmBg && window.__tzmBg()) || { o: [], s: [] }; }
+    else if (T && info.sid && lsGet("sp-alerts-off") !== "1") { c.T = T; c.sid = info.sid; c.pub = info.pub || ""; c.who = info.who || "owner"; }
+    else return;
+    BR.dispatchEvent({ label: "com.tanza.check", event: "sync", details: { c: JSON.stringify(c), t: Date.now() } }).catch(function () {});
+  }
+  window.__spBgSync = bgSync;
+  if (plug("BackgroundRunner")) { setTimeout(bgSync, 8000); setInterval(bgSync, 120000); document.addEventListener("visibilitychange", function () { bgSync(); }); }
   /* the owner's picture, small, so Tanza sees who they talk to */
   window.__spSetPic = function (url, id) { if (!T || !url || url.length > 60000 || lsGet("sp-pic-id") === T + id) return; fs.doc("tenants/" + T).set({ pic: url }, { merge: true }).then(function () { lsSet("sp-pic-id", T + id); }).catch(function () {}); };
   window.__spAlertsNative = function () { return !!plug("LocalNotifications"); };
@@ -611,6 +662,7 @@
   /* returns true when the phone or PC app showed it, so the page doesn't show it again */
   window.__spNotify = function (title, body, always) {
     if (!always && !away()) return !!plug("LocalNotifications") || IS_PC;
+    if (PUSH.live && PUSH.tok && document.hidden) return true; /* the server already rings this phone, don't ring twice */
     var LN = plug("LocalNotifications");
     if (LN) {
       alertsSetup(false).then(function (ok) {
