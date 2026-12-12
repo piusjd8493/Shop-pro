@@ -1,3 +1,20 @@
+
+/* tap a profile picture to see it big, like WhatsApp */
+(function () {
+  if (window.__tzZoomOn) return; window.__tzZoomOn = 1;
+  document.addEventListener("click", function (ev) {
+    var t = ev.target; if (!t.closest) return;
+    var w = t.closest(".avatar.pic, .tzm-av, .sp-sup-who, .tz-av, [data-zoom]"); if (!w) return;
+    var b = w.closest("button, a"); if (b && !w.hasAttribute("data-zoom") && b !== w) return;
+    var im = w.tagName === "IMG" ? w : w.querySelector("img"); if (!im || !im.src || im.classList.contains("none")) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var ov = document.createElement("div"); ov.className = "tz-lb";
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out";
+    ov.innerHTML = '<img src="' + im.src.replace(/"/g, "&quot;") + '" style="width:min(92vw,520px);height:min(92vw,520px);object-fit:cover;border-radius:12px" alt=""><button type="button" style="position:absolute;top:14px;right:14px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:22px;width:42px;height:42px;border-radius:50%;cursor:pointer" aria-label="Close">✕</button>';
+    ov.addEventListener("click", function () { ov.remove(); });
+    document.body.appendChild(ov);
+  }, true);
+})();
 /* Reply to one message, like WhatsApp: swipe a message to the right (or long-press / right-click, or the ↩ button on a computer). */
 (function () {
   if (window.TzReply) return;
@@ -126,7 +143,18 @@
   /* =====================================================================
      Business side: used by the Tanza app of the owner and the workers
      ===================================================================== */
-  var SHOP = { pub: "", sid: "", unsub: [], orders: [], chats: [], onChange: null, seenAt: Date.now(), staffOk: {} };
+  var SHOP = { pub: "", sid: "", unsub: [], orders: [], chats: [], onChange: null, seenAt: Date.now(), staffOk: {}, prev: {}, ty: {} };
+  /* "typing…": a time stamp on the chat, sent at most every 3 seconds while someone types */
+  var tyAt = {};
+  function sendTyping(pub, buyer, side, name) {
+    var k = pub + "|" + buyer + "|" + side, n = Date.now(); if (n - (tyAt[k] || 0) < 3000) return; tyAt[k] = n;
+    var o = {}; o[side === "b" ? "tyB" : "tyS"] = n; if (side !== "b") o.tySn = name || "";
+    fs.doc("market/" + pub + "/chats/" + buyer).set(o, { merge: true }).catch(function () {});
+  }
+  function stopTyping(pub, buyer, side) {
+    var k = pub + "|" + buyer + "|" + side; if (!tyAt[k]) return; tyAt[k] = 0;
+    var o = {}; o[side === "b" ? "tyB" : "tyS"] = 0; fs.doc("market/" + pub + "/chats/" + buyer).set(o, { merge: true }).catch(function () {});
+  }
   function ensureStaff(pub, sid, name) {
     var k = pub + "|" + uid(); if (!uid() || SHOP.staffOk[k]) return SHOP.staffOk[k] || Promise.resolve();
     var t = FB.tenant(); if (!t) return Promise.resolve();
@@ -172,7 +200,11 @@
       }, function () {}));
       SHOP.unsub.push(fs.collection("market/" + pub + "/chats").orderBy("at", "desc").limit(150).onSnapshot(function (snap) {
         SHOP.chats = snap.docs.map(function (d) { var c = d.data(); c.id = d.id; return c; });
-        if (!first.c) snap.docChanges().forEach(function (ch) { var c = ch.doc.data(); if (ch.type !== "removed" && c.lastFrom === "b" && !ch.doc.metadata.hasPendingWrites) notify(tf("Message from {0}", c.bname || tr("a buyer")), c.last || ""); });
+        if (!first.c) snap.docChanges().forEach(function (ch) { var c = ch.doc.data(), id = ch.doc.id, was = SHOP.prev[id] || {};
+          if (ch.type !== "removed" && c.lastFrom === "b" && !ch.doc.metadata.hasPendingWrites && was.at !== c.at) notify(tf("Message from {0}", c.bname || tr("a buyer")), c.last || "");
+          if ((c.tyB || 0) !== (was.tyB || 0)) { if (c.tyB) SHOP.ty[id] = Date.now() + 6000; else delete SHOP.ty[id]; }
+          if (was.at !== c.at && c.lastFrom === "b") delete SHOP.ty[id]; });
+        snap.docs.forEach(function (d) { var c = d.data(); SHOP.prev[d.id] = { at: c.at, tyB: c.tyB || 0 }; });
         first.c = false; if (SHOP.onChange) SHOP.onChange();
       }, function () {}));
     }).catch(function () {});
@@ -194,6 +226,7 @@
   window.TZM = {
     newPub: newPub, prettyPub: prettyPub, publish: publish, unpublish: unpublish, listenShop: listenShop, stopShop: stopShop,
     orders: function () { return SHOP.orders; }, chats: function () { return SHOP.chats; },
+    sendTyping: sendTyping, stopTyping: stopTyping, typing: function (buyer) { return (SHOP.ty[buyer] || 0) > Date.now(); },
     updateOrder: updateOrder, sendMsg: sendMsg, listenMsgs: listenMsgs, readChat: readChat, img: img, fillImgs: fillImgs, money: money, waLink: waLink,
     mapEmbed: mapEmbed, dirLink: dirLink, myLoc: myLoc,
     statusText: statusText, link: function (pub) { return "https://piusjd8493.github.io/Tanza/?buy=" + cleanPub(pub); }
@@ -231,12 +264,12 @@
     ".tzm-lbl{display:block;font-size:13px;font-weight:600;color:#4a5670;margin:10px 0 4px}.tzm-err{color:#B42318;font-size:14px;min-height:18px;margin-top:6px}" +
     ".tzm-seg{display:flex;gap:8px}.tzm-seg label{flex:1}.tzm-seg input{position:absolute;opacity:0;width:auto}.tzm-seg span{display:block;text-align:center;border:1.5px solid #D5DCEA;border-radius:12px;padding:10px;font-weight:600;background:#fff}.tzm-seg input:checked+span{border-color:#14307F;background:#E7ECF7;color:#14307F}" +
     ".tzm-tl{display:flex;justify-content:space-between;margin:12px 0 4px;position:relative}.tzm-tl:before{content:'';position:absolute;left:12px;right:12px;top:11px;height:3px;background:#E1E6F0}.tzm-tl div{position:relative;text-align:center;font-size:11px;color:#8a94a8;flex:1}.tzm-tl div i{display:block;width:24px;height:24px;border-radius:50%;background:#E1E6F0;margin:0 auto 4px;font-style:normal;line-height:24px;color:#fff;font-size:13px}.tzm-tl div.on{color:#0E7C5A;font-weight:600}.tzm-tl div.on i{background:#0E7C5A}" +
-    ".tzm-chat{display:flex;flex-direction:column;gap:6px}.tzm-m{max-width:80%;padding:8px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:14.5px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}.tzm-m.me{align-self:flex-end;background:#DCF3E8}.tzm-m small{display:block;font-size:11px;color:#7a8499;margin-top:2px}" +
+    ".tzm-chat{display:flex;flex-direction:column;gap:6px}.tzm-m{max-width:80%;padding:8px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:14.5px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}.tzm-m.me{align-self:flex-end;background:#DCF3E8}.tzm-mr{display:flex;gap:6px;align-items:flex-end;align-self:flex-start;max-width:86%}.tzm-mr .tzm-m{max-width:100%}.tzm-av{flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;background:#EEF2FB;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:zoom-in}.tzm-av img{width:100%;height:100%;object-fit:cover}.tzm-typing{font-size:13px;color:#0E7C5A;font-style:italic;padding:2px 4px}.tzm-m small{display:block;font-size:11px;color:#7a8499;margin-top:2px}" +
     ".tzm-send{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;box-shadow:0 -2px 10px rgba(0,0,0,.06);z-index:99991}" +
     ".tzm-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;box-shadow:0 -2px 12px rgba(20,32,58,.08);padding-bottom:env(safe-area-inset-bottom);z-index:99990}.tzm-nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:11.5px;color:#5d6980;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}.tzm-nav button span{font-size:20px}.tzm-nav button.on{color:#14307F;font-weight:700}.tzm-nav i{position:absolute;top:4px;left:55%;background:#F26A0F;color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:9px;min-width:16px;height:16px;line-height:16px;padding:0 3px}" +
     ".tzm-empty{text-align:center;color:#6b7690;padding:26px 10px}.tzm-empty span{font-size:40px;display:block;margin-bottom:6px}.tzm-muted{color:#6b7690;font-size:13.5px}.tzm-toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#14203a;color:#fff;padding:10px 16px;border-radius:12px;z-index:99999;font-size:14px;max-width:90%}" +
     ".tzm-hit{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);color:inherit}.tzm-hit b{font-size:14px}.tzm-hit small{display:block;color:#5d6980}";
-  var B = { el: null, view: "home", pub: "", shop: null, items: [], cat: "", q: "", cart: {}, listed: [], prof: null, orders: {}, ounsub: {}, chats: {}, cunsub: {}, msgs: null, munsub: null, chatPub: "", hist: [] };
+  var B = { ty: {}, tyN: {}, el: null, view: "home", pub: "", shop: null, items: [], cat: "", q: "", cart: {}, listed: [], prof: null, orders: {}, ounsub: {}, chats: {}, cunsub: {}, msgs: null, munsub: null, chatPub: "", hist: [] };
   function cartKey() { return "tzm-cart"; }
   function loadCart() { try { B.cart = JSON.parse(lsGet(cartKey()) || "{}") || {}; } catch (e) { B.cart = {}; } }
   function saveCart() { lsSet(cartKey(), JSON.stringify(B.cart)); }
@@ -461,6 +494,8 @@
     var first = true;
     B.cunsub[pub] = fs.doc("market/" + pub + "/chats/" + uid()).onSnapshot(function (s) {
       var c = s.exists ? s.data() : null, old = B.chats[pub]; B.chats[pub] = c;
+      if (c && (c.tyS || 0) !== ((old && old.tyS) || 0)) { if (c.tyS) { B.ty[pub] = Date.now() + 6000; B.tyN[pub] = c.tySn || ""; } else delete B.ty[pub]; paintTy(); }
+      if (c && old && c.at !== old.at && c.lastFrom === "s") { delete B.ty[pub]; paintTy(); }
       if (!first && c && c.lastFrom === "s" && (!old || old.at !== c.at) && !(B.view === "chat" && B.chatPub === pub)) notify(c.shopName || tr("Message from the business"), c.last || "");
       first = false; if (B.view === "chats") render(); else updNav();
     }, function () {});
@@ -480,11 +515,18 @@
     listenChat(pub);
     B.munsub = listenMsgs(pub, uid(), function (l) { B.msgs = l || []; if (B.view === "chat") render(); readChat(pub, uid(), "b"); });
   }
+  function paintTy() {
+    var el = B.el && B.el.querySelector(".tzm-typing"); if (!el) return;
+    var on = (B.ty[B.chatPub] || 0) > Date.now(), d = (B.shop && B.shop.id === B.chatPub) ? B.shop : (shopCache[B.chatPub] || {});
+    el.textContent = on ? (B.tyN[B.chatPub] || d.name || tr("The business")) + " " + tr("is typing…") : ""; el.hidden = !on;
+  }
+  setInterval(paintTy, 1500);
+  function shopAv(pub, d) { return '<span class="tzm-av">' + (d.logo ? '<img data-mimg="' + pub + '/' + esc(d.logo) + '" alt="">' : bizEmoji(d)) + '</span>'; }
   function vChat() {
     var pub = B.chatPub, d = (B.shop && B.shop.id === pub) ? B.shop : (shopCache[pub] || {});
     var h = shell(d.name || tr("Chat"), d.phone ? d.phone : "", true, d.phone ? '<a class="tzm-ib" href="tel:' + esc(cleanPhone(d.phone)) + '" style="text-decoration:none">📞</a>' : "") + '<div class="tzm-body" style="padding-bottom:90px">';
     if (!B.prof || !B.prof.name || !B.prof.phone) h += '<div class="tzm-card"><b>' + tr("Your details") + '</b><p class="tzm-muted" style="margin:2px 0 0">' + tr("The business sees your name and phone so they can reach you.") + '</p><label class="tzm-lbl">' + tr("Your name") + '</label><input data-f="name" value="' + esc((B.prof || {}).name || "") + '"><label class="tzm-lbl">' + tr("Phone number") + '</label><input data-f="phone" inputmode="tel" value="' + esc((B.prof || {}).phone || "") + '"></div>';
-    h += '<div class="tzm-chat">' + (B.msgs == null ? '<p class="tzm-muted">' + tr("Loading…") + '</p>' : B.msgs.length ? B.msgs.map(function (m) { var me = m.from === "b"; return '<div class="tzm-m' + (me ? " me" : "") + '"' + TzReply.attrs(m.id, me ? ((B.prof || {}).name || m.who || tr("You")) : (m.who || d.name || ""), m.text) + '>' + TzReply.btn(tr("Reply")) + TzReply.quote(m.rp) + esc(m.text) + '<small>' + (me ? "" : esc(m.who || d.name || "") + " · ") + when(m.at) + '</small></div>'; }).join("") : '<p class="tzm-muted" style="text-align:center">' + tr("Ask about a product, the price or delivery. The owner and the workers answer here.") + '</p>') + '</div></div>';
+    h += '<div class="tzm-chat">' + (B.msgs == null ? '<p class="tzm-muted">' + tr("Loading…") + '</p>' : B.msgs.length ? B.msgs.map(function (m) { var me = m.from === "b"; return (me ? "" : '<div class="tzm-mr">' + shopAv(pub, d)) + '<div class="tzm-m' + (me ? " me" : "") + '"' + TzReply.attrs(m.id, me ? ((B.prof || {}).name || m.who || tr("You")) : (m.who || d.name || ""), m.text) + '>' + TzReply.btn(tr("Reply")) + TzReply.quote(m.rp) + esc(m.text) + '<small>' + (me ? "" : esc(m.who || d.name || "") + " · ") + when(m.at) + '</small></div>' + (me ? "" : '</div>'); }).join("") : '<p class="tzm-muted" style="text-align:center">' + tr("Ask about a product, the price or delivery. The owner and the workers answer here.") + '</p>') + '<div class="tzm-typing" hidden></div></div></div>';
     h += '<form class="tzm-send" data-b="sendf">' + (B.rp && B.rp.pub === pub ? TzReply.bar(B.rp, tr("Cancel")) : "") + '<input data-msg placeholder="' + esc(tr("Type a message")) + '" autocomplete="off"><button class="tzm-btn pri" type="submit">' + tr("Send") + '</button></form>';
     return h;
   }
@@ -495,6 +537,7 @@
     inp.value = "";
     var d = (B.shop && B.shop.id === B.chatPub) ? B.shop : (shopCache[B.chatPub] || {});
     var ex = { bname: B.prof.name, bphone: B.prof.phone, shopName: d.name || "" }; if (B.rp && B.rp.pub === B.chatPub) ex.rp = TzReply.clean(B.rp); B.rp = null; B.el.querySelectorAll(".tzr-bar").forEach(function (b) { b.remove(); });
+    stopTyping(B.chatPub, uid(), "b");
     sendMsg(B.chatPub, uid(), "b", B.prof.name, t, ex).catch(function () { toast(tr("Message not sent. Check the internet and try again.")); });
     fs.doc("market/" + B.chatPub + "/chats/" + uid()).set({ shopName: d.name || "", buyer: uid() }, { merge: true }).catch(function () {});
   }
@@ -556,6 +599,7 @@
   }
   function onInput(e) {
     var t = e.target;
+    if (t.hasAttribute("data-msg")) { if (B.chats[B.chatPub] && t.value.trim()) sendTyping(B.chatPub, uid(), "b"); return; }
     if (t.hasAttribute("data-bq")) { B.q = t.value; render(); return; }
     if (t.hasAttribute("data-iq")) { B.iq = t.value; var pos = t.selectionStart; render(); var n = B.el.querySelector("[data-iq]"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } return; }
     if (t.name === "tzm-how") { B.how = t.value === "del" ? "del" : "pick"; return; }

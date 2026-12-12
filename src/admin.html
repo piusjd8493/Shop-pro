@@ -64,7 +64,7 @@
   .conv-h{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.conv-h b{flex:1}
   .msgs{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px;background:#FAFBFA}
   .m{max-width:80%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;background:#fff;border:1px solid var(--line);align-self:flex-start}
-  .m.me{background:var(--blue);color:#fff;border-color:var(--blue);align-self:flex-end}.m small{display:block;opacity:.7;font-size:11px;margin-top:3px}
+  .m.me{background:var(--blue);color:#fff;border-color:var(--blue);align-self:flex-end}.mr{display:flex;gap:6px;align-items:flex-end;align-self:flex-start;max-width:86%}.mr .m{max-width:100%}.tz-av{flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;background:var(--blue);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;cursor:zoom-in}.tz-av img{width:100%;height:100%;object-fit:cover}.conv-ty{padding:2px 12px;font-size:13px;color:var(--blue);font-style:italic}.conv-pic{float:right;width:34px;height:34px;border-radius:50%;object-fit:cover;margin-left:8px}.m small{display:block;opacity:.7;font-size:11px;margin-top:3px}
   .m.pay{background:#FFF4E5;border-color:#F4C07A;color:var(--ink)}
   .send{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.send textarea{flex:1}.send .att{flex:0 0 auto;font-size:20px;padding:0 12px}
   .pay-c{border:1px solid #F4C07A;background:#FFFBF4;border-radius:14px;padding:12px 14px;display:grid;gap:6px}
@@ -431,6 +431,24 @@
   };
 })();
 
+  
+/* tap a profile picture to see it big, like WhatsApp */
+(function () {
+  if (window.__tzZoomOn) return; window.__tzZoomOn = 1;
+  document.addEventListener("click", function (ev) {
+    var t = ev.target; if (!t.closest) return;
+    var w = t.closest(".avatar.pic, .tzm-av, .sp-sup-who, .tz-av, [data-zoom]"); if (!w) return;
+    var b = w.closest("button, a"); if (b && !w.hasAttribute("data-zoom") && b !== w) return;
+    var im = w.tagName === "IMG" ? w : w.querySelector("img"); if (!im || !im.src || im.classList.contains("none")) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var ov = document.createElement("div"); ov.className = "tz-lb";
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out";
+    ov.innerHTML = '<img src="' + im.src.replace(/"/g, "&quot;") + '" style="width:min(92vw,520px);height:min(92vw,520px);object-fit:cover;border-radius:12px" alt=""><button type="button" style="position:absolute;top:14px;right:14px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:22px;width:42px;height:42px;border-radius:50%;cursor:pointer" aria-label="Close">✕</button>';
+    ov.addEventListener("click", function () { ov.remove(); });
+    document.body.appendChild(ov);
+  }, true);
+})();
+
   var SHOPS = [], SELLER = {}, TRIAL = 7, LEGACY = Date.UTC(2027, 1, 1), FILTER = "all", listed = true;
   function statusOf(r){
     var t = Date.now(), end, kind;
@@ -571,6 +589,7 @@
         var x = d.data() || {}, r = rowOf(d.id);
         if (ch.type === "removed"){ SHOPS = SHOPS.filter(function(y){ return y.id !== d.id; }); return; }
         if (!r){ r = {id:d.id, created:ms(x.created), lic:null, list:[], n:x.n || 0}; SHOPS.push(r); loadDetails(r).then(function(){ r.st = statusOf(r); drawAll(); }); }
+        if (x.pic) r.pic = x.pic; if ((x.supTy || 0) !== (r.supTy || 0)){ r.supTy = x.supTy || 0; TYU[d.id] = r.supTy ? Date.now() + 6000 : 0; admTyPaint(); }
         var old = r.sup && ms(r.sup.at); r.sup = x.sup || null; if ((x.oph || x.ph) && !r.phone) r.phone = x.oph || x.ph; if (x.own && !r.owner) r.owner = x.own; if (x.nm && !r.name){ r.nm = x.nm; r.name = x.nm; } r.n = Math.max(r.n || 0, x.n || 0); r.st = statusOf(r);
         if (!firstLive && r.sup && r.sup.unread && ms(r.sup.at) > (old || 0)) fresh.push(r);
         if (x.ring && x.ring.from === "shop" && Date.now() - (x.ring.t || 0) < 45000) SCA.incoming(d.id, x.ring.id, (r.name || x.nm || pretty(d.id)) + (r.owner ? " · " + r.owner : ""), "");
@@ -1038,25 +1057,29 @@
   function muteTog(id){ if (MUTE[id]) delete MUTE[id]; else MUTE[id] = 1; try { localStorage.setItem("tz-mute", JSON.stringify(MUTE)); } catch(e){} openConv(id); }
   function drawConvs(){
     var list = SHOPS.filter(function(r){ return r.sup; }).sort(function(a, b){ return ms(b.sup.at) - ms(a.sup.at); });
-    $("conv-l").innerHTML = list.length ? list.map(function(r){ return '<button class="conv-i' + (OPEN === r.id ? " on" : "") + '" data-conv="' + r.id + '"><b>' + esc(r.name || pretty(r.id)) + (MUTE[r.id] ? " 🔕" : "") + (r.sup.unread ? '<span class="dot">new</span>' : "") + (r.sup.pay ? ' <span class="pill warn">pay</span>' : "") + '</b><small>' + esc(r.sup.last || "") + '</small><small>' + (r.sup.at ? when(ms(r.sup.at)) : "") + '</small></button>'; }).join("") : '<p class="muted" style="padding:10px">No messages yet. When a business writes from "Help and payments", it shows here.</p>';
+    $("conv-l").innerHTML = list.length ? list.map(function(r){ return '<button class="conv-i' + (OPEN === r.id ? " on" : "") + '" data-conv="' + r.id + '">' + (r.pic ? '<img class="conv-pic" src="' + esc(r.pic) + '" alt="">' : "") + '<b>' + esc(r.name || pretty(r.id)) + (MUTE[r.id] ? " 🔕" : "") + (r.sup.unread ? '<span class="dot">new</span>' : "") + (r.sup.pay ? ' <span class="pill warn">pay</span>' : "") + '</b><small>' + esc(r.sup.last || "") + '</small><small>' + (r.sup.at ? when(ms(r.sup.at)) : "") + '</small></button>'; }).join("") : '<p class="muted" style="padding:10px">No messages yet. When a business writes from "Help and payments", it shows here.</p>';
   }
   function openConv(id){
     OPEN = id; go("msgs"); $("conv").classList.add("open"); drawConvs();
     var r = rowOf(id) || {id:id};
-    $("conv-r").innerHTML = '<div class="conv-h"><button class="sm sec back" data-act="back">‹</button><b>' + esc(r.name || pretty(id)) + '</b><button class="sm sec" data-mute="' + id + '" title="Turn sound and alerts for this business on or off">' + (MUTE[id] ? "🔔 Unmute" : "🔕 Mute") + '</button><button class="sm" data-acall="' + id + '" title="Voice call inside the app">📞 Call</button><button class="sm" data-vcall="' + id + '" title="Video call inside the app">🎥 Video</button>' + (r.phone ? '<a class="btnl" href="tel:' + esc(r.phone) + '">Phone</a><a class="btnl" href="https://wa.me/' + waNum(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" href="sms:' + esc(r.phone) + '">SMS</a>' : "") + '</div><div class="msgs" id="msgs"></div><div class="ar" id="ar"></div><div class="send"><button class="sec att" data-att="1" title="Send a picture or file">📎</button><input type="file" id="att-f" hidden><textarea id="rep" rows="2" placeholder="Reply…"></textarea><button data-act="reply" data-id="' + id + '">Send</button></div>';
+    $("conv-r").innerHTML = '<div class="conv-h"><button class="sm sec back" data-act="back">‹</button>' + avOf(r) + '<b>' + esc(r.name || pretty(id)) + '</b><button class="sm sec" data-mute="' + id + '" title="Turn sound and alerts for this business on or off">' + (MUTE[id] ? "🔔 Unmute" : "🔕 Mute") + '</button><button class="sm" data-acall="' + id + '" title="Voice call inside the app">📞 Call</button><button class="sm" data-vcall="' + id + '" title="Video call inside the app">🎥 Video</button>' + (r.phone ? '<a class="btnl" href="tel:' + esc(r.phone) + '">Phone</a><a class="btnl" href="https://wa.me/' + waNum(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" href="sms:' + esc(r.phone) + '">SMS</a>' : "") + '</div><div class="msgs" id="msgs"></div><div class="conv-ty" id="conv-ty" hidden></div><div class="ar" id="ar"></div><div class="send"><button class="sec att" data-att="1" title="Send a picture or file">📎</button><input type="file" id="att-f" hidden><textarea id="rep" rows="2" placeholder="Reply…"></textarea><button data-act="reply" data-id="' + id + '">Send</button></div>';
     ADMRP = null; $("conv-r").setAttribute("data-tzr", "adm");
     if (convUnsub) convUnsub();
     convUnsub = db.collection("tenants/" + id + "/support").orderBy("at").limitToLast(100).onSnapshot(function(s){
       var box = $("msgs"); if (!box || OPEN !== id) return;
       box.innerHTML = s.docs.map(function(d){ var m = d.data(), mine = m.from === "dev";
-        return '<div class="m' + (mine ? " me" : "") + (m.kind === "pay" ? " pay" : "") + '"' + TzReply.attrs(d.id, mine ? (SELLER.name || "Tanza") : (m.name || r.name || pretty(id)), m.text || (m.img ? "📷" : "")) + '>' + TzReply.btn("Reply") + TzReply.quote(m.rp) + tzAttHTML(m, esc, function(x){ return x; }) + (m.kind === "pay" ? "💳 " : "") + ((m.img || m.file) && /^(📷|📄) /.test(m.text || "") ? "" : esc(m.text || "").replace(/\n/g, "<br>")) + (m.kind === "pay" ? '<br><small>' + (m.status === "ok" ? "Approved" : m.status === "no" ? "Not received" : "Waiting: see Payments") + '</small>' : "") + '<small>' + when(ms(m.at) || m.t) + (m.who ? " · " + esc(m.who) : "") + '</small></div>'; }).join("") || '<p class="muted" style="margin:auto">No messages yet. Write first.</p>';
+        return (mine ? "" : '<div class="mr">' + avOf(r)) + '<div class="m' + (mine ? " me" : "") + (m.kind === "pay" ? " pay" : "") + '"' + TzReply.attrs(d.id, mine ? (SELLER.name || "Tanza") : (m.name || r.name || pretty(id)), m.text || (m.img ? "📷" : "")) + '>' + TzReply.btn("Reply") + TzReply.quote(m.rp) + tzAttHTML(m, esc, function(x){ return x; }) + (m.kind === "pay" ? "💳 " : "") + ((m.img || m.file) && /^(📷|📄) /.test(m.text || "") ? "" : esc(m.text || "").replace(/\n/g, "<br>")) + (m.kind === "pay" ? '<br><small>' + (m.status === "ok" ? "Approved" : m.status === "no" ? "Not received" : "Waiting: see Payments") + '</small>' : "") + '<small>' + when(ms(m.at) || m.t) + (m.who ? " · " + esc(m.who) : "") + '</small></div>' + (mine ? "" : '</div>'); }).join("") || '<p class="muted" style="margin:auto">No messages yet. Write first.</p>';
       box.scrollTop = box.scrollHeight;
       var lastShop = null; s.docs.forEach(function(d){ var m = d.data(); if (m.from === "shop") lastShop = m; else if (m.from === "dev") lastShop = lastShop && (ms(m.at) || m.t) < (ms(lastShop.at) || lastShop.t) ? lastShop : null; });
       arPaint(lastShop ? lastShop.text || "" : "", lastShop && lastShop.kind);
     }, function(){});
     if (r.sup && r.sup.unread){ db.doc("tenants/" + id).set({sup:{unread:false}}, {merge:true}).catch(function(){}); r.sup.unread = false; badges(); drawConvs(); }
   }
-  var ADMRP = null;
+  var ADMRP = null, TYU = {}, devTyLast = 0;
+  function avOf(r){ return '<span class="tz-av">' + (r && r.pic ? '<img src="' + esc(r.pic) + '" alt="">' : esc(((r && (r.owner || r.name)) || "?").trim().charAt(0).toUpperCase())) + '</span>'; }
+  function admTyPaint(){ var el = document.getElementById("conv-ty"); if (!el) return; var on = OPEN && (TYU[OPEN] || 0) > Date.now(), r = OPEN && rowOf(OPEN); el.textContent = on ? ((r && (r.owner || r.name)) || "Business") + " is typing…" : ""; el.hidden = !on; }
+  setInterval(admTyPaint, 1000);
+  function devTy(on){ if (!OPEN) return; var n = Date.now(); if (on && n - devTyLast < 3000) return; if (!on && !devTyLast) return; devTyLast = on ? n : 0; db.doc("tenants/" + OPEN).set({devTy: on ? n : 0}, {merge:true}).catch(function(){}); }
   /* the phone's own Back button: close a picture, then a chat, then go to Home. On Home, press twice to leave the app. */
   var backAt = 0;
   function backToast(t){ var d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 16px;border-radius:999px;z-index:2147483002;font:14px system-ui"; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2200); }
@@ -1074,11 +1097,13 @@
   TzReply.on("adm", function(rp){ ADMRP = Object.assign({tid:OPEN}, rp); TzReply.show(document.querySelector("#conv-r .send"), rp, "Cancel"); var i = $("rep"); if (i) i.focus(); }, function(){ ADMRP = null; });
   async function reply(id){
     var t = $("rep").value.trim(); if (!t) return; $("rep").value = "";
+    devTy(false);
     var doc = {at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:t}; if (ADMRP && ADMRP.tid === id) doc.rp = TzReply.clean(ADMRP); ADMRP = null; document.querySelectorAll("#conv-r .tzr-bar").forEach(function(b){ b.remove(); });
     try { await db.collection("tenants/" + id + "/support").add(doc);
       await db.doc("tenants/" + id).set({sup:{at:FV.serverTimestamp(), last:"You: " + t.slice(0, 120), unread:false}}, {merge:true}); }
     catch(e){ $("rep").value = t; alert("Not sent: " + (e.message || e)); }
   }
+  $("conv-r").addEventListener("input", function(ev){ if (ev.target.id === "rep" && ev.target.value.trim()) devTy(true); });
   $("conv-r").addEventListener("keydown", function(ev){ if (ev.key === "Enter" && !ev.shiftKey && ev.target.id === "rep"){ ev.preventDefault(); var b = document.querySelector('[data-act="reply"]'); if (b) b.click(); } });
   $("conv-r").addEventListener("change", function(ev){ if (ev.target.id !== "att-f" || !OPEN) return; var f = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (f) sendAtt(OPEN, f); });
   $("conv-r").addEventListener("click", function(ev){ var ca = ev.target.closest("[data-acall],[data-vcall]"); if (ca){ var cid = ca.dataset.acall || ca.dataset.vcall, rr = rowOf(cid) || {}; SCA.call(cid, !!ca.dataset.vcall, (rr.name || pretty(cid)) + (rr.owner ? " · " + rr.owner : ""), ""); return; }
