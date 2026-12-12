@@ -935,7 +935,7 @@
   document.addEventListener("click", function (ev) {
     var a = ev.target.closest && ev.target.closest("[data-tzimg]"); if (!a) return; ev.preventDefault();
     var src = a.querySelector("img").src, ov = document.createElement("div");
-    ov.style.cssText = "position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out";
+    ov.className = "tz-lb"; ov.style.cssText = "position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out";
     ov.innerHTML = '<img src="' + src + '" style="max-width:100%;max-height:100%;border-radius:8px" alt=""><a href="' + src + '" download="Tanza-picture.jpg" style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;text-decoration:none;font:600 14px system-ui">⬇ Save</a>';
     ov.addEventListener("click", function (e) { if (!e.target.closest("a")) ov.remove(); });
     document.body.appendChild(ov);
@@ -1057,6 +1057,20 @@
     if (r.sup && r.sup.unread){ db.doc("tenants/" + id).set({sup:{unread:false}}, {merge:true}).catch(function(){}); r.sup.unread = false; badges(); drawConvs(); }
   }
   var ADMRP = null;
+  /* the phone's own Back button: close a picture, then a chat, then go to Home. On Home, press twice to leave the app. */
+  var backAt = 0;
+  function backToast(t){ var d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 16px;border-radius:999px;z-index:2147483002;font:14px system-ui"; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2200); }
+  function admBack(){
+    var lb = document.querySelector(".tz-lb"); if (lb){ lb.remove(); return; }
+    if (document.querySelector(".tzc-ov")){ backToast("End the call first."); return; }
+    var cv = $("conv"); if (cv && cv.classList.contains("open") && OPEN){ var bb = document.querySelector('#conv-r [data-act="back"]'); if (bb){ bb.click(); return; } }
+    if (TAB && TAB !== "home"){ go("home"); window.scrollTo(0, 0); return; }
+    var App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (Date.now() - backAt < 2200){ if (App && App.exitApp) App.exitApp(); return; }
+    backAt = Date.now(); backToast("Press back again to exit");
+  }
+  window.__admBack = admBack;
+  (function(){ var Cap = window.Capacitor; try { if (Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.App) Cap.Plugins.App.addListener("backButton", function(){ admBack(); }); } catch(e){} })();
   TzReply.on("adm", function(rp){ ADMRP = Object.assign({tid:OPEN}, rp); TzReply.show(document.querySelector("#conv-r .send"), rp, "Cancel"); var i = $("rep"); if (i) i.focus(); }, function(){ ADMRP = null; });
   async function reply(id){
     var t = $("rep").value.trim(); if (!t) return; $("rep").value = "";

@@ -566,6 +566,13 @@
     if (t.name === "tzm-how") B.how = t.value === "del" ? "del" : "pick";
   }
 
+  /* phone Back button: go back one screen in the buyer app. Returns true when it did something. */
+  window.__tzmBack = function () {
+    if (!B.el || !document.body.contains(B.el)) return false;
+    var pay = B.el.querySelector(".tzm-pay"); if (pay) { pay.remove(); return true; }
+    if (B.view !== "home") { back(); return true; }
+    return false;
+  };
   window.__tzBuyer = function (pubLink) {
     if (B.el) return;
     lsSet("tz-buyer", "1");
