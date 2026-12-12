@@ -141,6 +141,28 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: windows-admin, path: "dist-admin/*.exe" }
 
+  push:
+    # Free instant alerts: deploys the push server to Cloudflare Workers. Runs only when the
+    # FIREBASE_SA, CF_API_TOKEN and CF_ACCOUNT_ID secrets are set.
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Deploy the push server
+        run: |
+          if [ -z "$FIREBASE_SA" ] || [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "Push secrets not set yet: push server not deployed"; exit 0; fi
+          cd worker
+          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          printf '%s' "$FIREBASE_SA" | npx --yes wrangler@4 secret put FIREBASE_SA
+          URL=$(grep -oE 'https://tanza-push\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+          echo "Push server: $URL"
+          node save-url.mjs "$URL"
+
   release:
     needs: [android, android-admin, windows]
     runs-on: ubuntu-latest

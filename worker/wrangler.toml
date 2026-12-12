@@ -1,0 +1,6 @@
+# Tanza free push server (Cloudflare Workers free plan). Deployed by GitHub Actions when the
+# CF_API_TOKEN, CF_ACCOUNT_ID and FIREBASE_SA secrets are set.
+name = "tanza-push"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true

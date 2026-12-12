@@ -209,14 +209,16 @@
       }, function () {}));
     }).catch(function () {});
   }
-  function updateOrder(pub, id, patch) { patch.upd = Date.now(); return fs.doc("market/" + pub + "/orders/" + id).update(patch); }
+  function pushEv(e, path, extra) { try { if (window.__tzPushEv) window.__tzPushEv(e, path, extra); } catch (er) {} }
+  function updateOrder(pub, id, patch) { patch.upd = Date.now(); var side = lsGet("tz-buyer") === "1" ? "order" : "ostat"; return fs.doc("market/" + pub + "/orders/" + id).update(patch).then(function (r) { if (side === "order" ? (patch.bpaid || patch.status === "cancelled") : (patch.status || patch.paid)) pushEv(side, "market/" + pub + "/orders/" + id, patch.paid ? { paid: 1 } : null); return r; }); }
   function sendMsg(pub, buyer, from, who, text, extra) {
     var m = { from: from, who: who || "", text: String(text || "").slice(0, 2000), at: new Date().toISOString() };
     if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; });
     var chat = { at: m.at, last: m.text.slice(0, 140), lastFrom: from };
     if (from === "b") { chat.unreadShop = FV.increment(1); } else { chat.unreadBuyer = FV.increment(1); }
     if (extra && extra.bname) { chat.bname = extra.bname; chat.bphone = extra.bphone || ""; }
-    return Promise.all([fs.collection("market/" + pub + "/chats/" + buyer + "/msgs").doc(rid()).set(m), fs.doc("market/" + pub + "/chats/" + buyer).set(chat, { merge: true })]);
+    var mid = rid();
+    return Promise.all([fs.collection("market/" + pub + "/chats/" + buyer + "/msgs").doc(mid).set(m), fs.doc("market/" + pub + "/chats/" + buyer).set(chat, { merge: true })]).then(function (r) { pushEv("mchat", "market/" + pub + "/chats/" + buyer + "/msgs/" + mid); return r; });
   }
   function listenMsgs(pub, buyer, cb) {
     return fs.collection("market/" + pub + "/chats/" + buyer + "/msgs").orderBy("at").limitToLast(300).onSnapshot(function (s) { cb(s.docs.map(function (d) { var m = d.data(); m.id = d.id; return m; })); }, function () { cb(null); });
@@ -570,6 +572,7 @@
     var btn = B.el.querySelector('[data-b="place"]'); if (btn) { btn.disabled = true; btn.style.opacity = ".6"; }
     saveProf({ name: name, phone: phone, addr: addr, loc: bl || null });
     fs.doc("market/" + p + "/orders/" + id).set(o).then(function () {
+      pushEv("order", "market/" + p + "/orders/" + id);
       var ol = ((B.prof && B.prof.orders) || []).filter(function (x) { return x.oid !== id; }); ol.unshift({ pub: p, oid: id, at: o.at, name: d.name || "" });
       saveProf({ orders: ol.slice(0, 40) });
       delete B.cart[p]; saveCart(); watchOrder(p, id); B.oid = id; B.opub = p; B.hist = ["home", "orders"]; B.view = "order"; render();

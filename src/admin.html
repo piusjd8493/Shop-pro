@@ -328,6 +328,11 @@
     if (nativeOk) pushOn();
     paintAlerts(); return "Notification" in window && Notification.permission === "granted";
   }
+  /* ask the free push server to ring the business's phones after Tanza writes to them */
+  var PUSHU = null;
+  function pushUrlA(){ if (PUSHU) return PUSHU; PUSHU = db.doc("config/push").get().then(function(s){ var d = s.exists ? s.data() : {}; PUSHA.live = !!(d.live && d.url); return /^https:\/\/[a-z0-9.-]+\.workers\.dev\/?$/.test(d.url || "") ? d.url : ""; }).catch(function(){ PUSHU = null; return ""; }); return PUSHU; }
+  window.__tzPushEv = function(e, path, extra){ setTimeout(function(){ pushUrlA().then(function(u){ var cu = auth.currentUser; if (!u || !cu) return; return cu.getIdToken().then(function(tok){ return fetch(u, {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + tok}, body:JSON.stringify(Object.assign({e:e, path:path}, extra || {}))}); }); }).catch(function(){}); }, 400); };
+  function supAdd(T, doc){ return db.collection("tenants/" + T + "/support").add(doc).then(function(r){ window.__tzPushEv("sup", "tenants/" + T + "/support/" + r.id); return r; }); }
   /* instant push alerts: the server rings this phone when a business writes, pays or calls, even when the app is closed */
   var PUSHA = {tok:"", live:false, on:false};
   async function pushOn(){
@@ -339,7 +344,7 @@
       await PN.addListener("registration", function(t){ if (!t || !t.value) return; PUSHA.tok = t.value; var id = String(t.value).slice(-60).replace(/[^A-Za-z0-9_-]/g, "_"), o = {}; o[id] = t.value; db.doc("config/private").set({pushTok:o}, {merge:true}).catch(function(){}); });
       await PN.addListener("pushNotificationActionPerformed", function(a){ var d = (a && a.notification && a.notification.data) || {}; try { if (d.T && typeof openConv === "function") openConv(d.T); } catch(e){} });
       await PN.register();
-      db.doc("config/push").get().then(function(s){ PUSHA.live = !!(s.exists && s.data().live); }).catch(function(){});
+      pushUrlA();
     } catch(e){}
   }
   function paintAlerts(){ var on = plug("LocalNotifications") ? nativeOk : ("Notification" in window && Notification.permission === "granted"); $("alerts-on").hidden = on; $("alerts-txt").textContent = on ? "Alerts are on. You get a sound and a message when a customer writes or pays" + (IS_PC ? ", also when Tanza Admin is closed to the tray." : plug("LocalNotifications") ? ", also when the app is in the background." : " while this page is open.") : "Get an alert with sound when a customer writes or pays."; }
@@ -719,7 +724,7 @@
         text = "✅ Payment received. Thank you! Tanza is active until " + day(until) + "."; }
       else text = "❌ We could not find your payment with code " + (p.ref || "") + ". Check the code and send it again, or call us.";
       await db.doc("tenants/" + T + "/support/" + id).update({status:ok ? "ok" : "no", doneAt:FV.serverTimestamp()});
-      await db.collection("tenants/" + T + "/support").add({at:FV.serverTimestamp(), t:Date.now(), from:"dev", kind:ok ? "ok" : "no", text:text});
+      await supAdd(T, {at:FV.serverTimestamp(), t:Date.now(), from:"dev", kind:ok ? "ok" : "no", text:text});
       await db.doc("tenants/" + T).set({sup:{pay:false, unread:false, at:FV.serverTimestamp(), last:text}}, {merge:true});
       var r = rowOf(T); if (r){ r.sup = Object.assign({}, r.sup, {pay:false, unread:false}); }
       drawAll();
@@ -784,7 +789,7 @@
     var sg = arSuggest(last, r.sup.pay ? "pay" : ""), pick = sg.list[0];
     var prev = AR.done["t-" + r.id] || 0; if ((pick.i === "other" || pick.i === "greet") && Date.now() - prev < 10 * 60000) return;
     AR.done[r.id] = at; AR.done["t-" + r.id] = Date.now(); try { localStorage.setItem("tz-ar-done", JSON.stringify(AR.done)); } catch(e){}
-    db.collection("tenants/" + r.id + "/support").add({at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:pick.t, who:"Auto"}).then(function(){
+    supAdd(r.id, {at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:pick.t, who:"Auto"}).then(function(){
       return db.doc("tenants/" + r.id).set({sup:{at:FV.serverTimestamp(), last:"You: " + pick.t.slice(0, 120), unread:true}}, {merge:true});
     }).catch(function(){});
   }
@@ -884,6 +889,7 @@
       try {
         var off = await c.pc.createOffer(); await c.pc.setLocalDescription(off);
         await ref(T, id).set({ id: id, from: o.me, fn: o.name(), status: "ringing", t: Date.now(), video: vid, offer: { type: off.type, sdp: off.sdp }, ca: {}, cb: {} });
+        try { if (window.__tzPushEv) window.__tzPushEv("scall", "tenants/" + T + "/scall/" + id); } catch (e) {}
         if (C !== c) return; flush(c, "ca"); watch();
         o.fs.doc("tenants/" + T).set({ ring: { id: id, t: Date.now(), from: o.me, video: vid, fn: o.name() } }, { merge: true }).catch(function () {});
       } catch (e) { end(tr("Could not start the call. Check the internet and try again."), 8000); return; }
@@ -983,11 +989,11 @@
   var SCA = TzSupCall({ fs: db, me: "dev", name: function () { return SELLER.name || "Tanza"; },
     beep: function () { ding(); }, toast: function (t) { var d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 16px;border-radius:999px;z-index:2147483002;font:14px system-ui"; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3000); },
     notify: function (t, b) { alertMe("📞 " + t, b); },
-    onLog: function (T, t) { db.collection("tenants/" + T + "/support").add({ at: FV.serverTimestamp(), t: Date.now(), from: "dev", text: "📞 " + t }).catch(function () {}); } });
+    onLog: function (T, t) { supAdd(T, { at: FV.serverTimestamp(), t: Date.now(), from: "dev", text: "📞 " + t }).catch(function () {}); } });
   async function sendAtt(id, f){
     try { var att = await tzAttach(f), cap = ($("rep") || {}).value || ""; if (cap.trim()) $("rep").value = "";
       att.at = FV.serverTimestamp(); att.t = Date.now(); att.from = "dev"; att.text = cap.trim() || (att.img ? "📷 Picture" : "📄 " + att.file.n);
-      await db.collection("tenants/" + id + "/support").add(att);
+      await supAdd(id, att);
       await db.doc("tenants/" + id).set({sup:{at:FV.serverTimestamp(), last:"You: " + att.text.slice(0, 120), unread:false}}, {merge:true}); }
     catch(e){ alert("Not sent: " + (e.message || e)); }
   }
@@ -1004,7 +1010,7 @@
   async function bcSendOne(id, text, pic, tag){
     var r = rowOf(id) || {id:id}, t = bcFill(text, r), doc = {at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:t || (pic ? "📷 Picture" : ""), bc:tag || 1};
     if (pic) doc.img = pic;
-    await db.collection("tenants/" + id + "/support").add(doc);
+    await supAdd(id, doc);
     await db.doc("tenants/" + id).set({sup:{at:FV.serverTimestamp(), last:"You: " + doc.text.slice(0, 120), unread:false}}, {merge:true});
   }
   async function bcSendMany(ids, text, pic, tag, onStep){
@@ -1124,7 +1130,7 @@
     var t = $("rep").value.trim(); if (!t) return; $("rep").value = "";
     devTy(false);
     var doc = {at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:t}; if (ADMRP && ADMRP.tid === id) doc.rp = TzReply.clean(ADMRP); ADMRP = null; document.querySelectorAll("#conv-r .tzr-bar").forEach(function(b){ b.remove(); });
-    try { await db.collection("tenants/" + id + "/support").add(doc);
+    try { await supAdd(id, doc);
       await db.doc("tenants/" + id).set({sup:{at:FV.serverTimestamp(), last:"You: " + t.slice(0, 120), unread:false}}, {merge:true}); }
     catch(e){ $("rep").value = t; alert("Not sent: " + (e.message || e)); }
   }
@@ -1240,7 +1246,7 @@
         box.style.display = "block"; box.innerHTML = '<span class="code" style="font-size:18px">' + pretty(c) + '</span> <span class="muted">' + esc(L2.label) + '</span> <button class="sm sec" data-copytext="' + esc(text) + '">Copy</button>' + (r2 && r2.phone ? ' <a class="btnl" href="https://wa.me/' + waNum(r2.phone) + '?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">Send on WhatsApp</a>' : "") + ' <button class="sm sec" data-sendcode="' + id + '" data-text="' + esc(text) + '">Send in app</button>';
         loadCodes(); } catch(e){ alert("Could not make the code: " + (e.message || e)); }
       b.disabled = false; }
-    if (b.dataset.sendcode){ b.disabled = true; try { await db.collection("tenants/" + b.dataset.sendcode + "/support").add({at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:b.dataset.text + ". Open Help and payments › Pay › I have an activation code."}); await db.doc("tenants/" + b.dataset.sendcode).set({sup:{at:FV.serverTimestamp(), last:"You sent a code", unread:false}}, {merge:true}); b.textContent = "Sent"; } catch(e){ b.disabled = false; alert("Not sent"); } }
+    if (b.dataset.sendcode){ b.disabled = true; try { await supAdd(b.dataset.sendcode, {at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:b.dataset.text + ". Open Help and payments › Pay › I have an activation code."}); await db.doc("tenants/" + b.dataset.sendcode).set({sup:{at:FV.serverTimestamp(), last:"You sent a code", unread:false}}, {merge:true}); b.textContent = "Sent"; } catch(e){ b.disabled = false; alert("Not sent"); } }
     if (b.dataset.copytext){ navigator.clipboard.writeText(b.dataset.copytext).then(function(){ b.textContent = "Copied"; }); }
     if (a === "chat") openConv(id);
     if (a === "back"){ $("conv").classList.remove("open"); OPEN = null; drawConvs(); }

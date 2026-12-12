@@ -622,7 +622,7 @@
           try { if (lsGet("tz-buyer") === "1") return; if (d.k === "order" || d.k === "mchat") location.hash = "orders"; else if (d.k === "team" || d.k === "call" || d.k === "meet") location.hash = "chat"; else if (d.k === "support") { if (typeof supDialog === "function") supDialog("chat"); } } catch (e) {}
         });
         await PN.register();
-        fs.doc("config/push").get().then(function (s) { PUSH.live = !!(s.exists && s.data().live); }).catch(function () {});
+        pushUrl();
         return true;
       } catch (e) { return false; }
     });
@@ -639,6 +639,19 @@
   /* the buyer app asks for the token to save it in the buyer's profile */
   window.__tzPushTok = function (cb) { if (PUSH.tok) cb(PUSH.tok); PUSH.cbs.push(cb); };
   window.__spPushLive = function () { return PUSH.live && !!PUSH.tok; };
+  /* after writing something, ask the free push server to ring the other phones. It reads the document with our
+     own sign-in, so it can only ring for things we really wrote and may see. */
+  PUSH.url = lsGet("sp-push-url") || "";
+  function pushUrl() { if (PUSH.urlP) return PUSH.urlP; PUSH.urlP = authReady.then(function () { return fs.doc("config/push").get(); }).then(function (s) { var d = s.exists ? s.data() : {}; PUSH.url = /^https:\/\/[a-z0-9.-]+\.workers\.dev\/?$/.test(d.url || "") ? d.url : ""; PUSH.live = !!(d.live && PUSH.url); lsSet("sp-push-url", PUSH.url); return PUSH.url; }).catch(function () { return PUSH.url; }); return PUSH.urlP; }
+  function pushEv(e, path, extra) {
+    return pushUrl().then(function (u) {
+      var cu = auth.currentUser; if (!u || !cu) return;
+      return cu.getIdToken().then(function (tok) { return fetch(u, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify(Object.assign({ e: e, path: path }, extra || {})) }); });
+    }).catch(function () {});
+  }
+  window.__tzPushEv = function (e, path, extra) { setTimeout(function () { pushEv(e, path, extra); }, 400); };
+  window.__tzPushT = function (e, rel, extra) { if (T) window.__tzPushEv(e, "tenants/" + T + "/" + String(rel).replace(/^\/+/, ""), extra); };
+  setTimeout(pushUrl, 4000);
   /* ---------- free background check: Android wakes runners/check.js about every 15 minutes, even when Tanza is closed ---------- */
   var BG_L = ["New order", "Customer says they paid", "The customer cancelled.", "Customer", "Missed call", "New message from Tanza", "New message", "more", "Your order was updated"];
   var BG_ST = { accepted: "Your order was accepted", ready: "Your order is ready", done: "Your order is complete", cancelled: "Your order was cancelled" };
@@ -773,6 +786,7 @@
       try {
         var off = await c.pc.createOffer(); await c.pc.setLocalDescription(off);
         await ref(T, id).set({ id: id, from: o.me, fn: o.name(), status: "ringing", t: Date.now(), video: vid, offer: { type: off.type, sdp: off.sdp }, ca: {}, cb: {} });
+        try { if (window.__tzPushEv) window.__tzPushEv("scall", "tenants/" + T + "/scall/" + id); } catch (e) {}
         if (C !== c) return; flush(c, "ca"); watch();
         o.fs.doc("tenants/" + T).set({ ring: { id: id, t: Date.now(), from: o.me, video: vid, fn: o.name() } }, { merge: true }).catch(function () {});
       } catch (e) { end(tr("Could not start the call. Check the internet and try again."), 8000); return; }
@@ -920,7 +934,7 @@
     var nm = SUP.shopName || lsGet("sp-myname") || "";
     var doc = Object.assign({ at: firebase.firestore.FieldValue.serverTimestamp(), t: Date.now(), from: "shop", who: who, name: nm }, body);
     var ref = fs.collection("tenants/" + T + "/support").doc();
-    var w1 = ref.set(doc);
+    var w1 = ref.set(doc); w1.then(function () { if (window.__tzPushEv) window.__tzPushEv("sup", "tenants/" + T + "/support/" + ref.id); }).catch(function () {});
     var w2 = fs.doc("tenants/" + T).set({ sup: { at: firebase.firestore.FieldValue.serverTimestamp(), last: String(body.text || "").slice(0, 140), unread: true, pay: body.kind === "pay" ? true : (SUP.list.some(function (m) { return m.kind === "pay" && m.status === "pending"; })) }, nm: nm || null, ph: body.phone || lsGet("sp-payphone") || null }, { merge: true });
     await Promise.race([Promise.all([w1, w2]), new Promise(function (r) { setTimeout(r, 4000); })]);
     return ref.id;

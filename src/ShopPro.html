@@ -1839,7 +1839,7 @@ function commit(){
     op("shops/" + sid, {type:"delete"}); delete shopRemote[sid];
     Object.keys(remote).forEach(function(k){ var parts = k.split("|"); if (parts[0] !== sid) return; op("shops/" + sid + "/" + parts[1] + "/" + remote[k].doc, {type:"delete"}); delete remote[k]; });
   });
-  pendingLogs.forEach(function(e){ if (!shopById(e.sid)) return; var d = dayKey(e.at); merge("shops/" + e.sid + "/log/" + d, e.id, e, d); track("shops/" + e.sid + "/log/" + d, {log:e}); logs[e.id] = e; });
+  pendingLogs.forEach(function(e){ if (!shopById(e.sid)) return; var d = dayKey(e.at); merge("shops/" + e.sid + "/log/" + d, e.id, e, d); if (e.who) setTimeout(function(){ tzPush("log", "shops/" + e.sid + "/log/" + d, {id:e.id}); }, 2500); track("shops/" + e.sid + "/log/" + d, {log:e}); logs[e.id] = e; });
   pendingLogs = [];
   if (!order.length) return;
   if (!store.unsent){ store.unsent = true; try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch(e){} }
@@ -2326,6 +2326,8 @@ function sendMyPic(){
 }
 setInterval(sendMyPic, 20000); setTimeout(sendMyPic, 6000);
 /* tell the push alerts who uses this phone (owner or which worker) */
+/* ring the other phones through the free push server (only after the write is saved) */
+function tzPush(e, rel, extra){ try { if (window.__tzPushT) window.__tzPushT(e, rel, extra); } catch(er){} }
 function pushWho(){ try { if (window.__spPushWho && state && state.id) { var w = isWorker() ? meWho() : "owner"; if (w) window.__spPushWho(w); } } catch(e){} }
 setInterval(pushWho, 15000); setTimeout(pushWho, 5000);
 window.__spBgInfo = function(){ try { if (!state || !state.id || !live) return null; var w = isWorker() ? meWho() : "owner"; if (!w) return null; return {sid:state.id, pub:mktOn() ? state.settings.pub : "", who:w}; } catch(e){ return null; } };
@@ -2950,7 +2952,7 @@ function chatSend(text){
   var m = {id:uid(), at:new Date().toISOString(), f:chatMe(), fn:meName(), c:ui.chatC || "all", text:text.slice(0, 1000), by:myId || ""}, rp = chatRpTake(); if (rp) m.rp = rp;
   var sid = state.id, local = clone(m); local.sid = sid; local.pend = true; chats[m.id] = local;
   paintChat(); chatScroll(true);
-  db.doc("shops/" + sid + "/chat/" + m.id).set(m).then(function(){ if (chats[m.id]) delete chats[m.id].pend; paintChat(); }).catch(function(){ toast(T("Message not sent. Check the internet and try again.")); });
+  db.doc("shops/" + sid + "/chat/" + m.id).set(m).then(function(){ if (chats[m.id]) delete chats[m.id].pend; paintChat(); tzPush("team", "shops/" + sid + "/chat/" + m.id); }).catch(function(){ toast(T("Message not sent. Check the internet and try again.")); });
   return true;
 }
 
@@ -3036,7 +3038,7 @@ function chatPost(extra){
   if (!live || !db){ toast(T("Chat works when the shop is online with a shop code.")); return; }
   var m = Object.assign({id:uid(), at:new Date().toISOString(), f:chatMe(), fn:meName(), c:ui.chatC || "all", text:"", by:myId || ""}, extra), rp = chatRpTake(); if (rp && !m.rp) m.rp = rp;
   var sid = state.id, l = clone(m); l.sid = sid; l.pend = true; chats[m.id] = l; paintChat(); chatScroll(true);
-  db.doc("shops/" + sid + "/chat/" + m.id).set(m).then(function(){ if (chats[m.id]) delete chats[m.id].pend; paintChat(); }).catch(function(){ toast(T("Message not sent. Check the internet and try again.")); });
+  db.doc("shops/" + sid + "/chat/" + m.id).set(m).then(function(){ if (chats[m.id]) delete chats[m.id].pend; paintChat(); tzPush("team", "shops/" + sid + "/chat/" + m.id); }).catch(function(){ toast(T("Message not sent. Check the internet and try again.")); });
 }
 async function chatPickPhoto(){ var id = await pickImage(1280, false, true); if (id) chatPost({img:id}); }
 var FILE_MAX = 700 * 1024;
@@ -3182,7 +3184,7 @@ async function startCall(to, video){
   sendCands(id, "ca");
   callUI(); ringStart();
   var off = await CALL.pc.createOffer(); await CALL.pc.setLocalDescription(off);
-  await callDoc(id).set({id:id, from:chatMe(), fn:meName(), to:to, status:"ringing", at:new Date().toISOString(), video:vid, offer:{type:off.type, sdp:off.sdp}});
+  await callDoc(id).set({id:id, from:chatMe(), fn:meName(), to:to, status:"ringing", at:new Date().toISOString(), video:vid, offer:{type:off.type, sdp:off.sdp}}); tzPush("call", "shops/" + state.id + "/calls/" + id);
   watchCall(id, true);
   CALL.noAns = setTimeout(function(){ if (CALL && CALL.id === id && CALL.state === "calling"){ callDoc(id).update({status:"missed"}); chatNote(to, T("Missed call")); callEnd(T("No answer")); } }, 40000);
 }
@@ -3276,7 +3278,7 @@ async function startMeet(video, inv){
   var ex = inv ? null : openMeet(); if (ex){ joinMeet(ex); return; }
   var rid = uid(), doc = {id:rid, by:chatMe(), bn:meName(), at:new Date().toISOString(), on:true, v:!!video, mem:{}};
   if (inv) doc.inv = inv;
-  await db.doc("shops/" + state.id + "/meets/" + rid).set(doc);
+  await db.doc("shops/" + state.id + "/meets/" + rid).set(doc); tzPush("meet", "shops/" + state.id + "/meets/" + rid);
   meetsNow[rid] = doc; meetInvited[rid] = 1;
   if (inv){ joinMeet(rid); return; }
   chatPostTo("all", {text:(video ? "🎥 " + T("I started a video meeting. Open Chat and tap Join.") : "📞 " + T("I started a group voice call. Open Chat and tap Join.")), meet:rid});
@@ -3415,7 +3417,7 @@ async function callAddPeople(){
   var r = await pickPeople(T("Add people to the call"), T("Add to call"), null, [c.other]);
   if (!r || CALL !== c) return;
   var rid = uid(), inv = invMap(r.ids.concat([c.other]));
-  await db.doc("shops/" + state.id + "/meets/" + rid).set({id:rid, by:chatMe(), bn:meName(), at:new Date().toISOString(), on:true, v:!!c.video, mem:{}, inv:inv});
+  await db.doc("shops/" + state.id + "/meets/" + rid).set({id:rid, by:chatMe(), bn:meName(), at:new Date().toISOString(), on:true, v:!!c.video, mem:{}, inv:inv}); tzPush("meet", "shops/" + state.id + "/meets/" + rid);
   meetsNow[rid] = {id:rid, on:true, v:!!c.video, mem:{}, inv:inv, by:chatMe()};
   meetInvited[rid] = 1;
   callDoc(c.id).update({status:"moved", meet:rid});

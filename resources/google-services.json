@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "111616343393",
+    "project_id": "shoppro-c6b96",
+    "storage_bucket": "shoppro-c6b96.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:111616343393:android:d6154eb590f397ea0e1920",
+        "android_client_info": {
+          "package_name": "com.shoppro.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJ75j8lZxbrduAd8gh41gTWBEavJo82OA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:111616343393:android:985dad4d8796b78d0e1920",
+        "android_client_info": {
+          "package_name": "com.tanza.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJ75j8lZxbrduAd8gh41gTWBEavJo82OA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

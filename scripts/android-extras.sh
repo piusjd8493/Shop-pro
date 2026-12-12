@@ -5,6 +5,14 @@ set -e
 M=android/app/src/main/AndroidManifest.xml
 sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />#' "$M"
 sed -i 's#</application>#    <receiver android:name="io.capawesome.capacitorjs.plugins.foregroundservice.NotificationActionBroadcastReceiver" />\n        <service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService" android:foregroundServiceType="specialUse" android:exported="false">\n            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps the shop app connected so the owner and workers get alerts for new sales, chat messages and calls." />\n        </service>\n    </application>#' "$M"
+# background check plugin: its JavaScript engine is a local .aar, which a library module may not bundle.
+# Compile the plugin against it and put the .aar into the app itself instead.
+BR=node_modules/@capacitor/background-runner/android/build.gradle
+if [ -f "$BR" ]; then
+  sed -i "s#implementation files('src/main/libs/android-js-engine-release.aar')#compileOnly files('src/main/libs/android-js-engine-release.aar')#" "$BR"
+  grep -q "android-js-engine-release.aar" android/app/build.gradle || sed -i "0,/^dependencies {/s##dependencies {\n    implementation files('../../node_modules/@capacitor/background-runner/android/src/main/libs/android-js-engine-release.aar')#" android/app/build.gradle
+  echo "Background check plugin set up"
+fi
 # tapping a background-check alert opens Tanza
 sed -i '0,/<intent-filter>/s#<intent-filter>#<intent-filter>\n                <action android:name=".NOTIFICATION_CLICKED" />\n                <category android:name="android.intent.category.DEFAULT" />\n            </intent-filter>\n            <intent-filter>#' "$M"
 D=android/app/src/main/res/drawable
