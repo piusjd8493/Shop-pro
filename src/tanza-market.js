@@ -123,6 +123,7 @@
     newPub: newPub, prettyPub: prettyPub, publish: publish, unpublish: unpublish, listenShop: listenShop, stopShop: stopShop,
     orders: function () { return SHOP.orders; }, chats: function () { return SHOP.chats; },
     updateOrder: updateOrder, sendMsg: sendMsg, listenMsgs: listenMsgs, readChat: readChat, img: img, fillImgs: fillImgs, money: money, waLink: waLink,
+    mapEmbed: mapEmbed, dirLink: dirLink, myLoc: myLoc,
     statusText: statusText, link: function (pub) { return "https://piusjd8493.github.io/Tanza/?buy=" + cleanPub(pub); }
   };
 
@@ -143,6 +144,8 @@
     ".tzm-biz b{display:block;font-size:15px}.tzm-biz small{color:#5d6980;display:block;margin-top:2px}.tzm-pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:20px;padding:2px 8px;background:#E7ECF7;color:#14307F;margin:4px 4px 0 0}" +
     ".tzm-pill.ok{background:#DFF3EA;color:#0E7C5A}.tzm-pill.low{background:#FFF0DB;color:#A65C00}.tzm-pill.out{background:#FDE2E2;color:#B42318}" +
     ".tzm-code{display:flex;gap:8px}.tzm-code input{text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:700}" +
+    ".tzm-pays{margin-top:10px;padding:10px 12px;border-radius:12px;background:#F2F7FF;border:1px solid #D9E6FB}.tzm-pays .tzm-line{padding:5px 0}" +
+    ".tzm-map{border-radius:12px;overflow:hidden;border:1px solid #E3E8F2;margin-top:6px;background:#EEF2F7}.tzm-map iframe{width:100%;height:100%;border:0;display:block}.tzm-locok .tzm-btn{padding:8px 12px}" +
     ".tzm-btn{border:0;border-radius:12px;padding:12px 16px;font-weight:600;background:#EEF2FB;color:#14307F;white-space:nowrap}.tzm-btn.pri{background:#F26A0F;color:#fff}.tzm-btn.go{background:#0E7C5A;color:#fff}.tzm-btn.full{width:100%;display:block;margin-top:10px;padding:14px}.tzm-btn.sm{padding:8px 12px;font-size:13px}" +
     ".tzm-gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-14px -14px 12px;padding:0}.tzm-gal img{height:200px;min-width:86%;object-fit:cover;scroll-snap-align:start;background:#dde3ef}.tzm-gal.one img{min-width:100%}" +
     ".tzm-contact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.tzm-contact a,.tzm-contact button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:12px;background:#EEF2FB;color:#14307F;padding:9px 4px;font-size:12px;font-weight:600;text-decoration:none}.tzm-contact span{font-size:19px}" +
@@ -264,7 +267,9 @@
       '<div style="margin-top:6px">' + (d.deliver ? '<span class="tzm-pill ok">🚚 ' + tr("Delivery") + (d.delNote ? " · " + esc(d.delNote) : "") + '</span>' : '<span class="tzm-pill">🏬 ' + tr("Pick up at the business") + '</span>') + (d.hours ? '<span class="tzm-pill">🕘 ' + esc(d.hours) + '</span>' : "") + (d.pay ? '<span class="tzm-pill">💳 ' + esc(d.pay) + '</span>' : "") + '</div>' +
       '<div class="tzm-contact">' + (d.phone ? '<a href="tel:' + esc(cleanPhone(d.phone)) + '"><span>📞</span>' + tr("Call") + '</a><a href="' + esc(waLink(d.phone, tf("Hello {0}, I saw your shop on Tanza.", d.name))) + '" target="_blank" rel="noopener"><span>🟢</span>WhatsApp</a>' : "") +
         '<button data-b="chat" data-v="' + pub + '"><span>💬</span>' + tr("Chat") + '</button>' + (d.map || d.geo ? '<a href="' + esc(d.map || ("https://www.google.com/maps?q=" + d.geo.lat + "," + d.geo.lng)) + '" target="_blank" rel="noopener"><span>📍</span>' + tr("Map") + '</a>' : "") + '</div>' +
-      (d.phone || d.owner ? '<p class="tzm-muted" style="margin:10px 0 0">' + esc([d.owner, d.phone].filter(Boolean).join(" · ")) + '</p>' : "") + '</div>';
+      (d.phone || d.owner ? '<p class="tzm-muted" style="margin:10px 0 0">' + esc([d.owner, d.phone].filter(Boolean).join(" · ")) + '</p>' : "") +
+      payBox(d.pays, d.payName) +
+      (d.geo ? '<div style="margin-top:10px"><b style="font-size:14px">📍 ' + tr("Where we are") + '</b>' + mapEmbed(d.geo.lat, d.geo.lng, 190) + '<a class="tzm-btn full" style="margin-top:6px;text-align:center;text-decoration:none;display:block" href="' + esc(dirLink(d.geo.lat, d.geo.lng)) + '" target="_blank" rel="noopener">🧭 ' + tr("Directions") + '</a></div>' : "") + '</div>';
     h += '<input data-iq placeholder="🔍 ' + esc(tr("Search products")) + '" value="' + esc(B.iq) + '" style="margin-top:4px">';
     if (cats.length > 1) h += '<div class="tzm-chips"><button class="' + (B.cat ? "" : "on") + '" data-b="cat" data-v="">' + tr("All") + '</button>' + cats.map(function (k) { return '<button class="' + (B.cat === k ? "on" : "") + '" data-b="cat" data-v="' + esc(k) + '">' + esc(tr(k)) + '</button>'; }).join("") + '</div>';
     h += list.length ? '<div class="tzm-grid" style="margin-top:10px">' + list.map(function (it) {
@@ -292,10 +297,28 @@
       '<label class="tzm-lbl">' + tr("Phone number") + '</label><input data-f="phone" value="' + esc(prof.phone || "") + '" inputmode="tel" autocomplete="tel">' +
       '<label class="tzm-lbl">' + tr("How do you want it?") + '</label><div class="tzm-seg"><label><input type="radio" name="tzm-how" value="pick"' + (B.how !== "del" ? " checked" : "") + '><span>🏬 ' + tr("I will pick it up") + '</span></label>' + (d.deliver ? '<label><input type="radio" name="tzm-how" value="del"' + (B.how === "del" ? " checked" : "") + '><span>🚚 ' + tr("Deliver to me") + '</span></label>' : "") + '</div>' +
       '<label class="tzm-lbl">' + tr("Address or place (for delivery)") + '</label><input data-f="addr" value="' + esc(prof.addr || "") + '" placeholder="' + esc(tr("e.g. Sinza, near the market")) + '">' +
+      (d.deliver ? '<div id="tzm-loc" style="margin-top:8px">' + locBox() + '</div>' : "") +
       '<label class="tzm-lbl">' + tr("Note for the business (optional)") + '</label><textarea data-f="note" rows="2"></textarea>' +
       '<div class="tzm-err" id="tzm-oerr"></div><button class="tzm-btn pri full" data-b="place" data-v="' + p + '">' + tr("Send order") + ' · ' + money(cartTotal(p), d) + '</button>' +
       '<p class="tzm-muted" style="margin:8px 0 0">' + tr("You pay the business when you get your order, or as you agree in the chat.") + '</p></div>';
     return h + '</div>';
+  }
+  /* ---------- maps (free OpenStreetMap, shown inside the app) ---------- */
+  function mapEmbed(lat, lng, h) {
+    lat = +lat; lng = +lng; if (!isFinite(lat) || !isFinite(lng)) return "";
+    var dx = 0.006, bb = [lng - dx, lat - dx * 0.7, lng + dx, lat + dx * 0.7].map(function (v) { return v.toFixed(5); }).join(",");
+    return '<div class="tzm-map" style="height:' + (h || 180) + 'px"><iframe loading="lazy" title="Map" src="https://www.openstreetmap.org/export/embed.html?bbox=' + bb + '&amp;layer=mapnik&amp;marker=' + lat.toFixed(6) + ',' + lng.toFixed(6) + '"></iframe></div>';
+  }
+  function dirLink(lat, lng) { return "https://www.google.com/maps/dir/?api=1&destination=" + (+lat).toFixed(6) + "," + (+lng).toFixed(6); }
+  function myLoc() {
+    function one(hi, ms) { return new Promise(function (res, rej) { if (!navigator.geolocation) return rej(new Error("no")); var done = false, t = setTimeout(function () { if (!done) { done = true; rej(new Error("timeout")); } }, ms + 500);
+      navigator.geolocation.getCurrentPosition(function (p) { if (done) return; done = true; clearTimeout(t); res({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy || 0) }); }, function (e) { if (done) return; done = true; clearTimeout(t); rej(e); }, { enableHighAccuracy: hi, timeout: ms, maximumAge: 120000 }); }); }
+    return one(false, 8000).catch(function (e) { if (e && e.code === 1) throw e; return one(true, 12000); });
+  }
+  function locBox() {
+    var l = B.loc || (B.prof && B.prof.loc);
+    return l ? '<div class="tzm-locok">' + mapEmbed(l.lat, l.lng, 160) + '<div class="tzm-row" style="margin-top:6px"><span class="tzm-grow tzm-muted">📍 ' + tr("Your location will be sent with the order") + (l.acc ? " (±" + l.acc + " m)" : "") + '</span><button class="tzm-btn" data-b="myloc">' + tr("Update") + '</button><button class="tzm-btn" data-b="locx">' + tr("Remove") + '</button></div></div>'
+      : '<button class="tzm-btn full" data-b="myloc">📍 ' + tr("Share my location for delivery") + '</button><p class="tzm-muted" style="margin:4px 0 0">' + tr("The business sees your place on a map and finds you faster.") + '</p>';
   }
   function placeOrder(p) {
     var f = function (k) { var e = B.el.querySelector('[data-f="' + k + '"]'); return e ? e.value.trim() : ""; };
@@ -308,8 +331,10 @@
     var total = items.reduce(function (a, x) { return a + x.qty * x.price; }, 0);
     var id = rid(), now = Date.now();
     var o = { buyer: uid(), bname: name, bphone: phone, baddr: addr, note: note, deliver: how === "del", items: items, total: total, cur: d.cur || "", dec: +d.dec || 0, status: "new", paid: false, at: new Date().toISOString(), upd: now, shopName: d.name || "" };
+    if (d.pays && d.pays.length) { o.pays = d.pays; if (d.payName) o.payName = d.payName; }
+    var bl = B.loc || (B.prof && B.prof.loc); if (how === "del" && bl) o.bloc = { lat: bl.lat, lng: bl.lng, acc: bl.acc || 0 };
     var btn = B.el.querySelector('[data-b="place"]'); if (btn) { btn.disabled = true; btn.style.opacity = ".6"; }
-    saveProf({ name: name, phone: phone, addr: addr });
+    saveProf({ name: name, phone: phone, addr: addr, loc: bl || null });
     fs.doc("market/" + p + "/orders/" + id).set(o).then(function () {
       var ol = ((B.prof && B.prof.orders) || []).filter(function (x) { return x.oid !== id; }); ol.unshift({ pub: p, oid: id, at: o.at, name: d.name || "" });
       saveProf({ orders: ol.slice(0, 40) });
@@ -351,6 +376,7 @@
     h += '<div class="tzm-card">' + (o.items || []).map(function (i) { return '<div class="tzm-line"><div class="tzm-grow">' + esc(i.name) + ' <span class="tzm-muted">× ' + i.qty + '</span></div><b>' + money(i.qty * i.price, o) + '</b></div>'; }).join("") + '<div class="tzm-tot"><span>' + tr("Total") + '</span><span>' + money(o.total, o) + '</span></div>' +
       '<p class="tzm-muted" style="margin:8px 0 0">' + (o.deliver ? "🚚 " + tr("Deliver to") + ": " + esc(o.baddr) : "🏬 " + tr("I will pick it up")) + (o.note ? "<br>📝 " + esc(o.note) : "") + '<br>' + when(o.at) + '</p></div>';
     h += '<button class="tzm-btn full" data-b="chat" data-v="' + o.pub + '">💬 ' + tr("Chat with the business") + '</button>';
+    if (!o.paid && o.status !== "cancelled" && o.pays) h += '<div class="tzm-card">' + payBox(o.pays, o.payName) + '</div>';
     if (!o.paid && o.status !== "cancelled") h += o.bpaid ? '<p class="tzm-muted" style="text-align:center">' + tr("You told the business you paid. They will confirm.") + '</p>' : '<button class="tzm-btn go full" data-b="ipaid">' + tr("I have paid (mobile money or bank)") + '</button>';
     if (o.status === "new") h += '<button class="tzm-btn full" data-b="cancel" style="color:#B42318">' + tr("Cancel order") + '</button>';
     h += '<button class="tzm-btn full" data-b="open" data-v="' + o.pub + '">🏪 ' + tr("Open the business again") + '</button>';
@@ -437,14 +463,22 @@
       var k = B.opub + "/" + B.oid; showPaid(k); return;
     }
     if (a === "cancel") { if (!confirm(tr("Cancel this order?"))) return; updateOrder(B.opub, B.oid, { status: "cancelled", cancelBy: "b" }).catch(function () { toast(tr("Not saved. Check the internet and try again.")); }); return; }
+    if (a === "myloc") { var lb = B.el.querySelector("#tzm-loc"); if (lb) lb.innerHTML = '<p class="tzm-muted">📍 ' + tr("Finding your location…") + '</p>'; myLoc().then(function (l) { B.loc = l; var pr = B.prof || {}; pr.loc = l; B.prof = pr; var x = B.el.querySelector("#tzm-loc"); if (x) x.innerHTML = locBox(); }, function () { var x = B.el.querySelector("#tzm-loc"); if (x) x.innerHTML = locBox() + '<p class="tzm-err">' + tr("Could not get your location. Turn on location for Tanza, then try again.") + '</p>'; }); return; }
+    if (a === "locx") { B.loc = null; if (B.prof) B.prof.loc = null; var x2 = B.el.querySelector("#tzm-loc"); if (x2) x2.innerHTML = locBox(); return; }
     if (a === "saveme") { var g = function (k2) { var el = B.el.querySelector('[data-f="' + k2 + '"]'); return el ? el.value.trim() : ""; }; saveProf({ name: g("name"), phone: g("phone"), addr: g("addr") }); toast(tr("Saved")); return; }
     if (a === "seller") { lsSet("tz-buyer", null); location.href = location.pathname; return; }
     if (a === "paidok") { var k3 = t.getAttribute("data-k").split("/"), how = (B.el.querySelector("[data-pm]") || {}).value || "", rf = ((B.el.querySelector("[data-pref]") || {}).value || "").trim(); updateOrder(k3[0], k3[1], { bpaid: { method: how, ref: rf, at: Date.now() } }).then(function () { toast(tr("Sent. The business will confirm your payment.")); }).catch(function () { toast(tr("Not saved. Check the internet and try again.")); }); var m = B.el.querySelector(".tzm-pay"); if (m) m.remove(); return; }
     if (a === "paidx") { var m2 = B.el.querySelector(".tzm-pay"); if (m2) m2.remove(); return; }
   }
+  function payBox(pays, name) {
+    pays = (pays || []).filter(function (x) { return x && x.v; });
+    if (!pays.length) return "";
+    var L = { mobile: ["📱", "Mobile money"], merchant: ["🏪", "Merchant (Lipa) number"], bank: ["🏦", "Bank"] };
+    return '<div class="tzm-pays"><b style="font-size:14px">💳 ' + tr("How to pay") + '</b>' + pays.map(function (x) { var l = L[x.k] || ["💳", x.k]; return '<div class="tzm-line"><span class="tzm-grow">' + l[0] + ' ' + tr(l[1]) + '</span><b data-nt style="user-select:all">' + esc(x.v) + '</b></div>'; }).join("") + (name ? '<div class="tzm-muted">' + tr("Name") + ': ' + esc(name) + '</div>' : "") + '</div>';
+  }
   function showPaid(k) {
     var d = document.createElement("div"); d.className = "tzm-pay"; d.style.cssText = "position:fixed;inset:0;background:rgba(10,20,40,.5);z-index:99995;display:flex;align-items:flex-end;justify-content:center";
-    d.innerHTML = '<div class="tzm-card" style="width:100%;max-width:480px;border-radius:18px 18px 0 0;margin:0;padding:18px"><b style="font-size:16px">' + tr("I have paid") + '</b><label class="tzm-lbl">' + tr("How did you pay?") + '</label><select data-pm><option>' + tr("Mobile money") + '</option><option>' + tr("Bank") + '</option><option>' + tr("Cash") + '</option></select><label class="tzm-lbl">' + tr("Payment code from the SMS (optional)") + '</label><input data-pref autocomplete="off"><button class="tzm-btn go full" data-b="paidok" data-k="' + esc(k) + '">' + tr("Send to the business") + '</button><button class="tzm-btn full" data-b="paidx">' + tr("Cancel") + '</button></div>';
+    d.innerHTML = '<div class="tzm-card" style="width:100%;max-width:480px;border-radius:18px 18px 0 0;margin:0;padding:18px"><b style="font-size:16px">' + tr("I have paid") + '</b><label class="tzm-lbl">' + tr("How did you pay?") + '</label><select data-pm><option>' + tr("Mobile money") + '</option><option>' + tr("Merchant (Lipa) number") + '</option><option>' + tr("Bank") + '</option><option>' + tr("Cash") + '</option></select><label class="tzm-lbl">' + tr("Payment code from the SMS (optional)") + '</label><input data-pref autocomplete="off"><button class="tzm-btn go full" data-b="paidok" data-k="' + esc(k) + '">' + tr("Send to the business") + '</button><button class="tzm-btn full" data-b="paidx">' + tr("Cancel") + '</button></div>';
     B.el.appendChild(d);
   }
   function onInput(e) {

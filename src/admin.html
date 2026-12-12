@@ -14,6 +14,7 @@
   header img.lg{width:40px;height:40px;background:#fff;border-radius:10px;padding:4px}
   header b{font-size:18px}header span{opacity:.8;font-size:13px;display:block}
   header .sp{flex:1;min-width:0}
+  .me-chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:3px 12px 3px 3px;cursor:pointer;font:inherit}.me-chip .me-nm{display:flex;flex-direction:column;line-height:1.15;text-align:left}.me-chip small{opacity:.75;font-size:11px}.me-in{width:34px;height:34px;border-radius:50%;background:#fff;color:#1d3b8f;display:flex;align-items:center;justify-content:center;font-weight:800}@media(max-width:560px){.me-chip .me-nm{display:none}.me-chip{padding:3px}}
   .me-pic{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid rgba(255,255,255,.6)}
   nav.tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px;position:sticky;top:68px;z-index:19;scrollbar-width:none}
   nav.tabs button{background:none;color:var(--muted);border-radius:10px;padding:9px 14px;white-space:nowrap;font-weight:700;position:relative}
@@ -51,7 +52,7 @@
   .pick{display:inline-flex;margin:0 8px 0 0;vertical-align:middle}.pick input,.pick-all input{width:20px;height:20px;accent-color:var(--blue)}
   .pick-all{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px;color:var(--ink)}
   .shop.sel{border-color:var(--blue);background:#F5F8FF}
-  .bulk{position:sticky;top:120px;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#FFF4F4;border:1px solid #F3C2C2;border-radius:14px;padding:10px 12px;margin-top:10px}.bulk input{width:150px}.bulk b{flex:1 1 140px}
+  .bulk[hidden]{display:none!important}.bulk{position:static;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#FFF4F4;border:1px solid #F3C2C2;border-radius:14px;padding:10px 12px;margin-top:10px}.bulk input{width:150px}.bulk b{flex:1 1 140px}
   .owner-l{font-size:14.5px;margin:2px 0}.owner-l a{color:var(--blue);font-weight:700;text-decoration:none}
   .shop-x{background:#F7F8F6;border-radius:10px;padding:10px;display:none}
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{background:#F2F4F1;color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13px}.chips button.on{background:var(--blue);color:#fff}
@@ -65,18 +66,23 @@
   .m{max-width:80%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;background:#fff;border:1px solid var(--line);align-self:flex-start}
   .m.me{background:var(--blue);color:#fff;border-color:var(--blue);align-self:flex-end}.m small{display:block;opacity:.7;font-size:11px;margin-top:3px}
   .m.pay{background:#FFF4E5;border-color:#F4C07A;color:var(--ink)}
-  .send{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.send textarea{flex:1}
+  .send{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.send textarea{flex:1}.send .att{flex:0 0 auto;font-size:20px;padding:0 12px}
   .pay-c{border:1px solid #F4C07A;background:#FFFBF4;border-radius:14px;padding:12px 14px;display:grid;gap:6px}
   .places{display:flex;gap:6px;flex-wrap:wrap}.places span{background:#F7F8F6;border-radius:999px;padding:4px 10px;font-size:13px}
   .pf{display:flex;gap:14px;align-items:center}.pf img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#EEF2FB}
   .back{display:none}
   @media (max-width:700px){.conv{grid-template-columns:1fr}.conv.open .conv-l{display:none}.conv:not(.open) .conv-r{display:none}.back{display:inline-block}nav.tabs{top:66px}}
+  .ar{border-top:1px solid var(--line);padding:8px 10px;background:#F6F8FF;max-height:180px;overflow:auto}.ar:empty{display:none}
+  .ar-h{font-size:13px;margin-bottom:6px}.ar-l{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+  .ar-s{flex:0 0 min(260px,80%);text-align:left;background:#fff;color:var(--ink);border:1px solid #CFD8F5;border-radius:12px;padding:8px 10px;font-weight:400;font-size:13px;line-height:1.35;white-space:normal}
+  .ar-s small{display:block;color:var(--blue);font-weight:700;font-size:11px;margin-bottom:2px}
+  .ar-tog{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}.ar-tog input{width:auto}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<style>.leaflet-control-layers-expanded{font-size:14px;padding:8px 12px}.leaflet-control-layers label{display:flex!important;align-items:center;gap:6px;margin:2px 0;font-weight:600;cursor:pointer}.leaflet-control-layers label>span,.leaflet-control-layers label>div{display:flex;align-items:center;gap:6px}.leaflet-control-layers input{width:auto!important;display:inline-block!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}.leaflet-control-layers-toggle{width:44px!important;height:44px!important}#smap{height:62vh;min-height:320px;border-radius:14px;border:1px solid #e3e8f4;z-index:0}.nomap li{margin:4px 0}.mp b{display:block}.mp a{margin-right:8px}</style>
+<style>.leaflet-control-layers-expanded{font-size:14px;padding:8px 12px}.leaflet-control-layers label{display:flex!important;align-items:center;gap:6px;margin:2px 0;font-weight:600;cursor:pointer}.leaflet-control-layers label>span,.leaflet-control-layers label>div{display:flex;align-items:center;gap:6px}.leaflet-control-layers input{width:auto!important;display:inline-block!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}.leaflet-control-layers-toggle{width:44px!important;height:44px!important}#smap{height:62vh;min-height:320px;border-radius:14px;border:1px solid #e3e8f4;z-index:0}.nomap li{margin:4px 0}.mp b{display:block}.mp a{margin-right:8px}.mp-own{margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(47,107,255,.08)}.mp-a{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mlist{display:grid;gap:6px}.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 8px;border:1px solid rgba(127,127,127,.25);border-radius:10px}.mgo{flex:1 1 220px;display:flex;gap:10px;align-items:center;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:2px}.mgo i{width:12px;height:12px;border-radius:50%;flex:0 0 12px}.mgo small{display:block;opacity:.75}</style>
 </head>
 <body>
-<header><img class="lg" src="logo.svg" alt=""><div class="sp"><b>Tanza Admin</b><span id="hello">Subscriptions, payments and messages</span></div><img class="me-pic" id="me-pic" alt="" hidden><button class="sm sec" id="out" hidden>Sign out</button></header>
+<header><img class="lg" src="logo.svg" alt=""><div class="sp"><b>Tanza Admin</b><span id="hello">Subscriptions, payments and messages</span></div><button class="me-chip" id="me-chip" hidden title="My profile"><img class="me-pic" id="me-pic" alt=""><span class="me-in" id="me-in">T</span><span class="me-nm"><b id="me-nm">Tanza</b><small>Admin</small></span></button><button class="sm sec" id="out" hidden>Sign out</button></header>
 
 <div id="login" class="card login" hidden>
   <h2>Developer sign in</h2>
@@ -159,6 +165,7 @@
   <div class="tab" id="t-msgs">
     <section class="card">
       <h2>Messages from businesses</h2>
+      <label class="ar-tog"><input type="checkbox" id="ar-tog"> 🤖 <span><b>Auto-reply</b> · The assistant answers new messages by itself, in the language the business wrote in, while this app is open. You still see every message and can reply yourself.</span></label>
       <div class="conv" id="conv">
         <div class="conv-l" id="conv-l"></div>
         <div class="conv-r" id="conv-r"><div class="msgs"><p class="muted" style="margin:auto">Pick a business on the left.</p></div></div>
@@ -170,9 +177,10 @@
   <div class="tab" id="t-map">
     <section class="card">
       <h2>Where the businesses are</h2>
-      <p class="muted">Each shop is put on the map by itself when the owner opens Tanza with location (GPS) on. Tap a pin to see the shop and call the owner. Use the layers button at the top right to switch between street, satellite, terrain, light and dark maps.</p>
+      <p class="muted">Each shop is put on the map by itself when the owner opens Tanza with location (GPS) on. Tap a pin, or a name in the list under the map, to see the business and its owner's details and call them. Use the layers button at the top right to switch between street, satellite, terrain, light and dark maps.</p>
       <div class="row"><div style="flex:1 1 auto"><b id="map-n"></b></div><div style="flex:0 0 auto"><button class="sec" id="map-fit">Show all</button></div></div>
       <div id="smap"></div>
+      <div id="maplist"></div>
       <div id="nomap"></div>
     </section>
   </div>
@@ -305,7 +313,7 @@
 
   /* ---------- sign in ---------- */
   auth.onAuthStateChanged(async function(u){
-    $("out").hidden = !u;
+    $("out").hidden = !u; if (!u) $("me-chip").hidden = true;
     if (!u || u.isAnonymous){ $("login").hidden = false; $("app").hidden = true; $("tabs").hidden = true; return; }
     var ok = false; try { ok = (await db.doc("admins/" + u.uid).get()).exists; } catch(e){}
     if (!ok){ $("login").hidden = false; $("app").hidden = true; $("tabs").hidden = true; msg("lmsg", "This account is not the developer yet. In Firebase › Firestore, add a collection named admins with a document whose ID is: " + u.uid); return; }
@@ -315,6 +323,7 @@
     try { await auth.signInWithEmailAndPassword($("em").value.trim(), $("pw").value); }
     catch(e){ msg("lmsg", e.code === "auth/operation-not-allowed" ? "Turn on Email/Password in Firebase › Authentication › Sign-in method." : "Wrong email or password."); } });
   $("out").addEventListener("click", function(){ auth.signOut(); });
+  $("me-chip").addEventListener("click", function(){ go("set"); setTimeout(function(){ var e = $("c-name"); if (e){ e.scrollIntoView({block:"center", behavior:"smooth"}); } }, 120); });
 
   /* ---------- tabs ---------- */
   var TAB = "home";
@@ -356,7 +365,7 @@
   async function loadDetails(r){
     try { var s = await db.collection("tenants/" + r.id + "/shops").get(); r.list = []; r.owner = ""; r.phone = ""; r.places = [];
       s.docs.forEach(function(d){ var x = d.data() || {}; if (x.deleted) return; var st = x.settings || {};
-        r.list.push({sid:d.id, name:st.shopName || "Business", place:[st.location, st.city].filter(Boolean).join(", "), geo:st.geo || null, phone:st.phone || ""});
+        r.list.push({sid:d.id, name:st.shopName || "Business", place:[st.location, st.city].filter(Boolean).join(", "), geo:st.geo || null, phone:st.phone || "", owner:st.owner || "", biz:st.bizType || st.biz || "", email:st.email || "", logo:""});
         if (!r.owner && st.owner) r.owner = st.owner; if (!r.phone && st.phone) r.phone = st.phone; });
       r.name = r.list.map(function(x){ return x.name; }).join(" · ") || r.nm || ""; r.n = r.list.length; if (!r.phone) r.phone = r.ph || ""; if (!r.owner) r.owner = r.own || "";
     } catch(e){ r.list = r.list || []; }
@@ -471,9 +480,10 @@
         if (!r){ r = {id:d.id, created:ms(x.created), lic:null, list:[], n:x.n || 0}; SHOPS.push(r); loadDetails(r).then(function(){ r.st = statusOf(r); drawAll(); }); }
         var old = r.sup && ms(r.sup.at); r.sup = x.sup || null; if ((x.oph || x.ph) && !r.phone) r.phone = x.oph || x.ph; if (x.own && !r.owner) r.owner = x.own; if (x.nm && !r.name){ r.nm = x.nm; r.name = x.nm; } r.n = Math.max(r.n || 0, x.n || 0); r.st = statusOf(r);
         if (!firstLive && r.sup && r.sup.unread && ms(r.sup.at) > (old || 0)) fresh.push(r);
+        if (x.ring && x.ring.from === "shop" && Date.now() - (x.ring.t || 0) < 45000) SCA.incoming(d.id, x.ring.id, (r.name || x.nm || pretty(d.id)) + (r.owner ? " · " + r.owner : ""), "");
       });
       firstLive = false; drawAll();
-      fresh.forEach(function(r){ alertMe((r.sup.pay ? "💳 Payment: " : "💬 ") + (r.name || pretty(r.id)), r.sup.last || ""); if (OPEN === r.id) openConv(r.id); });
+      fresh.forEach(function(r){ arAuto(r); if (MUTE[r.id]) return; alertMe((r.sup.pay ? "💳 Payment: " : "💬 ") + (r.name || pretty(r.id)), r.sup.last || ""); if (OPEN === r.id) openConv(r.id); });
     }, function(){});
     db.collection("licenses").onSnapshot(function(s){ s.docChanges().forEach(function(ch){ var r = rowOf(ch.doc.id); if (r){ r.lic = ch.type === "removed" ? null : ch.doc.data(); r.st = statusOf(r); } }); drawAll(); }, function(){});
   }
@@ -493,7 +503,14 @@
         '<td style="white-space:nowrap">' + (ph ? '<a class="btnl" href="tel:' + esc(ph) + '">Call</a> <a class="btnl" href="sms:' + esc(ph) + '">SMS</a> <a class="btnl" href="https://wa.me/' + waNum(ph) + '" target="_blank" rel="noopener">WhatsApp</a> ' : "") + '<button class="sm sec" data-act="chat" data-id="' + r.id + '">In app</button></td></tr>'; }).join("") : '<tr><td colspan="6" class="muted">No owners yet.</td></tr>';
   }
   /* ---------- map ---------- */
-  var MAP = null, MAPL = null;
+  var MAP = null, MAPL = null, PINS = {};
+  function mpHTML(x){ var r = x.r, g = x.sh.geo, ph = x.sh.phone || r.phone, ok = r.st && r.st.on, own = x.sh.owner || r.owner || "";
+    return '<div class="mp"><b style="font-size:15px">🏪 ' + esc(x.sh.name) + '</b>' + (x.sh.biz ? '<span class="muted">' + esc(x.sh.biz) + '</span><br>' : "") +
+      '<div class="mp-own">👤 <b style="display:inline">' + esc(own || "Owner not set") + '</b>' + (ph ? '<br>📞 ' + esc(ph) : "") + (x.sh.email ? '<br>✉️ ' + esc(x.sh.email) : "") + '</div>' +
+      (x.sh.place ? '📍 ' + esc(x.sh.place) + '<br>' : "") + '🔑 <span class="code">' + pretty(r.id) + '</span>' + (r.n > 1 ? ' · ' + r.n + ' businesses' : "") + '<br>' +
+      '<span class="pill ' + (ok ? (r.st.left <= 7 ? "warn" : "good") : "bad") + '">' + (ok ? r.st.left + " days left" : "Time ended") + '</span>' + (g.acc ? ' <span class="muted">±' + Math.round(g.acc) + ' m</span>' : "") +
+      '<div class="mp-a">' + (ph ? '<a href="tel:' + esc(ph) + '">Call</a><a href="sms:' + esc(ph) + '">SMS</a><a href="https://wa.me/' + waNum(ph) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + '<a href="https://www.google.com/maps/dir/?api=1&destination=' + g.lat + ',' + g.lng + '" target="_blank" rel="noopener">Directions</a><button class="sm sec" data-act="chat" data-id="' + r.id + '">In app</button></div></div>'; }
+  document.addEventListener("click", function(e){ var t = e.target.closest && e.target.closest("[data-mgo]"); if (!t || !MAP) return; var m = PINS[t.getAttribute("data-mgo")]; if (!m) return; MAP.setView(m.getLatLng(), 16); m.openPopup(); $("smap").scrollIntoView({behavior:"smooth", block:"center"}); });
   function mapPins(){ var out = []; SHOPS.forEach(function(r){ (r.list || []).forEach(function(sh){ if (sh.geo && isFinite(sh.geo.lat) && isFinite(sh.geo.lng)) out.push({r:r, sh:sh}); }); }); return out; }
   function drawMap(){
     if (TAB !== "map") return;
@@ -524,12 +541,14 @@
       MAP.on("baselayerchange", function(e){ try { localStorage.setItem("tz-map-layer", e.name); } catch(err){} });
       L.control.scale({imperial:false}).addTo(MAP); }
     setTimeout(function(){ MAP.invalidateSize(); }, 50);
-    MAPL.clearLayers();
+    MAPL.clearLayers(); PINS = {};
     var b = [];
     pins.forEach(function(x){ var g = x.sh.geo, r = x.r, ph = x.sh.phone || r.phone, ok = r.st && r.st.on;
       var m = L.circleMarker([g.lat, g.lng], {radius:9, weight:2, color:"#fff", fillColor:ok ? (r.st.left <= 7 ? "#e8a33d" : "#1f9d55") : "#d64545", fillOpacity:1});
-      m.bindPopup('<div class="mp"><b>' + esc(x.sh.name) + '</b>' + esc(r.owner || "") + (x.sh.place ? '<br>' + esc(x.sh.place) : "") + '<br>' + (ok ? r.st.left + " days left" : "Time ended") + '<br>' + (ph ? '<a href="tel:' + esc(ph) + '">Call</a><a href="sms:' + esc(ph) + '">SMS</a><a href="https://wa.me/' + waNum(ph) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + '<a href="https://www.google.com/maps/dir/?api=1&destination=' + g.lat + ',' + g.lng + '" target="_blank" rel="noopener">Directions</a></div>');
+      m.bindPopup(mpHTML(x), {maxWidth:280}); m.bindTooltip(esc(x.sh.name) + (r.owner || x.sh.owner ? " · " + esc(x.sh.owner || r.owner) : ""), {direction:"top", offset:[0, -8]}); PINS[r.id + "/" + x.sh.sid] = m;
       m.addTo(MAPL); b.push([g.lat, g.lng]); });
+    $("maplist").innerHTML = pins.length ? '<h3 style="margin:14px 0 6px">Businesses and owners on the map (' + pins.length + ')</h3><div class="mlist">' + pins.slice().sort(function(a, c){ return (a.sh.name || "").localeCompare(c.sh.name || ""); }).map(function(x){ var r = x.r, ok = r.st && r.st.on, ph = x.sh.phone || r.phone;
+      return '<div class="mrow"><button class="mgo" data-mgo="' + esc(r.id + "/" + x.sh.sid) + '"><i style="background:' + (ok ? (r.st.left <= 7 ? "#e8a33d" : "#1f9d55") : "#d64545") + '"></i><span><b>' + esc(x.sh.name) + '</b><small>👤 ' + esc(x.sh.owner || r.owner || "–") + (ph ? ' · 📞 ' + esc(ph) : "") + (x.sh.place ? ' · ' + esc(x.sh.place) : "") + '</small></span></button>' + (ph ? '<a class="btnl" href="tel:' + esc(ph) + '">Call</a>' : "") + '<button class="sm sec" data-act="chat" data-id="' + r.id + '">In app</button></div>'; }).join("") + '</div>' : "";
     if (b.length && !drawMap.fitted){ drawMap.fitted = true; MAP.fitBounds(b, {padding:[30, 30], maxZoom:14}); }
   }
   $("map-fit").addEventListener("click", function(){ var b = mapPins().map(function(x){ return [x.sh.geo.lat, x.sh.geo.lng]; }); if (MAP && b.length) MAP.fitBounds(b, {padding:[30, 30], maxZoom:14}); });
@@ -574,22 +593,291 @@
     } catch(e){ alert("Could not save: " + (e.message || e)); btn.disabled = false; }
   }
 
+  /* ---------- free reply assistant: understands the business's language and suggests (or sends) a reply ---------- */
+  var AR = { on: localStorage.getItem("tz-ar") === "1", since: +(localStorage.getItem("tz-ar-since") || 0), done: {} };
+  try { AR.done = JSON.parse(localStorage.getItem("tz-ar-done") || "{}"); } catch(e){ AR.done = {}; }
+  var AR_LN = {en:"English", sw:"Swahili", fr:"French", es:"Spanish", pt:"Portuguese", de:"German", zh:"Chinese", ar:"Arabic", hi:"Hindi", rw:"Kinyarwanda"};
+  var AR_KW = {
+    sw:"habari mambo nimelipa nimetuma asante tafadhali naomba sijui shida tatizo haifanyi jinsi bei gharama ngapi ndio hapana sana kwa nini mimi wewe duka programu nenosiri malipo samahani karibu leo kesho",
+    fr:"bonjour salut merci je j'ai vous payé paiement prix combien problème erreur comment svp mot de passe boutique aujourd'hui",
+    es:"hola gracias pagué pago precio cuánto cuanto problema error cómo contraseña por favor tienda usted",
+    pt:"olá obrigado obrigada paguei pagamento preço quanto senha problema como por favor loja você",
+    de:"hallo danke bezahlt zahlung preis kostet passwort problem fehler wie bitte geschäft ich sie",
+    rw:"muraho mwaramutse murakoze nishyuye kwishyura igiciro angahe ikibazo ntibikora nigute ijambo ry'ibanga mwiriwe yego oya"
+  };
+  function arLang(t){
+    t = String(t || "").toLowerCase();
+    if (/[؀-ۿ]/.test(t)) return "ar"; if (/[ऀ-ॿ]/.test(t)) return "hi"; if (/[一-鿿]/.test(t)) return "zh";
+    var best = "en", bs = 0, w = " " + t.replace(/[.,!?¿¡:;()]/g, " ") + " ";
+    Object.keys(AR_KW).forEach(function(L){ var c = 0; AR_KW[L].split(" ").forEach(function(k){ if (k && w.indexOf(" " + k + " ") >= 0) c++; }); if (c > bs){ bs = c; best = L; } });
+    return best;
+  }
+  var AR_RX = [
+    ["paid", /(paid|payment|sent the money|i have sent|nimelipa|nimetuma|malipo|nimeshalipa|payé|paiement|pagué|pago|paguei|pagamento|bezahlt|zahlung|nishyuye|kwishyura|已付|付款|支付|دفعت|الدفع|भुगतान|पेमेंट)/],
+    ["login", /(password|username|log ?in|sign ?in|nenosiri|neno la siri|jina la mtumiaji|kuingia|mot de passe|identifiant|contraseña|usuario|senha|passwort|anmeld|ijambo ry.ibanga|密码|登录|كلمة المرور|पासवर्ड|लॉगिन)/],
+    ["problem", /(not working|error|problem|issue|bug|crash|doesn.?t work|can.?t|cannot|haifanyi|tatizo|shida|imekataa|inakataa|haifunguki|haikubali|problème|erreur|marche pas|problema|no funciona|não funciona|fehler|funktioniert nicht|ikibazo|ntibikora|问题|错误|不能|مشكلة|خطأ|समस्या|काम नहीं)/],
+    ["price", /(price|cost|how much|bei|gharama|kiasi gani|ngapi|prix|combien|precio|cu[aá]nto|preço|quanto|preis|kostet|igiciro|angahe|价格|多少钱|سعر|كم|कीमत|कितना)/],
+    ["howto", /(how (do|can|to)|jinsi|namna|nawezaje|comment|c[oó]mo|wie kann|wie geht|nigute|怎么|如何|كيف|कैसे)/],
+    ["thanks", /(thank|asante|merci|gracias|obrigad|danke|murakoze|谢谢|شكر|धन्यवाद)/],
+    ["greet", /^\s*(hi|hello|hey|habari|mambo|salama|shikamoo|bonjour|salut|hola|ol[aá]|hallo|muraho|mwaramutse|mwiriwe|你好|مرحبا|السلام|नमस्ते)\b/]
+  ];
+  function arIntent(t){ t = String(t || "").toLowerCase(); for (var i = 0; i < AR_RX.length; i++) if (AR_RX[i][1].test(t)) return AR_RX[i][0]; return "other"; }
+  var AR_T = {
+    en:{greet:"Hello! Thank you for contacting Tanza. How can we help you today?", thanks:"You're welcome! We're always here if you need anything.", paid:"Thank you! We have received your payment message. We will check it and open your business shortly.", price:"Tanza costs {p} per month. Pay to {pay}, then send the payment message from Help and payments in the app.", problem:"Sorry about that. Please tell us what you tapped and what the screen shows, or send a screenshot. We will fix it quickly.", login:"No problem. The owner can change a worker's username and password in Staff. If you are the owner and forgot yours, send us your business name and phone number and we will help you.", howto:"Open the Assistant in the app and ask How do I…, it shows the steps. If you still need help, tell us which page you are on.", other:"Thank you for your message. We have received it and will answer you soon."},
+    sw:{greet:"Habari! Asante kwa kuwasiliana na Tanza. Tukusaidie nini leo?", thanks:"Karibu sana! Tuko hapa kila unapohitaji msaada.", paid:"Asante! Tumepokea ujumbe wako wa malipo. Tutaukagua na kufungua biashara yako hivi punde.", price:"Tanza ni {p} kwa mwezi. Lipa kwa {pay}, kisha tuma ujumbe wa malipo kupitia Msaada na malipo ndani ya programu.", problem:"Samahani kwa usumbufu. Tafadhali tueleze ulichogusa na skrini inaonyesha nini, au tuma picha ya skrini. Tutalitatua haraka.", login:"Usijali. Mwenye duka anaweza kubadilisha jina la mtumiaji na nenosiri la mfanyakazi kwenye Wafanyakazi. Kama wewe ni mwenye duka na umesahau lako, tutumie jina la biashara na namba ya simu tukusaidie.", howto:"Fungua Msaidizi ndani ya programu na uulize Jinsi ya…, atakuonyesha hatua. Ukihitaji msaada zaidi, tuambie uko ukurasa gani.", other:"Asante kwa ujumbe wako. Tumeupokea na tutakujibu hivi karibuni."},
+    fr:{greet:"Bonjour ! Merci d'avoir contacté Tanza. Comment pouvons-nous vous aider ?", thanks:"Avec plaisir ! Nous sommes toujours là si besoin.", paid:"Merci ! Nous avons reçu votre message de paiement. Nous le vérifions et ouvrons votre boutique très vite.", price:"Tanza coûte {p} par mois. Payez à {pay}, puis envoyez le message de paiement depuis Aide et paiements dans l'application.", problem:"Désolé. Dites-nous ce que vous avez touché et ce que l'écran affiche, ou envoyez une capture. Nous corrigeons vite.", login:"Pas de souci. Le propriétaire peut changer l'identifiant et le mot de passe d'un employé dans Personnel. Si vous êtes le propriétaire et avez oublié le vôtre, envoyez le nom de la boutique et votre numéro.", howto:"Ouvrez l'Assistant dans l'application et demandez Comment…, il montre les étapes. Sinon, dites-nous sur quelle page vous êtes.", other:"Merci pour votre message. Nous l'avons reçu et vous répondrons bientôt."},
+    es:{greet:"¡Hola! Gracias por contactar con Tanza. ¿En qué podemos ayudarte?", thanks:"¡De nada! Estamos aquí cuando lo necesites.", paid:"¡Gracias! Recibimos tu mensaje de pago. Lo revisamos y abrimos tu negocio en breve.", price:"Tanza cuesta {p} al mes. Paga a {pay} y envía el mensaje de pago desde Ayuda y pagos en la app.", problem:"Lo sentimos. Dinos qué tocaste y qué muestra la pantalla, o envía una captura. Lo arreglaremos rápido.", login:"Sin problema. El dueño puede cambiar el usuario y la contraseña de un trabajador en Personal. Si eres el dueño y olvidaste la tuya, envíanos el nombre del negocio y tu teléfono.", howto:"Abre el Asistente en la app y pregunta Cómo…, te muestra los pasos. Si aún necesitas ayuda, dinos en qué página estás.", other:"Gracias por tu mensaje. Lo recibimos y te responderemos pronto."},
+    pt:{greet:"Olá! Obrigado por contactar a Tanza. Como podemos ajudar?", thanks:"De nada! Estamos sempre aqui.", paid:"Obrigado! Recebemos a sua mensagem de pagamento. Vamos verificar e abrir o seu negócio em breve.", price:"A Tanza custa {p} por mês. Pague para {pay} e envie a mensagem de pagamento em Ajuda e pagamentos na app.", problem:"Lamentamos. Diga-nos o que tocou e o que o ecrã mostra, ou envie uma captura. Vamos resolver depressa.", login:"Sem problema. O dono pode mudar o utilizador e a senha de um trabalhador em Pessoal. Se é o dono e esqueceu a sua, envie o nome do negócio e o seu telefone.", howto:"Abra o Assistente na app e pergunte Como…, ele mostra os passos. Se ainda precisar, diga-nos em que página está.", other:"Obrigado pela mensagem. Recebemos e responderemos em breve."},
+    de:{greet:"Hallo! Danke, dass du Tanza kontaktierst. Wie können wir helfen?", thanks:"Gern geschehen! Wir sind immer für dich da.", paid:"Danke! Wir haben deine Zahlungsnachricht erhalten. Wir prüfen sie und schalten dein Geschäft gleich frei.", price:"Tanza kostet {p} pro Monat. Zahle an {pay} und sende die Zahlungsnachricht über Hilfe und Zahlungen in der App.", problem:"Das tut uns leid. Sag uns, was du getippt hast und was der Bildschirm zeigt, oder schick einen Screenshot. Wir beheben es schnell.", login:"Kein Problem. Der Inhaber kann Benutzername und Passwort eines Mitarbeiters unter Personal ändern. Wenn du der Inhaber bist und deins vergessen hast, sende uns Geschäftsname und Telefonnummer.", howto:"Öffne den Assistenten in der App und frag Wie…, er zeigt die Schritte. Sonst sag uns, auf welcher Seite du bist.", other:"Danke für deine Nachricht. Wir haben sie erhalten und antworten bald."},
+    zh:{greet:"你好！感谢联系 Tanza。今天有什么可以帮你？", thanks:"不客气！有需要随时找我们。", paid:"谢谢！我们已收到你的付款消息，核对后会尽快为你开通。", price:"Tanza 每月 {p}。请付款到 {pay}，然后在应用的“帮助和付款”里发送付款消息。", problem:"抱歉给你带来不便。请告诉我们你点了什么、屏幕显示什么，或发一张截图，我们会尽快解决。", login:"没问题。店主可以在“员工”里修改员工的用户名和密码。如果你是店主并忘记了密码，请发给我们店名和电话号码。", howto:"在应用里打开助手，问“怎么……”，它会显示步骤。如果还需要帮助，请告诉我们你在哪个页面。", other:"谢谢你的消息，我们已收到，会尽快回复。"},
+    ar:{greet:"مرحبًا! شكرًا لتواصلك مع Tanza. كيف يمكننا مساعدتك اليوم؟", thanks:"على الرحب والسعة! نحن هنا دائمًا.", paid:"شكرًا! استلمنا رسالة الدفع. سنتحقق منها ونفتح متجرك قريبًا.", price:"تكلفة Tanza هي {p} شهريًا. ادفع إلى {pay} ثم أرسل رسالة الدفع من المساعدة والمدفوعات في التطبيق.", problem:"نأسف لذلك. أخبرنا بما ضغطت عليه وما تظهره الشاشة، أو أرسل لقطة شاشة. سنصلحه بسرعة.", login:"لا مشكلة. يمكن للمالك تغيير اسم المستخدم وكلمة المرور للعامل من صفحة الموظفين. إذا كنت المالك ونسيت كلمتك، أرسل لنا اسم المتجر ورقم هاتفك.", howto:"افتح المساعد في التطبيق واسأل كيف…، وسيعرض لك الخطوات. وإن احتجت مساعدة أخبرنا في أي صفحة أنت.", other:"شكرًا على رسالتك. استلمناها وسنرد عليك قريبًا."},
+    hi:{greet:"नमस्ते! Tanza से संपर्क करने के लिए धन्यवाद। आज हम आपकी क्या मदद करें?", thanks:"आपका स्वागत है! ज़रूरत हो तो हम हमेशा यहाँ हैं।", paid:"धन्यवाद! हमें आपका भुगतान संदेश मिल गया है। हम जांच कर जल्द ही आपका व्यवसाय खोल देंगे।", price:"Tanza की कीमत {p} प्रति माह है। {pay} पर भुगतान करें, फिर ऐप में मदद और भुगतान से भुगतान संदेश भेजें।", problem:"असुविधा के लिए खेद है। बताइए आपने क्या टैप किया और स्क्रीन पर क्या दिखा, या स्क्रीनशॉट भेजें। हम जल्दी ठीक करेंगे।", login:"कोई बात नहीं। मालिक स्टाफ़ में कर्मचारी का यूज़रनेम और पासवर्ड बदल सकता है। अगर आप मालिक हैं और अपना भूल गए हैं, तो दुकान का नाम और फ़ोन नंबर भेजें।", howto:"ऐप में सहायक खोलें और पूछें कैसे…, वह कदम दिखाएगा। फिर भी मदद चाहिए तो बताएं आप किस पेज पर हैं।", other:"आपके संदेश के लिए धन्यवाद। हमें मिल गया है, हम जल्द जवाब देंगे।"},
+    rw:{greet:"Muraho! Murakoze kuvugana na Tanza. Twabafasha iki uyu munsi?", thanks:"Murakaza neza! Turi hano igihe cyose mukeneye ubufasha.", paid:"Murakoze! Twakiriye ubutumwa bwanyu bwo kwishyura. Turabugenzura tubafungurire vuba.", price:"Tanza igura {p} ku kwezi. Mwishyure kuri {pay}, hanyuma mwohereze ubutumwa bwo kwishyura muri Ubufasha no kwishyura muri porogaramu.", problem:"Tubiseguyeho. Mutubwire icyo mwakanze n'ibigaragara kuri ecran, cyangwa mwohereze ifoto ya ecran. Turabikemura vuba.", login:"Nta kibazo. Nyir'ubucuruzi ashobora guhindura izina n'ijambo ry'ibanga by'umukozi muri Abakozi. Niba muri nyir'ubucuruzi mukaba mwibagiwe ibyanyu, mutwoherereze izina ry'ubucuruzi na nimero ya telefoni.", howto:"Fungura Umufasha muri porogaramu ubaze Nigute…, azakwereka intambwe. Niba ugikeneye ubufasha, tubwire urupapuro uriho.", other:"Murakoze ku butumwa bwanyu. Twabwakiriye kandi turabasubiza vuba."}
+  };
+  function arFill(s){ var p = SELLER.price1 ? (SELLER.cur || "TSh") + " " + Number(SELLER.price1).toLocaleString("en-US") : "—", pay = [SELLER.payNet, SELLER.payNo, SELLER.payName ? "(" + SELLER.payName + ")" : ""].filter(Boolean).join(" ") || (SELLER.phone || "—"); return s.replace("{p}", p).replace("{pay}", pay); }
+  function arSuggest(text, kind){ var L = arLang(text), I = kind === "pay" ? "paid" : arIntent(text); if (I === "price" && !SELLER.price1) I = "other"; var T = AR_T[L] || AR_T.en; var out = [{i:I, t:arFill(T[I])}]; if (I !== "other") out.push({i:"other", t:T.other}); if (I !== "greet" && I !== "thanks") out.push({i:"thanks", t:T.thanks}); return {lang:L, list:out}; }
+  var AR_LBL = {greet:"Greeting", thanks:"Thanks", paid:"Payment received", price:"Price", problem:"Problem", login:"Sign-in help", howto:"How to", other:"We got your message"};
+  function arPaint(lastText, kind){
+    var box = $("ar"); if (!box) return;
+    if (!lastText){ box.innerHTML = ""; return; }
+    var sg = arSuggest(lastText, kind);
+    box.innerHTML = '<div class="ar-h">🤖 <b>Suggested replies</b> <span class="muted">' + AR_LN[sg.lang] + '</span></div><div class="ar-l">' + sg.list.map(function(x, i){ return '<button type="button" class="ar-s" data-ar="' + i + '"><small>' + AR_LBL[x.i] + '</small>' + esc(x.t) + '</button>'; }).join("") + '</div>';
+    box._list = sg.list;
+  }
+  function arAuto(r){
+    if (!AR.on || !r.sup || !r.sup.unread) return;
+    var at = ms(r.sup.at), last = String(r.sup.last || "");
+    if (!at || at < AR.since || /^You: /.test(last) || AR.done[r.id] === at) return;
+    var sg = arSuggest(last, r.sup.pay ? "pay" : ""), pick = sg.list[0];
+    var prev = AR.done["t-" + r.id] || 0; if ((pick.i === "other" || pick.i === "greet") && Date.now() - prev < 10 * 60000) return;
+    AR.done[r.id] = at; AR.done["t-" + r.id] = Date.now(); try { localStorage.setItem("tz-ar-done", JSON.stringify(AR.done)); } catch(e){}
+    db.collection("tenants/" + r.id + "/support").add({at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:pick.t, who:"Auto"}).then(function(){
+      return db.doc("tenants/" + r.id).set({sup:{at:FV.serverTimestamp(), last:"You: " + pick.t.slice(0, 120), unread:true}}, {merge:true});
+    }).catch(function(){});
+  }
+  function arToggle(on){ AR.on = on; localStorage.setItem("tz-ar", on ? "1" : "0"); if (on){ AR.since = Date.now(); localStorage.setItem("tz-ar-since", String(AR.since)); } paintArToggle(); }
+  function paintArToggle(){ var b = $("ar-tog"); if (b){ b.checked = AR.on; } }
+  /* ---------- voice and video calls between a business and Tanza (support), inside the app ---------- */
+  function TzSupCall(o) {
+    var tr = o.tr || function (s) { return s; }, C = null, seen = {};
+    var ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }];
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function ref(T, id) { return o.fs.doc("tenants/" + T + "/scall/" + id); }
+    function say(t) { if (o.toast) o.toast(t); else alert(t); }
+    function css() {
+      if (document.getElementById("tzc-css")) return;
+      var s = document.createElement("style"); s.id = "tzc-css";
+      s.textContent = ".tzc-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(8,18,40,.86);display:flex;align-items:center;justify-content:center;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}" +
+        ".tzc{position:relative;width:min(92vw,380px);padding:28px 18px 22px;border-radius:24px;background:linear-gradient(160deg,#173a8a,#0d1f4d);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)}" +
+        ".tzc.v{width:min(96vw,720px);height:min(86vh,560px);padding:0;overflow:hidden;background:#000}.tzc-rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}.tzc-lv{position:absolute;right:12px;top:12px;width:28%;max-width:170px;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:#222;z-index:2}" +
+        ".tzc-top{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px}.tzc.v .tzc-top{position:absolute;left:12px;top:12px;align-items:flex-start;text-shadow:0 1px 3px #000}.tzc.v .tzc-top img,.tzc.v .tzc-av{display:none}" +
+        ".tzc-top img,.tzc-av{width:92px;height:92px;border-radius:50%;object-fit:cover;background:#2f6bff;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;margin-bottom:6px;animation:tzcp 1.6s infinite}.tzc-top b{font-size:20px}.tzc-st{opacity:.85}" +
+        "@keyframes tzcp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}" +
+        ".tzc-btns{position:relative;z-index:2;display:flex;justify-content:center;gap:14px;margin-top:22px;flex-wrap:wrap}.tzc.v .tzc-btns{position:absolute;left:0;right:0;bottom:16px}" +
+        ".tzc-b{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#fff;font:inherit;font-size:12px;cursor:pointer}.tzc-b i{font-style:normal;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,.18)}" +
+        ".tzc-b.yes i{background:#1f9d55}.tzc-b.no i,.tzc-b.hang i{background:#d64545}.tzc-b.on i{background:#fff;color:#000}";
+      document.head.appendChild(s);
+    }
+    function btn(k, i, l, on) { return '<button type="button" class="tzc-b ' + k + (on ? " on" : "") + '" data-tzc="' + k + '"><i>' + i + '</i><span>' + esc(l) + '</span></button>'; }
+    function clock() { if (!C || !C.start) return "0:00"; var s = Math.floor((Date.now() - C.start) / 1000); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+    setInterval(function () { var e = document.querySelector(".tzc-t"); if (e) e.textContent = clock(); }, 1000);
+    function ui() {
+      css(); var ov = document.querySelector(".tzc-ov");
+      if (!C) { if (ov) ov.remove(); return; }
+      if (!ov) { ov = document.createElement("div"); ov.className = "tzc-ov"; document.body.appendChild(ov); ov.addEventListener("click", onClick); }
+      var st = C.state === "incoming" ? tr(C.video ? "is video calling you…" : "is calling you…") : C.state === "calling" ? tr("Calling…") : C.state === "connecting" ? tr("Connecting…") : C.state === "live" ? '<span class="tzc-t">' + clock() + '</span>' : esc(C.msg || tr("Call ended"));
+      var vid = C.video && C.state !== "incoming" && C.state !== "over", hasCam = C.stream && C.stream.getVideoTracks().length;
+      ov.innerHTML = '<div class="tzc' + (vid ? " v" : "") + '" role="dialog" aria-modal="true">' + (vid ? '<video class="tzc-rv" autoplay playsinline></video><video class="tzc-lv" autoplay playsinline muted></video>' : "") +
+        '<div class="tzc-top">' + (C.photo ? '<img src="' + esc(C.photo) + '" alt="">' : '<span class="tzc-av">' + esc((C.other || "?").charAt(0).toUpperCase()) + '</span>') + '<b>' + esc(C.other || "") + '</b><span class="tzc-st">' + st + '</span></div>' +
+        '<div class="tzc-btns">' + (C.state === "incoming" ? btn("no", "📵", tr("Decline")) + btn("yes", C.video ? "🎥" : "📞", tr("Answer")) :
+          C.state === "over" ? btn("close", "✕", tr("Close")) :
+          btn("mute", C.muted ? "🔇" : "🎙️", tr(C.muted ? "Unmute" : "Mute"), C.muted) + (hasCam ? btn("cam", "📷", tr(C.camOff ? "Camera on" : "Camera off"), C.camOff) : "") + btn("hang", "📵", tr("End call"))) + '</div></div>';
+      paint();
+    }
+    function paint() {
+      if (!C) return; var rv = document.querySelector(".tzc-rv"), lv = document.querySelector(".tzc-lv");
+      if (lv && C.stream && lv.srcObject !== C.stream) lv.srcObject = C.stream;
+      if (rv && C.remote && rv.srcObject !== C.remote) { rv.srcObject = C.remote; rv.play().catch(function () {}); }
+    }
+    function ring(on) { if (!C) return; clearInterval(C.ringT); C.ringT = null; if (on) { var n = 0; C.ringT = setInterval(function () { try { if (o.beep) o.beep(n % 2 === 0); } catch (e) {} n++; }, 1000); } }
+    async function media(video) {
+      var a = { echoCancellation: true, noiseSuppression: true };
+      if (video) { try { return await navigator.mediaDevices.getUserMedia({ audio: a, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } }); } catch (e) { say(tr("The camera could not start. Using voice only.")); } }
+      try { return await navigator.mediaDevices.getUserMedia({ audio: a, video: false }); } catch (e) { say(tr("Allow the microphone to make calls.")); return null; }
+    }
+    function peer() {
+      var pc = new RTCPeerConnection({ iceServers: ICE });
+      pc.ontrack = function (ev) {
+        if (!C) return; C.remote = ev.streams[0];
+        if (!C.video) { var a = document.getElementById("tzc-audio"); if (!a) { a = document.createElement("audio"); a.id = "tzc-audio"; a.autoplay = true; a.setAttribute("playsinline", ""); document.body.appendChild(a); } a.srcObject = C.remote; a.play().catch(function () {}); }
+        paint();
+      };
+      pc.onconnectionstatechange = function () {
+        if (!C || C.pc !== pc) return;
+        if (pc.connectionState === "connected" && C.state !== "live") { C.state = "live"; C.start = Date.now(); clearTimeout(C.failT); ui(); }
+        else if (pc.connectionState === "failed") end(tr("Could not connect. The internet may be blocking calls. Try again or use a phone call."), 12000);
+      };
+      return pc;
+    }
+    function sendC(c, field, cand) { var x = {}; x[field + ".k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = cand; ref(c.T, c.id).update(x).catch(function () {}); }
+    function cands(field) {
+      var c = C; c.q = c.q || [];
+      c.pc.onicecandidate = function (ev) { if (!ev.candidate || C !== c) return; var j = ev.candidate.toJSON(); if (!c.ready) c.q.push(j); else sendC(c, field, j); };
+    }
+    function flush(c, field) { c.ready = true; (c.q || []).forEach(function (j) { sendC(c, field, j); }); c.q = []; }
+    function addC(c, d) {
+      var cs = d[c.mine ? "cb" : "ca"] || {};
+      if (c.pc && c.pc.remoteDescription) Object.keys(cs).forEach(function (k) { if (c.got[k]) return; c.got[k] = 1; c.pc.addIceCandidate(cs[k]).catch(function () {}); });
+    }
+    function failLater(c) { c.failT = setTimeout(function () { if (C === c && c.state === "connecting") end(tr("Could not connect. The internet may be blocking calls. Try again or use a phone call."), 12000); }, 25000); }
+    function watch() {
+      var c = C;
+      c.unsub = ref(c.T, c.id).onSnapshot(function (s) {
+        if (C !== c) return; var d = s.data(); if (!d) return; c.last = d;
+        if (c.mine && d.answer && !c.answered) { c.answered = true; c.state = "connecting"; ring(false); clearTimeout(c.noAns); ui(); c.pc.setRemoteDescription(d.answer).then(function () { addC(c, c.last); }).catch(function () {}); failLater(c); }
+        addC(c, d);
+        if (d.status === "declined") end(tr("Busy. They declined the call."));
+        else if (d.status === "ended") end(tr("Call ended"));
+        else if (d.status === "missed" && !c.mine) end(tr("Missed call"));
+      }, function () {});
+    }
+    async function call(T, video, otherName, photo) {
+      if (C || !T) return;
+      if (!window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say(tr("This device cannot make calls inside the app. Use a phone call.")); return; }
+      var stream = await media(video); if (!stream) return;
+      var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), vid = stream.getVideoTracks().length > 0;
+      C = { T: T, id: id, mine: true, state: "calling", stream: stream, got: {}, video: vid, other: otherName || "", photo: photo || "" }; var c = C;
+      c.pc = peer(); stream.getTracks().forEach(function (t) { c.pc.addTrack(t, stream); }); cands("ca"); ui(); ring(true);
+      try {
+        var off = await c.pc.createOffer(); await c.pc.setLocalDescription(off);
+        await ref(T, id).set({ id: id, from: o.me, fn: o.name(), status: "ringing", t: Date.now(), video: vid, offer: { type: off.type, sdp: off.sdp }, ca: {}, cb: {} });
+        if (C !== c) return; flush(c, "ca"); watch();
+        o.fs.doc("tenants/" + T).set({ ring: { id: id, t: Date.now(), from: o.me, video: vid, fn: o.name() } }, { merge: true }).catch(function () {});
+      } catch (e) { end(tr("Could not start the call. Check the internet and try again."), 8000); return; }
+      c.noAns = setTimeout(function () { if (C === c && c.state === "calling") { ref(T, id).update({ status: "missed" }).catch(function () {}); if (o.onLog) o.onLog(T, tr("Missed call")); end(tr("No answer")); } }, 40000);
+    }
+    async function incoming(T, id, otherName, photo) {
+      if (!T || !id || seen[id]) return; seen[id] = 1;
+      var s; try { s = await ref(T, id).get(); } catch (e) { return; }
+      var d = s.exists ? s.data() : null; if (!d || d.status !== "ringing" || d.from === o.me || Date.now() - (d.t || 0) > 45000) return;
+      if (C) { ref(T, id).update({ status: "declined" }).catch(function () {}); return; }
+      C = { T: T, id: id, mine: false, state: "incoming", offer: d.offer, got: {}, video: !!d.video, other: otherName || d.fn || "", photo: photo || "" }; var c = C;
+      ui(); ring(true);
+      if (o.notify) o.notify(c.other || "Tanza", tr(c.video ? "is video calling you…" : "is calling you…"));
+      c.unsub = ref(T, id).onSnapshot(function (x) { var y = x.data(); if (C === c && c.state === "incoming" && y && y.status !== "ringing") end(tr("Missed call")); }, function () {});
+      c.noAns = setTimeout(function () { if (C === c && c.state === "incoming") end(tr("Missed call")); }, 45000);
+    }
+    async function accept() {
+      var c = C; if (!c || c.state !== "incoming") return;
+      ring(false); clearTimeout(c.noAns); if (c.unsub) { c.unsub(); c.unsub = null; }
+      var stream = await media(c.video); if (!stream) { decline(); return; }
+      if (C !== c) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      c.stream = stream; c.pc = peer(); c.state = "connecting"; ui();
+      stream.getTracks().forEach(function (t) { c.pc.addTrack(t, stream); }); cands("cb");
+      try {
+        await c.pc.setRemoteDescription(c.offer); var ans = await c.pc.createAnswer(); await c.pc.setLocalDescription(ans);
+        await ref(c.T, c.id).update({ answer: { type: ans.type, sdp: ans.sdp }, status: "accepted" });
+      } catch (e) { end(tr("Could not connect. The internet may be blocking calls. Try again or use a phone call."), 12000); return; }
+      flush(c, "cb"); watch(); failLater(c);
+    }
+    function decline() { if (!C) return; ref(C.T, C.id).update({ status: "declined" }).catch(function () {}); end("", 0, true); }
+    function end(msg, keep, quiet) {
+      var c = C; if (!c || c.state === "over") return;
+      ring(false); clearTimeout(c.noAns); clearTimeout(c.failT);
+      try { if (c.unsub) c.unsub(); } catch (e) {}
+      try { if (c.pc) c.pc.close(); } catch (e) {}
+      if (c.stream) c.stream.getTracks().forEach(function (t) { t.stop(); });
+      var a = document.getElementById("tzc-audio"); if (a) { a.srcObject = null; a.remove(); }
+      if (c.state === "live" || c.state === "connecting" || c.state === "calling") ref(c.T, c.id).update({ status: "ended" }).catch(function () {});
+      var dur = c.start ? clock() : "";
+      if (c.mine && c.start && o.onLog) o.onLog(c.T, (c.video ? tr("Video call") : tr("Call")) + " · " + dur);
+      if (quiet) { C = null; ui(); return; }
+      c.state = "over"; c.msg = (msg || tr("Call ended")) + (dur ? " · " + dur : ""); c.pc = null; c.stream = null; c.unsub = null; ui();
+      setTimeout(function () { if (C === c) { C = null; ui(); } }, keep || 4000);
+    }
+    function onClick(ev) {
+      var b = ev.target.closest("[data-tzc]"); if (!b || !C) return; var k = b.getAttribute("data-tzc");
+      if (k === "yes") accept(); else if (k === "no") decline(); else if (k === "hang") end(tr("Call ended"));
+      else if (k === "close") { C = null; ui(); }
+      else if (k === "mute" && C.stream) { C.muted = !C.muted; C.stream.getAudioTracks().forEach(function (t) { t.enabled = !C.muted; }); ui(); }
+      else if (k === "cam" && C.stream) { C.camOff = !C.camOff; C.stream.getVideoTracks().forEach(function (t) { t.enabled = !C.camOff; }); ui(); }
+    }
+    return { call: call, incoming: incoming, busy: function () { return !!C; } };
+  }
+  /* pictures and files in support messages: a picture is made small, a file must be under 700 KB (one message holds up to 1 MB) */
+  function tzAttach(file, tr) {
+    tr = tr || function (s) { return s; };
+    return new Promise(function (res, rej) {
+      if (!file) return rej(new Error(tr("No file")));
+      var rd = new FileReader();
+      rd.onerror = function () { rej(new Error(tr("Could not read the file."))); };
+      if (/^image\/(png|jpe?g|webp|gif|bmp)$/i.test(file.type)) {
+        rd.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var mx = 1280, w = im.width, h = im.height, k = Math.min(1, mx / Math.max(w, h)), cv = document.createElement("canvas");
+            cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+            var q = 0.78, url = cv.toDataURL("image/jpeg", q);
+            while (url.length > 650000 && q > 0.3) { q -= 0.12; url = cv.toDataURL("image/jpeg", q); }
+            if (url.length > 900000) return rej(new Error(tr("This picture is too big.")));
+            res({ img: url });
+          };
+          im.onerror = function () { rej(new Error(tr("Could not read the file."))); };
+          im.src = rd.result;
+        };
+      } else {
+        if (file.size > 700000) return rej(new Error(tr("The file is too big. Send files smaller than 700 KB, or send it by WhatsApp or email.")));
+        rd.onload = function () { res({ file: { n: String(file.name || "file").slice(0, 120), t: file.type || "application/octet-stream", s: file.size, d: rd.result } }); };
+      }
+      rd.readAsDataURL(file);
+    });
+  }
+  function tzAttHTML(m, esc, tr) {
+    if (!document.getElementById("tza-css")) { var st = document.createElement("style"); st.id = "tza-css"; st.textContent = ".tz-att-img{display:block;margin:0 0 4px}.tz-att-img img{display:block;max-width:220px;max-height:260px;border-radius:10px;object-fit:cover}.tz-att-file{display:flex;flex-direction:column;gap:2px;padding:8px 10px;margin:0 0 4px;border-radius:10px;background:rgba(127,127,127,.15);color:inherit;text-decoration:none;max-width:240px}.tz-att-file b{word-break:break-all}.tz-att-file small{opacity:.75}.sp-send .sp-att{flex:0 0 auto;width:auto;padding:0 12px;font-size:20px}"; document.head.appendChild(st); }
+    var h = "";
+    if (m.img && /^data:image\//.test(m.img)) h += '<a class="tz-att-img" href="#" data-tzimg="1"><img src="' + esc(m.img) + '" alt=""></a>';
+    if (m.file && m.file.d && /^data:/.test(m.file.d)) { var kb = Math.max(1, Math.round((m.file.s || 0) / 1024)); h += '<a class="tz-att-file" href="' + esc(m.file.d) + '" download="' + esc(m.file.n || "file") + '">📄 <b>' + esc(m.file.n || "file") + '</b><small>' + kb + ' KB · ' + esc(tr("Download")) + '</small></a>'; }
+    return h;
+  }
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("[data-tzimg]"); if (!a) return; ev.preventDefault();
+    var src = a.querySelector("img").src, ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out";
+    ov.innerHTML = '<img src="' + src + '" style="max-width:100%;max-height:100%;border-radius:8px" alt=""><a href="' + src + '" download="Tanza-picture.jpg" style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;text-decoration:none;font:600 14px system-ui">⬇ Save</a>';
+    ov.addEventListener("click", function (e) { if (!e.target.closest("a")) ov.remove(); });
+    document.body.appendChild(ov);
+  });
+  var SCA = TzSupCall({ fs: db, me: "dev", name: function () { return SELLER.name || "Tanza"; },
+    beep: function () { ding(); }, toast: function (t) { var d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 16px;border-radius:999px;z-index:2147483002;font:14px system-ui"; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3000); },
+    notify: function (t, b) { alertMe("📞 " + t, b); },
+    onLog: function (T, t) { db.collection("tenants/" + T + "/support").add({ at: FV.serverTimestamp(), t: Date.now(), from: "dev", text: "📞 " + t }).catch(function () {}); } });
+  async function sendAtt(id, f){
+    try { var att = await tzAttach(f), cap = ($("rep") || {}).value || ""; if (cap.trim()) $("rep").value = "";
+      att.at = FV.serverTimestamp(); att.t = Date.now(); att.from = "dev"; att.text = cap.trim() || (att.img ? "📷 Picture" : "📄 " + att.file.n);
+      await db.collection("tenants/" + id + "/support").add(att);
+      await db.doc("tenants/" + id).set({sup:{at:FV.serverTimestamp(), last:"You: " + att.text.slice(0, 120), unread:false}}, {merge:true}); }
+    catch(e){ alert("Not sent: " + (e.message || e)); }
+  }
   /* ---------- messages ---------- */
-  var OPEN = null, convUnsub = null;
+  var OPEN = null, convUnsub = null, MUTE = {};
+  try { MUTE = JSON.parse(localStorage.getItem("tz-mute") || "{}"); } catch(e){ MUTE = {}; }
+  function muteTog(id){ if (MUTE[id]) delete MUTE[id]; else MUTE[id] = 1; try { localStorage.setItem("tz-mute", JSON.stringify(MUTE)); } catch(e){} openConv(id); }
   function drawConvs(){
     var list = SHOPS.filter(function(r){ return r.sup; }).sort(function(a, b){ return ms(b.sup.at) - ms(a.sup.at); });
-    $("conv-l").innerHTML = list.length ? list.map(function(r){ return '<button class="conv-i' + (OPEN === r.id ? " on" : "") + '" data-conv="' + r.id + '"><b>' + esc(r.name || pretty(r.id)) + (r.sup.unread ? '<span class="dot">new</span>' : "") + (r.sup.pay ? ' <span class="pill warn">pay</span>' : "") + '</b><small>' + esc(r.sup.last || "") + '</small><small>' + (r.sup.at ? when(ms(r.sup.at)) : "") + '</small></button>'; }).join("") : '<p class="muted" style="padding:10px">No messages yet. When a business writes from "Help and payments", it shows here.</p>';
+    $("conv-l").innerHTML = list.length ? list.map(function(r){ return '<button class="conv-i' + (OPEN === r.id ? " on" : "") + '" data-conv="' + r.id + '"><b>' + esc(r.name || pretty(r.id)) + (MUTE[r.id] ? " 🔕" : "") + (r.sup.unread ? '<span class="dot">new</span>' : "") + (r.sup.pay ? ' <span class="pill warn">pay</span>' : "") + '</b><small>' + esc(r.sup.last || "") + '</small><small>' + (r.sup.at ? when(ms(r.sup.at)) : "") + '</small></button>'; }).join("") : '<p class="muted" style="padding:10px">No messages yet. When a business writes from "Help and payments", it shows here.</p>';
   }
   function openConv(id){
     OPEN = id; go("msgs"); $("conv").classList.add("open"); drawConvs();
     var r = rowOf(id) || {id:id};
-    $("conv-r").innerHTML = '<div class="conv-h"><button class="sm sec back" data-act="back">‹</button><b>' + esc(r.name || pretty(id)) + '</b>' + (r.phone ? '<a class="btnl" href="tel:' + esc(r.phone) + '">Call</a><a class="btnl" href="https://wa.me/' + waNum(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" href="sms:' + esc(r.phone) + '">SMS</a>' : "") + '</div><div class="msgs" id="msgs"></div><div class="send"><textarea id="rep" rows="2" placeholder="Reply…"></textarea><button data-act="reply" data-id="' + id + '">Send</button></div>';
+    $("conv-r").innerHTML = '<div class="conv-h"><button class="sm sec back" data-act="back">‹</button><b>' + esc(r.name || pretty(id)) + '</b><button class="sm sec" data-mute="' + id + '" title="Turn sound and alerts for this business on or off">' + (MUTE[id] ? "🔔 Unmute" : "🔕 Mute") + '</button><button class="sm" data-acall="' + id + '" title="Voice call inside the app">📞 Call</button><button class="sm" data-vcall="' + id + '" title="Video call inside the app">🎥 Video</button>' + (r.phone ? '<a class="btnl" href="tel:' + esc(r.phone) + '">Phone</a><a class="btnl" href="https://wa.me/' + waNum(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" href="sms:' + esc(r.phone) + '">SMS</a>' : "") + '</div><div class="msgs" id="msgs"></div><div class="ar" id="ar"></div><div class="send"><button class="sec att" data-att="1" title="Send a picture or file">📎</button><input type="file" id="att-f" hidden><textarea id="rep" rows="2" placeholder="Reply…"></textarea><button data-act="reply" data-id="' + id + '">Send</button></div>';
     if (convUnsub) convUnsub();
     convUnsub = db.collection("tenants/" + id + "/support").orderBy("at").limitToLast(100).onSnapshot(function(s){
       var box = $("msgs"); if (!box || OPEN !== id) return;
       box.innerHTML = s.docs.map(function(d){ var m = d.data(), mine = m.from === "dev";
-        return '<div class="m' + (mine ? " me" : "") + (m.kind === "pay" ? " pay" : "") + '">' + (m.kind === "pay" ? "💳 " : "") + esc(m.text || "").replace(/\n/g, "<br>") + (m.kind === "pay" ? '<br><small>' + (m.status === "ok" ? "Approved" : m.status === "no" ? "Not received" : "Waiting: see Payments") + '</small>' : "") + '<small>' + when(ms(m.at) || m.t) + (m.who ? " · " + esc(m.who) : "") + '</small></div>'; }).join("") || '<p class="muted" style="margin:auto">No messages yet. Write first.</p>';
+        return '<div class="m' + (mine ? " me" : "") + (m.kind === "pay" ? " pay" : "") + '">' + tzAttHTML(m, esc, function(x){ return x; }) + (m.kind === "pay" ? "💳 " : "") + ((m.img || m.file) && /^(📷|📄) /.test(m.text || "") ? "" : esc(m.text || "").replace(/\n/g, "<br>")) + (m.kind === "pay" ? '<br><small>' + (m.status === "ok" ? "Approved" : m.status === "no" ? "Not received" : "Waiting: see Payments") + '</small>' : "") + '<small>' + when(ms(m.at) || m.t) + (m.who ? " · " + esc(m.who) : "") + '</small></div>'; }).join("") || '<p class="muted" style="margin:auto">No messages yet. Write first.</p>';
       box.scrollTop = box.scrollHeight;
+      var lastShop = null; s.docs.forEach(function(d){ var m = d.data(); if (m.from === "shop") lastShop = m; else if (m.from === "dev") lastShop = lastShop && (ms(m.at) || m.t) < (ms(lastShop.at) || lastShop.t) ? lastShop : null; });
+      arPaint(lastShop ? lastShop.text || "" : "", lastShop && lastShop.kind);
     }, function(){});
     if (r.sup && r.sup.unread){ db.doc("tenants/" + id).set({sup:{unread:false}}, {merge:true}).catch(function(){}); r.sup.unread = false; badges(); drawConvs(); }
   }
@@ -600,6 +888,11 @@
     catch(e){ $("rep").value = t; alert("Not sent: " + (e.message || e)); }
   }
   $("conv-r").addEventListener("keydown", function(ev){ if (ev.key === "Enter" && !ev.shiftKey && ev.target.id === "rep"){ ev.preventDefault(); var b = document.querySelector('[data-act="reply"]'); if (b) b.click(); } });
+  $("conv-r").addEventListener("change", function(ev){ if (ev.target.id !== "att-f" || !OPEN) return; var f = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (f) sendAtt(OPEN, f); });
+  $("conv-r").addEventListener("click", function(ev){ var ca = ev.target.closest("[data-acall],[data-vcall]"); if (ca){ var cid = ca.dataset.acall || ca.dataset.vcall, rr = rowOf(cid) || {}; SCA.call(cid, !!ca.dataset.vcall, (rr.name || pretty(cid)) + (rr.owner ? " · " + rr.owner : ""), ""); return; }
+    if (ev.target.closest("[data-att]")){ $("att-f").click(); return; }
+    var mb = ev.target.closest("[data-mute]"); if (mb){ muteTog(mb.dataset.mute); return; } var b = ev.target.closest("[data-ar]"); if (!b) return; var box = $("ar"), it = box && box._list && box._list[+b.dataset.ar]; if (it){ var r = $("rep"); r.value = it.t; r.focus(); } });
+  $("ar-tog").checked = AR.on; $("ar-tog").addEventListener("change", function(){ arToggle(this.checked); });
   $("conv-l").addEventListener("click", function(ev){ var b = ev.target.closest("[data-conv]"); if (b) openConv(b.dataset.conv); });
 
   /* ---------- codes ---------- */
@@ -649,7 +942,7 @@
     try { var p = await db.doc("config/private").get(); $("c-priv").value = p.exists ? (p.data().notes || "") : ""; } catch(e){}
     SHOPS.forEach(function(r){ r.st = statusOf(r); });
   }
-  function paintPic(){ $("p-img").src = PIC || "icon-192.png"; $("me-pic").hidden = !PIC; if (PIC) $("me-pic").src = PIC; $("hello").textContent = $("c-name").value ? "Hello, " + $("c-name").value : "Subscriptions, payments and messages"; }
+  function paintPic(){ $("p-img").src = PIC || "icon-192.png"; var nm = $("c-name").value.trim() || "Tanza"; $("me-chip").hidden = false; $("me-pic").hidden = !PIC; $("me-in").hidden = !!PIC; $("me-in").textContent = nm.charAt(0).toUpperCase(); $("me-nm").textContent = nm; if (PIC) $("me-pic").src = PIC; $("hello").textContent = $("c-name").value ? "Hello, " + $("c-name").value : "Subscriptions, payments and messages"; }
   function priceEg(){ var p1 = +$("c-p1").value || 0, px = $("c-px").value === "" ? p1 : +$("c-px").value || 0, cur = $("c-cur").value || "TSh";
     $("c-eg").textContent = p1 ? "Example: 1 shop for 1 month = " + money(p1, cur) + ". 3 shops for 1 month = " + money(p1 + 2 * px, cur) + ". 1 shop for 1 year = " + money(p1 * 12 * (1 - (+$("c-d12").value || 0) / 100), cur) + "." : "Set a price so customers see how much to pay."; }
   ["c-p1", "c-px", "c-d12", "c-cur"].forEach(function(id){ $(id).addEventListener("input", priceEg); });

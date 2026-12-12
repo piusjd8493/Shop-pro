@@ -530,6 +530,210 @@
   };
 
   /* ---------- talk to Tanza (the developer) and pay for the subscription ---------- */
+  /* ---------- voice and video calls between a business and Tanza (support), inside the app ---------- */
+  function TzSupCall(o) {
+    var tr = o.tr || function (s) { return s; }, C = null, seen = {};
+    var ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }];
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function ref(T, id) { return o.fs.doc("tenants/" + T + "/scall/" + id); }
+    function say(t) { if (o.toast) o.toast(t); else alert(t); }
+    function css() {
+      if (document.getElementById("tzc-css")) return;
+      var s = document.createElement("style"); s.id = "tzc-css";
+      s.textContent = ".tzc-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(8,18,40,.86);display:flex;align-items:center;justify-content:center;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}" +
+        ".tzc{position:relative;width:min(92vw,380px);padding:28px 18px 22px;border-radius:24px;background:linear-gradient(160deg,#173a8a,#0d1f4d);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)}" +
+        ".tzc.v{width:min(96vw,720px);height:min(86vh,560px);padding:0;overflow:hidden;background:#000}.tzc-rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}.tzc-lv{position:absolute;right:12px;top:12px;width:28%;max-width:170px;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:#222;z-index:2}" +
+        ".tzc-top{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px}.tzc.v .tzc-top{position:absolute;left:12px;top:12px;align-items:flex-start;text-shadow:0 1px 3px #000}.tzc.v .tzc-top img,.tzc.v .tzc-av{display:none}" +
+        ".tzc-top img,.tzc-av{width:92px;height:92px;border-radius:50%;object-fit:cover;background:#2f6bff;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;margin-bottom:6px;animation:tzcp 1.6s infinite}.tzc-top b{font-size:20px}.tzc-st{opacity:.85}" +
+        "@keyframes tzcp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}" +
+        ".tzc-btns{position:relative;z-index:2;display:flex;justify-content:center;gap:14px;margin-top:22px;flex-wrap:wrap}.tzc.v .tzc-btns{position:absolute;left:0;right:0;bottom:16px}" +
+        ".tzc-b{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#fff;font:inherit;font-size:12px;cursor:pointer}.tzc-b i{font-style:normal;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,.18)}" +
+        ".tzc-b.yes i{background:#1f9d55}.tzc-b.no i,.tzc-b.hang i{background:#d64545}.tzc-b.on i{background:#fff;color:#000}";
+      document.head.appendChild(s);
+    }
+    function btn(k, i, l, on) { return '<button type="button" class="tzc-b ' + k + (on ? " on" : "") + '" data-tzc="' + k + '"><i>' + i + '</i><span>' + esc(l) + '</span></button>'; }
+    function clock() { if (!C || !C.start) return "0:00"; var s = Math.floor((Date.now() - C.start) / 1000); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+    setInterval(function () { var e = document.querySelector(".tzc-t"); if (e) e.textContent = clock(); }, 1000);
+    function ui() {
+      css(); var ov = document.querySelector(".tzc-ov");
+      if (!C) { if (ov) ov.remove(); return; }
+      if (!ov) { ov = document.createElement("div"); ov.className = "tzc-ov"; document.body.appendChild(ov); ov.addEventListener("click", onClick); }
+      var st = C.state === "incoming" ? tr(C.video ? "is video calling you…" : "is calling you…") : C.state === "calling" ? tr("Calling…") : C.state === "connecting" ? tr("Connecting…") : C.state === "live" ? '<span class="tzc-t">' + clock() + '</span>' : esc(C.msg || tr("Call ended"));
+      var vid = C.video && C.state !== "incoming" && C.state !== "over", hasCam = C.stream && C.stream.getVideoTracks().length;
+      ov.innerHTML = '<div class="tzc' + (vid ? " v" : "") + '" role="dialog" aria-modal="true">' + (vid ? '<video class="tzc-rv" autoplay playsinline></video><video class="tzc-lv" autoplay playsinline muted></video>' : "") +
+        '<div class="tzc-top">' + (C.photo ? '<img src="' + esc(C.photo) + '" alt="">' : '<span class="tzc-av">' + esc((C.other || "?").charAt(0).toUpperCase()) + '</span>') + '<b>' + esc(C.other || "") + '</b><span class="tzc-st">' + st + '</span></div>' +
+        '<div class="tzc-btns">' + (C.state === "incoming" ? btn("no", "📵", tr("Decline")) + btn("yes", C.video ? "🎥" : "📞", tr("Answer")) :
+          C.state === "over" ? btn("close", "✕", tr("Close")) :
+          btn("mute", C.muted ? "🔇" : "🎙️", tr(C.muted ? "Unmute" : "Mute"), C.muted) + (hasCam ? btn("cam", "📷", tr(C.camOff ? "Camera on" : "Camera off"), C.camOff) : "") + btn("hang", "📵", tr("End call"))) + '</div></div>';
+      paint();
+    }
+    function paint() {
+      if (!C) return; var rv = document.querySelector(".tzc-rv"), lv = document.querySelector(".tzc-lv");
+      if (lv && C.stream && lv.srcObject !== C.stream) lv.srcObject = C.stream;
+      if (rv && C.remote && rv.srcObject !== C.remote) { rv.srcObject = C.remote; rv.play().catch(function () {}); }
+    }
+    function ring(on) { if (!C) return; clearInterval(C.ringT); C.ringT = null; if (on) { var n = 0; C.ringT = setInterval(function () { try { if (o.beep) o.beep(n % 2 === 0); } catch (e) {} n++; }, 1000); } }
+    async function media(video) {
+      var a = { echoCancellation: true, noiseSuppression: true };
+      if (video) { try { return await navigator.mediaDevices.getUserMedia({ audio: a, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } }); } catch (e) { say(tr("The camera could not start. Using voice only.")); } }
+      try { return await navigator.mediaDevices.getUserMedia({ audio: a, video: false }); } catch (e) { say(tr("Allow the microphone to make calls.")); return null; }
+    }
+    function peer() {
+      var pc = new RTCPeerConnection({ iceServers: ICE });
+      pc.ontrack = function (ev) {
+        if (!C) return; C.remote = ev.streams[0];
+        if (!C.video) { var a = document.getElementById("tzc-audio"); if (!a) { a = document.createElement("audio"); a.id = "tzc-audio"; a.autoplay = true; a.setAttribute("playsinline", ""); document.body.appendChild(a); } a.srcObject = C.remote; a.play().catch(function () {}); }
+        paint();
+      };
+      pc.onconnectionstatechange = function () {
+        if (!C || C.pc !== pc) return;
+        if (pc.connectionState === "connected" && C.state !== "live") { C.state = "live"; C.start = Date.now(); clearTimeout(C.failT); ui(); }
+        else if (pc.connectionState === "failed") end(tr("Could not connect. The internet may be blocking calls. Try again or use a phone call."), 12000);
+      };
+      return pc;
+    }
+    function sendC(c, field, cand) { var x = {}; x[field + ".k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = cand; ref(c.T, c.id).update(x).catch(function () {}); }
+    function cands(field) {
+      var c = C; c.q = c.q || [];
+      c.pc.onicecandidate = function (ev) { if (!ev.candidate || C !== c) return; var j = ev.candidate.toJSON(); if (!c.ready) c.q.push(j); else sendC(c, field, j); };
+    }
+    function flush(c, field) { c.ready = true; (c.q || []).forEach(function (j) { sendC(c, field, j); }); c.q = []; }
+    function addC(c, d) {
+      var cs = d[c.mine ? "cb" : "ca"] || {};
+      if (c.pc && c.pc.remoteDescription) Object.keys(cs).forEach(function (k) { if (c.got[k]) return; c.got[k] = 1; c.pc.addIceCandidate(cs[k]).catch(function () {}); });
+    }
+    function failLater(c) { c.failT = setTimeout(function () { if (C === c && c.state === "connecting") end(tr("Could not connect. The internet may be blocking calls. Try again or use a phone call."), 12000); }, 25000); }
+    function watch() {
+      var c = C;
+      c.unsub = ref(c.T, c.id).onSnapshot(function (s) {
+        if (C !== c) return; var d = s.data(); if (!d) return; c.last = d;
+        if (c.mine && d.answer && !c.answered) { c.answered = true; c.state = "connecting"; ring(false); clearTimeout(c.noAns); ui(); c.pc.setRemoteDescription(d.answer).then(function () { addC(c, c.last); }).catch(function () {}); failLater(c); }
+        addC(c, d);
+        if (d.status === "declined") end(tr("Busy. They declined the call."));
+        else if (d.status === "ended") end(tr("Call ended"));
+        else if (d.status === "missed" && !c.mine) end(tr("Missed call"));
+      }, function () {});
+    }
+    async function call(T, video, otherName, photo) {
+      if (C || !T) return;
+      if (!window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say(tr("This device cannot make calls inside the app. Use a phone call.")); return; }
+      var stream = await media(video); if (!stream) return;
+      var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), vid = stream.getVideoTracks().length > 0;
+      C = { T: T, id: id, mine: true, state: "calling", stream: stream, got: {}, video: vid, other: otherName || "", photo: photo || "" }; var c = C;
+      c.pc = peer(); stream.getTracks().forEach(function (t) { c.pc.addTrack(t, stream); }); cands("ca"); ui(); ring(true);
+      try {
+        var off = await c.pc.createOffer(); await c.pc.setLocalDescription(off);
+        await ref(T, id).set({ id: id, from: o.me, fn: o.name(), status: "ringing", t: Date.now(), video: vid, offer: { type: off.type, sdp: off.sdp }, ca: {}, cb: {} });
+        if (C !== c) return; flush(c, "ca"); watch();
+        o.fs.doc("tenants/" + T).set({ ring: { id: id, t: Date.now(), from: o.me, video: vid, fn: o.name() } }, { merge: true }).catch(function () {});
+      } catch (e) { end(tr("Could not start the call. Check the internet and try again."), 8000); return; }
+      c.noAns = setTimeout(function () { if (C === c && c.state === "calling") { ref(T, id).update({ status: "missed" }).catch(function () {}); if (o.onLog) o.onLog(T, tr("Missed call")); end(tr("No answer")); } }, 40000);
+    }
+    async function incoming(T, id, otherName, photo) {
+      if (!T || !id || seen[id]) return; seen[id] = 1;
+      var s; try { s = await ref(T, id).get(); } catch (e) { return; }
+      var d = s.exists ? s.data() : null; if (!d || d.status !== "ringing" || d.from === o.me || Date.now() - (d.t || 0) > 45000) return;
+      if (C) { ref(T, id).update({ status: "declined" }).catch(function () {}); return; }
+      C = { T: T, id: id, mine: false, state: "incoming", offer: d.offer, got: {}, video: !!d.video, other: otherName || d.fn || "", photo: photo || "" }; var c = C;
+      ui(); ring(true);
+      if (o.notify) o.notify(c.other || "Tanza", tr(c.video ? "is video calling you…" : "is calling you…"));
+      c.unsub = ref(T, id).onSnapshot(function (x) { var y = x.data(); if (C === c && c.state === "incoming" && y && y.status !== "ringing") end(tr("Missed call")); }, function () {});
+      c.noAns = setTimeout(function () { if (C === c && c.state === "incoming") end(tr("Missed call")); }, 45000);
+    }
+    async function accept() {
+      var c = C; if (!c || c.state !== "incoming") return;
+      ring(false); clearTimeout(c.noAns); if (c.unsub) { c.unsub(); c.unsub = null; }
+      var stream = await media(c.video); if (!stream) { decline(); return; }
+      if (C !== c) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      c.stream = stream; c.pc = peer(); c.state = "connecting"; ui();
+      stream.getTracks().forEach(function (t) { c.pc.addTrack(t, stream); }); cands("cb");
+      try {
+        await c.pc.setRemoteDescription(c.offer); var ans = await c.pc.createAnswer(); await c.pc.setLocalDescription(ans);
+        await ref(c.T, c.id).update({ answer: { type: ans.type, sdp: ans.sdp }, status: "accepted" });
+      } catch (e) { end(tr("Could not connect. The internet may be blocking calls. Try again or use a phone call."), 12000); return; }
+      flush(c, "cb"); watch(); failLater(c);
+    }
+    function decline() { if (!C) return; ref(C.T, C.id).update({ status: "declined" }).catch(function () {}); end("", 0, true); }
+    function end(msg, keep, quiet) {
+      var c = C; if (!c || c.state === "over") return;
+      ring(false); clearTimeout(c.noAns); clearTimeout(c.failT);
+      try { if (c.unsub) c.unsub(); } catch (e) {}
+      try { if (c.pc) c.pc.close(); } catch (e) {}
+      if (c.stream) c.stream.getTracks().forEach(function (t) { t.stop(); });
+      var a = document.getElementById("tzc-audio"); if (a) { a.srcObject = null; a.remove(); }
+      if (c.state === "live" || c.state === "connecting" || c.state === "calling") ref(c.T, c.id).update({ status: "ended" }).catch(function () {});
+      var dur = c.start ? clock() : "";
+      if (c.mine && c.start && o.onLog) o.onLog(c.T, (c.video ? tr("Video call") : tr("Call")) + " · " + dur);
+      if (quiet) { C = null; ui(); return; }
+      c.state = "over"; c.msg = (msg || tr("Call ended")) + (dur ? " · " + dur : ""); c.pc = null; c.stream = null; c.unsub = null; ui();
+      setTimeout(function () { if (C === c) { C = null; ui(); } }, keep || 4000);
+    }
+    function onClick(ev) {
+      var b = ev.target.closest("[data-tzc]"); if (!b || !C) return; var k = b.getAttribute("data-tzc");
+      if (k === "yes") accept(); else if (k === "no") decline(); else if (k === "hang") end(tr("Call ended"));
+      else if (k === "close") { C = null; ui(); }
+      else if (k === "mute" && C.stream) { C.muted = !C.muted; C.stream.getAudioTracks().forEach(function (t) { t.enabled = !C.muted; }); ui(); }
+      else if (k === "cam" && C.stream) { C.camOff = !C.camOff; C.stream.getVideoTracks().forEach(function (t) { t.enabled = !C.camOff; }); ui(); }
+    }
+    return { call: call, incoming: incoming, busy: function () { return !!C; } };
+  }
+  /* pictures and files in support messages: a picture is made small, a file must be under 700 KB (one message holds up to 1 MB) */
+  function tzAttach(file, tr) {
+    tr = tr || function (s) { return s; };
+    return new Promise(function (res, rej) {
+      if (!file) return rej(new Error(tr("No file")));
+      var rd = new FileReader();
+      rd.onerror = function () { rej(new Error(tr("Could not read the file."))); };
+      if (/^image\/(png|jpe?g|webp|gif|bmp)$/i.test(file.type)) {
+        rd.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var mx = 1280, w = im.width, h = im.height, k = Math.min(1, mx / Math.max(w, h)), cv = document.createElement("canvas");
+            cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+            var q = 0.78, url = cv.toDataURL("image/jpeg", q);
+            while (url.length > 650000 && q > 0.3) { q -= 0.12; url = cv.toDataURL("image/jpeg", q); }
+            if (url.length > 900000) return rej(new Error(tr("This picture is too big.")));
+            res({ img: url });
+          };
+          im.onerror = function () { rej(new Error(tr("Could not read the file."))); };
+          im.src = rd.result;
+        };
+      } else {
+        if (file.size > 700000) return rej(new Error(tr("The file is too big. Send files smaller than 700 KB, or send it by WhatsApp or email.")));
+        rd.onload = function () { res({ file: { n: String(file.name || "file").slice(0, 120), t: file.type || "application/octet-stream", s: file.size, d: rd.result } }); };
+      }
+      rd.readAsDataURL(file);
+    });
+  }
+  function tzAttHTML(m, esc, tr) {
+    if (!document.getElementById("tza-css")) { var st = document.createElement("style"); st.id = "tza-css"; st.textContent = ".tz-att-img{display:block;margin:0 0 4px}.tz-att-img img{display:block;max-width:220px;max-height:260px;border-radius:10px;object-fit:cover}.tz-att-file{display:flex;flex-direction:column;gap:2px;padding:8px 10px;margin:0 0 4px;border-radius:10px;background:rgba(127,127,127,.15);color:inherit;text-decoration:none;max-width:240px}.tz-att-file b{word-break:break-all}.tz-att-file small{opacity:.75}.sp-send .sp-att{flex:0 0 auto;width:auto;padding:0 12px;font-size:20px}"; document.head.appendChild(st); }
+    var h = "";
+    if (m.img && /^data:image\//.test(m.img)) h += '<a class="tz-att-img" href="#" data-tzimg="1"><img src="' + esc(m.img) + '" alt=""></a>';
+    if (m.file && m.file.d && /^data:/.test(m.file.d)) { var kb = Math.max(1, Math.round((m.file.s || 0) / 1024)); h += '<a class="tz-att-file" href="' + esc(m.file.d) + '" download="' + esc(m.file.n || "file") + '">📄 <b>' + esc(m.file.n || "file") + '</b><small>' + kb + ' KB · ' + esc(tr("Download")) + '</small></a>'; }
+    return h;
+  }
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("[data-tzimg]"); if (!a) return; ev.preventDefault();
+    var src = a.querySelector("img").src, ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out";
+    ov.innerHTML = '<img src="' + src + '" style="max-width:100%;max-height:100%;border-radius:8px" alt=""><a href="' + src + '" download="Tanza-picture.jpg" style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;text-decoration:none;font:600 14px system-ui">⬇ Save</a>';
+    ov.addEventListener("click", function (e) { if (!e.target.closest("a")) ov.remove(); });
+    document.body.appendChild(ov);
+  });
+  var SC = TzSupCall({ fs: fs, me: "shop", tr: tr,
+    name: function () { return SUP.shopName || lsGet("sp-myname") || tr("Business"); },
+    beep: function () { try { if (window.__spBeep) window.__spBeep(); } catch (e) {} },
+    toast: function (t) { phoneToast(t); },
+    notify: function (t, b) { try { window.__spNotify(t, b, true); } catch (e) {} },
+    onLog: function (T0, t) { supSend({ text: "📞 " + t }).catch(function () {}); } });
+  var callUnsub = null;
+  function callListen() {
+    if (callUnsub || !T) return;
+    try { callUnsub = fs.collection("tenants/" + T + "/scall").orderBy("t").limitToLast(3).onSnapshot(function (s) {
+      s.docChanges().forEach(function (ch) { var d = ch.doc.data() || {}; if (ch.type !== "removed" && d.from === "dev" && d.status === "ringing" && Date.now() - (d.t || 0) < 45000) { var sl = (lic && lic.seller) || {}; SC.incoming(T, ch.doc.id, sl.name || "Tanza", sl.photo || ""); } });
+    }, function () {}); } catch (e) {}
+  }
+  window.__spCallTanza = function (video) { if (!T) return; var sl = (lic && lic.seller) || {}; SC.call(T, !!video, sl.name || "Tanza", sl.photo || ""); };
   var SUP = { list: [], unsub: null, seen: +(lsGet("sp-sup-seen") || 0), panel: null, nShops: +(lsGet("sp-nshops") || 1) || 1 };
   function supAt(m) { return m.at && m.at.toMillis ? m.at.toMillis() : (m.t || Date.now()); }
   function money(n, cur) { return (cur || "TSh") + " " + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
@@ -548,9 +752,8 @@
         SUP.list = s.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; });
         var fresh = SUP.list.filter(function (m) { return m.from === "dev" && supAt(m) > SUP.seen; });
         if (fresh.length && !first) {
-          var m = fresh[fresh.length - 1];
-          window.__spNotify("Tanza", m.text || tr("New message from Tanza"), true);
-          try { if (window.__spBeep) window.__spBeep(); } catch (e) {}
+          var m = fresh[fresh.length - 1], muted = lsGet("sp-sup-mute") === "1";
+          if (!muted) { window.__spNotify("Tanza", m.text || tr("New message from Tanza"), true); try { if (window.__spBeep) window.__spBeep(); } catch (e) {} }
           if (m.kind === "ok") licCheck();
           if (!SUP.panel) phoneToast("Tanza: " + (m.text || ""));
         }
@@ -591,9 +794,10 @@
     var mode = tab || "chat", plan = 1, again = false;
     ov.innerHTML = '<div class="sp-card sp-sup"><div class="sp-sup-h">' + LOGO + '<div><h1>' + tr("Tanza help and payments") + '</h1><div class="sp-sup-st">' + statusLine(lic) + '</div></div></div>' +
       (sl.name || sl.photo ? '<div class="sp-sup-who">' + (sl.photo ? '<img src="' + esc(sl.photo) + '" alt="">' : "") + '<div><b>' + esc(sl.name || "Tanza") + '</b>' + (sl.place || sl.email ? '<small>' + esc([sl.place, sl.email].filter(Boolean).join(" · ")) + '</small>' : "") + (sl.note ? '<small>' + esc(sl.note) + '</small>' : "") + '</div></div>' : "") +
-      (phone ? '<div class="sp-sup-c"><a class="sp-sup-b" href="tel:' + esc(phone) + '">📞 ' + tr("Call") + '</a><a class="sp-sup-b" href="https://wa.me/' + esc(digits) + '" target="_blank" rel="noopener">💬 WhatsApp</a><a class="sp-sup-b" href="sms:' + esc(phone) + '">✉️ SMS</a></div>' : "") +
+      '<div class="sp-sup-c"><button class="sp-sup-b" data-s="acall">📞 ' + tr("Call in the app") + '</button><button class="sp-sup-b" data-s="vcall">🎥 ' + tr("Video call") + '</button></div>' +
+      (phone ? '<div class="sp-sup-c"><a class="sp-sup-b" href="tel:' + esc(phone) + '">☎️ ' + tr("Phone call") + '</a><a class="sp-sup-b" href="https://wa.me/' + esc(digits) + '" target="_blank" rel="noopener">💬 WhatsApp</a><a class="sp-sup-b" href="sms:' + esc(phone) + '">✉️ SMS</a></div>' : "") +
       '<div class="sp-tabs"><button data-s="chat" class="' + (mode === "chat" ? "on" : "") + '">' + tr("Messages") + '</button><button data-s="pay" class="' + (mode === "pay" ? "on" : "") + '">' + tr("Pay") + '</button></div>' +
-      '<div id="sp-sup-body"></div><button class="sp-btn sp-sec" data-s="close">' + tr("Close") + '</button></div>';
+      '<div id="sp-sup-body"></div><button class="sp-btn sp-sec sp-mute" data-s="mute">' + (lsGet("sp-sup-mute") === "1" ? "🔔 " + tr("Turn notifications on") : "🔕 " + tr("Mute notifications")) + '</button><button class="sp-btn sp-sec" data-s="close">' + tr("Close") + '</button></div>';
     document.body.appendChild(ov);
     var body = ov.querySelector("#sp-sup-body");
     function paint() {
@@ -601,10 +805,10 @@
       if (mode === "chat") {
         var keep = body.querySelector("#sp-sup-in"), val = keep ? keep.value : "";
         body.innerHTML = '<div class="sp-msgs" id="sp-msgs">' + (SUP.list.length ? SUP.list.map(function (m) {
-          var mine = m.from !== "dev", tx = m.kind === "pay" ? "💳 " + (m.text || "") + '<br><small>' + (m.status === "ok" ? "✅ " + tr("Approved") : m.status === "no" ? "❌ " + tr("Not accepted") : "⏳ " + tr("Waiting for Tanza to confirm")) + '</small>' : esc(m.text || "");
-          return '<div class="sp-m ' + (mine ? "me" : "dev") + '"><div>' + (m.kind === "pay" ? tx : tx.replace(/\n/g, "<br>")) + '</div><small>' + new Date(supAt(m)).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + '</small></div>';
+          var mine = m.from !== "dev", tx = m.kind === "pay" ? "💳 " + (m.text || "") + '<br><small>' + (m.status === "ok" ? "✅ " + tr("Approved") : m.status === "no" ? "❌ " + tr("Not accepted") : "⏳ " + tr("Waiting for Tanza to confirm")) + '</small>' : ((m.img || m.file) && /^(📷|📄) /.test(m.text || "") ? "" : esc(m.text || ""));
+          return '<div class="sp-m ' + (mine ? "me" : "dev") + '"><div>' + tzAttHTML(m, esc, tr) + (m.kind === "pay" ? tx : tx.replace(/\n/g, "<br>")) + '</div><small>' + new Date(supAt(m)).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + '</small></div>';
         }).join("") : '<p class="sp-empty">' + tr("Write to Tanza about your subscription or any problem. You get the answer here.") + '</p>') + '</div>' +
-          '<div class="sp-send"><textarea id="sp-sup-in" rows="2" placeholder="' + esc(tr("Type a message…")) + '"></textarea><button class="sp-btn sp-pri" data-s="send">' + tr("Send") + '</button></div>';
+          '<div class="sp-send"><button class="sp-btn sp-sec sp-att" data-s="attach" title="' + esc(tr("Send a picture or file")) + '">📎</button><input type="file" id="sp-file" hidden><textarea id="sp-sup-in" rows="2" placeholder="' + esc(tr("Type a message…")) + '"></textarea><button class="sp-btn sp-pri" data-s="send">' + tr("Send") + '</button></div>';
         var inp = body.querySelector("#sp-sup-in"); inp.value = val;
         var box = body.querySelector("#sp-msgs"); box.scrollTop = box.scrollHeight; supMarkSeen();
       } else {
@@ -641,6 +845,9 @@
       var pb = ev.target.closest("[data-plan]"); if (pb) { plan = +pb.getAttribute("data-plan"); paint(); return; }
       var b = ev.target.closest("[data-s]"); if (!b) return; var s = b.getAttribute("data-s");
       if (s === "close") { ov.remove(); SUP.panel = null; return; }
+      if (s === "acall" || s === "vcall") { window.__spCallTanza(s === "vcall"); return; }
+      if (s === "attach") { var fi = ov.querySelector("#sp-file"); if (fi) fi.click(); return; }
+      if (s === "mute") { var mu = lsGet("sp-sup-mute") === "1"; lsSet("sp-sup-mute", mu ? null : "1"); var mb = ov.querySelector(".sp-mute"); if (mb) mb.textContent = mu ? "🔕 " + tr("Mute notifications") : "🔔 " + tr("Turn notifications on"); return; }
       if (s === "chat" || s === "pay") { mode = s; again = false; paint(); return; }
       if (s === "again") { again = true; paint(); return; }
       if (s === "copyno") { var no = sl.payNo || phone; (navigator.clipboard ? navigator.clipboard.writeText(no) : Promise.reject()).then(function () { b.textContent = tr("Copied"); }, function () {}); return; }
@@ -666,6 +873,13 @@
         try { var until = await redeem(ov.querySelector("#sp-act2").value); ae.style.color = "#157a3d"; ae.textContent = tr("Activated until") + " " + fmtDay(until); await licStatus(); setTimeout(function () { location.reload(); }, 1400); }
         catch (e) { ae.style.color = ""; ae.textContent = e.message; b.disabled = false; }
       }
+    });
+    ov.addEventListener("change", async function (ev) {
+      if (ev.target.id !== "sp-file") return; var f = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (!f) return;
+      phoneToast(tr("Sending…"));
+      try { var att = await tzAttach(f, tr); var cap = (ov.querySelector("#sp-sup-in") || {}).value || ""; if (cap.trim()) ov.querySelector("#sp-sup-in").value = "";
+        att.text = cap.trim() || (att.img ? "📷 " + tr("Picture") : "📄 " + att.file.n); await supSend(att); }
+      catch (e) { phoneToast(e && e.message ? e.message : tr("Not sent. Check the internet and try again.")); }
     });
     ov.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.shiftKey && ev.target.id === "sp-sup-in") { ev.preventDefault(); var sb = ov.querySelector('[data-s="send"]'); if (sb) sb.click(); } });
   }
@@ -720,7 +934,7 @@
   function upTo(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(r, ms); })]); }
   var started = null;
   function start() {
-    if (!started) started = chooseShop().then(function () { return Promise.all([upTo(authReady, 5000), upTo(persistReady, 3000)]); }).then(function () { listenImages(); if (window.__spRender) window.__spRender(); try { var c0 = JSON.parse(lsGet("sp-lic") || "null"); if (c0 && c0.end && Date.now() >= c0.end && navigator.onLine === false) { lic = c0; subDialog(true); } } catch (e) {} licCheck(); setInterval(licCheck, 30 * 60000); supListen(); setTimeout(countShops, 8000); if (lsGet("sp-alerts-off") !== "1") alertsSetup(true); });
+    if (!started) started = chooseShop().then(function () { return Promise.all([upTo(authReady, 5000), upTo(persistReady, 3000)]); }).then(function () { listenImages(); callListen(); if (window.__spRender) window.__spRender(); try { var c0 = JSON.parse(lsGet("sp-lic") || "null"); if (c0 && c0.end && Date.now() >= c0.end && navigator.onLine === false) { lic = c0; subDialog(true); } } catch (e) {} licCheck(); setInterval(licCheck, 30 * 60000); supListen(); setTimeout(countShops, 8000); if (lsGet("sp-alerts-off") !== "1") alertsSetup(true); });
     return started;
   }
 

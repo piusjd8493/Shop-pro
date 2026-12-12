@@ -52,6 +52,11 @@ service cloud.firestore {
         allow create: if signedIn() && (isAdmin() || request.resource.data.from == 'shop');
         allow update, delete: if isAdmin();
       }
+      // in-app voice and video calls between a shop and Tanza: they work even when the shop's time has ended
+      match /scall/{id} {
+        allow read, create, update: if signedIn();
+        allow delete: if isAdmin();
+      }
     }
 
     match /licenses/{shop} {
