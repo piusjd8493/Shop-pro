@@ -21,7 +21,7 @@
   function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function short(t) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > 90 ? t.slice(0, 90) + "…" : t; }
   var CSS = ".tzr-q{display:block;border-left:3px solid #F26A0F;background:rgba(20,48,127,.07);border-radius:8px;padding:4px 8px;margin:0 0 5px;font-size:12.5px;line-height:1.3;cursor:pointer;text-align:start;overflow:hidden;white-space:normal}.me .tzr-q,.me>.chat-b .tzr-q{background:rgba(255,255,255,.2)}.tzr-q b{display:block;font-size:12px;color:#F26A0F}.me .tzr-q b{color:#FFD2B0}.tzr-q span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}" +
-    ".tzr-bar{display:flex;align-items:center;gap:8px;border-left:4px solid #F26A0F;background:#F2F5FB;color:#14203a;border-radius:10px;padding:6px 4px 6px 10px;margin:6px 10px 0;font-size:13px;box-sizing:border-box;min-width:0}.tzm-send{flex-wrap:wrap}.tzm-send .tzr-bar{flex:1 0 100%;margin:0 0 4px}.tzr-bar div{flex:1;min-width:0}.tzr-bar b{display:block;color:#F26A0F;font-size:12.5px}.tzr-bar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tzr-bar button{border:0;background:none;font-size:18px;cursor:pointer;color:#4a5670;padding:4px 10px;flex:none}" +
+    ".tzr-bar{display:flex;align-items:center;gap:8px;border-left:4px solid #F26A0F;background:#F2F5FB;color:#14203a;border-radius:10px;padding:6px 4px 6px 10px;margin:6px 10px 0;font-size:13px;box-sizing:border-box;min-width:0}.tzm-send{flex-wrap:wrap}.tzm-send .tzr-bar{flex:1 0 100%;margin:0 0 4px}.tzm-send .tzv-bar{flex:1 0 100%;margin:0 0 4px}.tzm-send .tzv-mic{padding:8px 11px;flex:none}.tzm-typing.rec{color:#B42318}.tzm-m .tzv{min-width:190px}.tzr-bar div{flex:1;min-width:0}.tzr-bar b{display:block;color:#F26A0F;font-size:12.5px}.tzr-bar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tzr-bar button{border:0;background:none;font-size:18px;cursor:pointer;color:#4a5670;padding:4px 10px;flex:none}" +
     "[data-rid]{touch-action:pan-y;position:relative;transition:transform .18s}[data-rid].tzr-drag{transition:none}[data-rid].tzr-drag:before{content:'↩';position:absolute;left:-30px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;background:#EEF2FB;color:#14307F;display:flex;align-items:center;justify-content:center;font-size:14px}" +
     ".tzr-btn{display:none;position:absolute;top:-8px;right:-8px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;color:#14307F;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer;font-size:14px;line-height:26px;padding:0;z-index:2}@media (hover:hover){[data-rid]:hover>.tzr-btn{display:block}}" +
     ".tzr-flash{animation:tzrf 1.4s}@keyframes tzrf{0%,60%{box-shadow:0 0 0 4px rgba(242,106,15,.55)}100%{box-shadow:0 0 0 0 transparent}}";
@@ -143,7 +143,7 @@
   /* =====================================================================
      Business side: used by the Tanza app of the owner and the workers
      ===================================================================== */
-  var SHOP = { pub: "", sid: "", unsub: [], orders: [], chats: [], onChange: null, seenAt: Date.now(), staffOk: {}, prev: {}, ty: {} };
+  var SHOP = { pub: "", sid: "", unsub: [], orders: [], chats: [], onChange: null, seenAt: Date.now(), staffOk: {}, prev: {}, ty: {}, rc: {} };
   /* "typing…": a time stamp on the chat, sent at most every 3 seconds while someone types */
   var tyAt = {};
   function sendTyping(pub, buyer, side, name) {
@@ -154,6 +154,11 @@
   function stopTyping(pub, buyer, side) {
     var k = pub + "|" + buyer + "|" + side; if (!tyAt[k]) return; tyAt[k] = 0;
     var o = {}; o[side === "b" ? "tyB" : "tyS"] = 0; fs.doc("market/" + pub + "/chats/" + buyer).set(o, { merge: true }).catch(function () {});
+  }
+  /* "recording a voice note…": same idea, a time stamp sent every 3 seconds while the microphone is on */
+  function sendRec(pub, buyer, side, name, on) {
+    var o = {}; o[side === "b" ? "rcB" : "rcS"] = on ? Date.now() : 0; if (side !== "b" && on) o.tySn = name || "";
+    fs.doc("market/" + pub + "/chats/" + buyer).set(o, { merge: true }).catch(function () {});
   }
   function ensureStaff(pub, sid, name) {
     var k = pub + "|" + uid(); if (!uid() || SHOP.staffOk[k]) return SHOP.staffOk[k] || Promise.resolve();
@@ -203,8 +208,9 @@
         if (!first.c) snap.docChanges().forEach(function (ch) { var c = ch.doc.data(), id = ch.doc.id, was = SHOP.prev[id] || {};
           if (ch.type !== "removed" && c.lastFrom === "b" && !ch.doc.metadata.hasPendingWrites && was.at !== c.at) notify(tf("Message from {0}", c.bname || tr("a buyer")), c.last || "");
           if ((c.tyB || 0) !== (was.tyB || 0)) { if (c.tyB) SHOP.ty[id] = Date.now() + 6000; else delete SHOP.ty[id]; }
-          if (was.at !== c.at && c.lastFrom === "b") delete SHOP.ty[id]; });
-        snap.docs.forEach(function (d) { var c = d.data(); SHOP.prev[d.id] = { at: c.at, tyB: c.tyB || 0 }; });
+          if ((c.rcB || 0) !== (was.rcB || 0)) { if (c.rcB) SHOP.rc[id] = Date.now() + 6000; else delete SHOP.rc[id]; }
+          if (was.at !== c.at && c.lastFrom === "b") { delete SHOP.ty[id]; delete SHOP.rc[id]; } });
+        snap.docs.forEach(function (d) { var c = d.data(); SHOP.prev[d.id] = { at: c.at, tyB: c.tyB || 0, rcB: c.rcB || 0 }; });
         first.c = false; if (SHOP.onChange) SHOP.onChange();
       }, function () {}));
     }).catch(function () {});
@@ -214,7 +220,7 @@
   function sendMsg(pub, buyer, from, who, text, extra) {
     var m = { from: from, who: who || "", text: String(text || "").slice(0, 2000), at: new Date().toISOString() };
     if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; });
-    var chat = { at: m.at, last: m.text.slice(0, 140), lastFrom: from };
+    var chat = { at: m.at, last: m.text.slice(0, 140) || (m.vn ? "🎤 " + tr("Voice note") : ""), lastFrom: from };
     if (from === "b") { chat.unreadShop = FV.increment(1); } else { chat.unreadBuyer = FV.increment(1); }
     if (extra && extra.bname) { chat.bname = extra.bname; chat.bphone = extra.bphone || ""; }
     var mid = rid();
@@ -229,6 +235,7 @@
     newPub: newPub, prettyPub: prettyPub, publish: publish, unpublish: unpublish, listenShop: listenShop, stopShop: stopShop,
     orders: function () { return SHOP.orders; }, chats: function () { return SHOP.chats; },
     sendTyping: sendTyping, stopTyping: stopTyping, typing: function (buyer) { return (SHOP.ty[buyer] || 0) > Date.now(); },
+    sendRec: sendRec, recording: function (buyer) { return (SHOP.rc[buyer] || 0) > Date.now(); },
     updateOrder: updateOrder, sendMsg: sendMsg, listenMsgs: listenMsgs, readChat: readChat, img: img, fillImgs: fillImgs, money: money, waLink: waLink,
     mapEmbed: mapEmbed, dirLink: dirLink, myLoc: myLoc,
     statusText: statusText, link: function (pub) { return "https://piusjd8493.github.io/Tanza/?buy=" + cleanPub(pub); }
@@ -277,7 +284,7 @@
     ".tzm-meav{width:64px;height:64px;border-radius:50%;background:#F26A0F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;overflow:hidden;flex:none}.tzm-meav img{width:100%;height:100%;object-fit:cover}.tzm-mehead{align-items:center;gap:12px}" +
     ".tzm-sec summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.tzm-sec summary::-webkit-details-marker{display:none}.tzm-sec summary small{margin-left:auto;color:#6b7690}.tzm-sec summary::after{content:'›';font-size:20px;color:#6b7690;transition:transform .2s}.tzm-sec[open] summary::after{transform:rotate(90deg)}" +
     ".tzm-hit{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);color:inherit}.tzm-hit b{font-size:14px}.tzm-hit small{display:block;color:#5d6980}";
-  var B = { ty: {}, tyN: {}, el: null, view: "home", pub: "", shop: null, items: [], cat: "", q: "", cart: {}, listed: [], prof: null, orders: {}, ounsub: {}, chats: {}, cunsub: {}, msgs: null, munsub: null, chatPub: "", hist: [] };
+  var B = { ty: {}, tyN: {}, rc: {}, el: null, view: "home", pub: "", shop: null, items: [], cat: "", q: "", cart: {}, listed: [], prof: null, orders: {}, ounsub: {}, chats: {}, cunsub: {}, msgs: null, munsub: null, chatPub: "", hist: [] };
   function cartKey() { return "tzm-cart"; }
   function loadCart() { try { B.cart = JSON.parse(lsGet(cartKey()) || "{}") || {}; } catch (e) { B.cart = {}; } }
   function saveCart() { lsSet(cartKey(), JSON.stringify(B.cart)); }
@@ -627,7 +634,8 @@
     B.cunsub[pub] = fs.doc("market/" + pub + "/chats/" + uid()).onSnapshot(function (s) {
       var c = s.exists ? s.data() : null, old = B.chats[pub]; B.chats[pub] = c;
       if (c && (c.tyS || 0) !== ((old && old.tyS) || 0)) { if (c.tyS) { B.ty[pub] = Date.now() + 6000; B.tyN[pub] = c.tySn || ""; } else delete B.ty[pub]; paintTy(); }
-      if (c && old && c.at !== old.at && c.lastFrom === "s") { delete B.ty[pub]; paintTy(); }
+      if (c && (c.rcS || 0) !== ((old && old.rcS) || 0)) { if (c.rcS) { B.rc[pub] = Date.now() + 6000; B.tyN[pub] = c.tySn || B.tyN[pub] || ""; } else delete B.rc[pub]; paintTy(); }
+      if (c && old && c.at !== old.at && c.lastFrom === "s") { delete B.ty[pub]; delete B.rc[pub]; paintTy(); }
       if (!first && c && c.lastFrom === "s" && (!old || old.at !== c.at) && !(B.view === "chat" && B.chatPub === pub)) notify(c.shopName || tr("Message from the business"), c.last || "");
       first = false; if (B.view === "chats") render(); else updNav();
     }, function () {});
@@ -649,8 +657,9 @@
   }
   function paintTy() {
     var el = B.el && B.el.querySelector(".tzm-typing"); if (!el) return;
-    var on = (B.ty[B.chatPub] || 0) > Date.now(), d = (B.shop && B.shop.id === B.chatPub) ? B.shop : (shopCache[B.chatPub] || {});
-    el.textContent = on ? (B.tyN[B.chatPub] || d.name || tr("The business")) + " " + tr("is typing…") : ""; el.hidden = !on;
+    if (!B.rc) B.rc = {};
+    var rc = (B.rc[B.chatPub] || 0) > Date.now(), on = rc || (B.ty[B.chatPub] || 0) > Date.now(), d = (B.shop && B.shop.id === B.chatPub) ? B.shop : (shopCache[B.chatPub] || {});
+    el.textContent = on ? "" + (rc ? "🎤 " : "") + (B.tyN[B.chatPub] || d.name || tr("The business")) + " " + tr(rc ? "is recording a voice note…" : "is typing…") : ""; el.hidden = !on; el.classList.toggle("rec", rc);
   }
   setInterval(paintTy, 1500);
   function shopAv(pub, d) { return '<span class="tzm-av">' + (d.logo ? '<img data-mimg="' + pub + '/' + esc(d.logo) + '" alt="">' : bizEmoji(d)) + '</span>'; }
@@ -658,8 +667,8 @@
     var pub = B.chatPub, d = (B.shop && B.shop.id === pub) ? B.shop : (shopCache[pub] || {});
     var h = shell(d.name || tr("Chat"), d.phone ? d.phone : "", true, d.phone ? '<a class="tzm-ib" href="tel:' + esc(cleanPhone(d.phone)) + '" style="text-decoration:none">📞</a>' : "") + '<div class="tzm-body" style="padding-bottom:90px">';
     if (!B.prof || !B.prof.name || !B.prof.phone) h += '<div class="tzm-card"><b>' + tr("Your details") + '</b><p class="tzm-muted" style="margin:2px 0 0">' + tr("The business sees your name and phone so they can reach you.") + '</p><label class="tzm-lbl">' + tr("Your name") + '</label><input data-f="name" value="' + esc((B.prof || {}).name || "") + '"><label class="tzm-lbl">' + tr("Phone number") + '</label><input data-f="phone" inputmode="tel" value="' + esc((B.prof || {}).phone || "") + '"></div>';
-    h += '<div class="tzm-chat">' + (B.msgs == null ? '<p class="tzm-muted">' + tr("Loading…") + '</p>' : B.msgs.length ? B.msgs.map(function (m) { var me = m.from === "b"; return (me ? "" : '<div class="tzm-mr">' + shopAv(pub, d)) + '<div class="tzm-m' + (me ? " me" : "") + '"' + TzReply.attrs(m.id, me ? ((B.prof || {}).name || m.who || tr("You")) : (m.who || d.name || ""), m.text) + '>' + TzReply.btn(tr("Reply")) + TzReply.quote(m.rp) + esc(m.text) + '<small>' + (me ? "" : esc(m.who || d.name || "") + " · ") + when(m.at) + '</small></div>' + (me ? "" : '</div>'); }).join("") : '<p class="tzm-muted" style="text-align:center">' + tr("Ask about a product, the price or delivery. The owner and the workers answer here.") + '</p>') + '<div class="tzm-typing" hidden></div></div></div>';
-    h += '<form class="tzm-send" data-b="sendf">' + (B.rp && B.rp.pub === pub ? TzReply.bar(B.rp, tr("Cancel")) : "") + '<input data-msg placeholder="' + esc(tr("Type a message")) + '" autocomplete="off"><button class="tzm-btn pri" type="submit">' + tr("Send") + '</button></form>';
+    h += '<div class="tzm-chat">' + (B.msgs == null ? '<p class="tzm-muted">' + tr("Loading…") + '</p>' : B.msgs.length ? B.msgs.map(function (m) { var me = m.from === "b"; return (me ? "" : '<div class="tzm-mr">' + shopAv(pub, d)) + '<div class="tzm-m' + (me ? " me" : "") + '"' + TzReply.attrs(m.id, me ? ((B.prof || {}).name || m.who || tr("You")) : (m.who || d.name || ""), m.text || (m.vn ? "🎤 " + tr("Voice note") : "")) + '>' + TzReply.btn(tr("Reply")) + TzReply.quote(m.rp) + (m.vn && window.TzVoice ? TzVoice.html(m.vn, tr, m.id) : "") + esc(m.text) + '<small>' + (me ? "" : esc(m.who || d.name || "") + " · ") + when(m.at) + '</small></div>' + (me ? "" : '</div>'); }).join("") : '<p class="tzm-muted" style="text-align:center">' + tr("Ask about a product, the price or delivery. The owner and the workers answer here.") + '</p>') + '<div class="tzm-typing" hidden></div></div></div>';
+    h += '<form class="tzm-send" data-b="sendf">' + (window.TzVoice && TzVoice.busy() && B.vrec === pub ? TzVoice.barHTML(tr) : "") + (B.rp && B.rp.pub === pub ? TzReply.bar(B.rp, tr("Cancel")) : "") + '<button class="tzm-btn tzv-mic" type="button" data-b="vrec" aria-label="' + esc(tr("Voice note")) + '">🎤</button><input data-msg placeholder="' + esc(tr("Type a message")) + '" autocomplete="off"><button class="tzm-btn pri" type="submit">' + tr("Send") + '</button></form>';
     return h;
   }
   function sendBuyerMsg() {
@@ -672,6 +681,27 @@
     stopTyping(B.chatPub, uid(), "b");
     sendMsg(B.chatPub, uid(), "b", B.prof.name, t, ex).catch(function () { toast(tr("Message not sent. Check the internet and try again.")); });
     fs.doc("market/" + B.chatPub + "/chats/" + uid()).set({ shopName: d.name || "", buyer: uid(), bpic: picOk(B.prof && B.prof.pic) }, { merge: true }).catch(function () {});
+  }
+
+  /* voice notes in the buyer chat: tap 🎤, then Send or Cancel. The business sees "recording a voice note…" meanwhile */
+  function buyerVoice() {
+    if (!window.TzVoice || TzVoice.busy()) return;
+    var pub = B.chatPub, me = uid(); if (!pub || !me) return;
+    if (!B.prof || !B.prof.name || !B.prof.phone) { var nf = B.el.querySelector('[data-f="name"]'), pf = B.el.querySelector('[data-f="phone"]'); var nm = nf ? nf.value.trim() : "", ph = pf ? pf.value.trim() : ""; if (!nm || cleanPhone(ph).replace(/\D/g, "").length < 9) { toast(tr("Type your name and phone first.")); return; } saveProf({ name: nm, phone: ph }); }
+    var last = 0;
+    function fin(send) {
+      B.vrec = ""; sendRec(pub, me, "b", "", false);
+      TzVoice.stop(send).then(function (v) {
+        render(); if (!v) return;
+        var d = (B.shop && B.shop.id === pub) ? B.shop : (shopCache[pub] || {});
+        var ex = { bname: B.prof.name, bphone: B.prof.phone, shopName: d.name || "", vn: v };
+        sendMsg(pub, me, "b", B.prof.name, "", ex).catch(function () { toast(tr("The voice note was not sent. Try again.")); });
+        fs.doc("market/" + pub + "/chats/" + me).set({ shopName: d.name || "", buyer: me, bpic: picOk(B.prof && B.prof.pic) }, { merge: true }).catch(function () {});
+      }, function (e) { render(); toast(e.message); });
+    }
+    TzVoice.start({ max: 60, tr: tr, onTick: function (sec) { if (sec - last >= 3) { last = sec; sendRec(pub, me, "b", "", true); } }, onAuto: function () { fin(true); } }).then(function (ok) {
+      if (!ok) return; B.vrec = pub; TzVoice.onDone(fin); sendRec(pub, me, "b", "", true); render();
+    }, function (e) { toast(e.message); });
   }
 
   /* ----- me ----- */
@@ -692,6 +722,7 @@
     var t = e.target.closest("[data-b]"); if (!t || !B.el.contains(t)) return;
     var a = t.getAttribute("data-b"), v = t.getAttribute("data-v");
     if (a === "sendf") return;
+    if (a === "vrec") return buyerVoice();
     if (a === "back") return back();
     if (a === "go") { if (v === "cart" && B.view !== "cart") { Object.keys(B.cart).forEach(function (p) { if (!shopCache[p] && !(B.shop && B.shop.id === p)) fs.doc("market/" + p).get().then(function (s) { if (s.exists) { shopCache[p] = s.data(); render(); } }).catch(function () {}); }); } if (["home", "orders", "chats", "me"].indexOf(v) >= 0) B.hist = []; return go(v); }
     if (a === "menu") { B.hist = []; return go("me"); }

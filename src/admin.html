@@ -246,6 +246,21 @@
       <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="eye-on"> Turn on eye protection</label>
       <label style="display:flex;gap:10px;align-items:center">Warmth <input type="range" id="eye-l" min="10" max="70" step="5" style="flex:1"> <b id="eye-v"></b></label>
     </section>
+    <section class="card" id="disp-card">
+      <h2>🎨 Appearance</h2>
+      <p class="muted">Only on this device.</p>
+      <h3 style="margin:10px 0 6px;font-size:15px">Theme</h3>
+      <div class="chips" data-adg="th"><button type="button" class="sm sec" data-adk="th" data-adv2="">☀️ Light</button> <button type="button" class="sm sec" data-adk="th" data-adv2="dark">🌙 Dark</button></div>
+      <h3 style="margin:12px 0 6px;font-size:15px">Colour</h3>
+      <div class="chips" data-adg="ac"><button type="button" class="sm sec" data-adk="ac" data-adv2="">🔵 Blue</button> <button type="button" class="sm sec" data-adk="ac" data-adv2="green">🟢 Green</button> <button type="button" class="sm sec" data-adk="ac" data-adv2="purple">🟣 Purple</button> <button type="button" class="sm sec" data-adk="ac" data-adv2="orange">🟠 Orange</button> <button type="button" class="sm sec" data-adk="ac" data-adv2="pink">🌸 Pink</button></div>
+      <h3 style="margin:12px 0 6px;font-size:15px">Background</h3>
+      <div class="chips" data-adg="bg"><button type="button" class="sm sec" data-adk="bg" data-adv2="">Plain</button> <button type="button" class="sm sec" data-adk="bg" data-adv2="sunrise">🌅 Sunrise</button> <button type="button" class="sm sec" data-adk="bg" data-adv2="ocean">🌊 Ocean</button> <button type="button" class="sm sec" data-adk="bg" data-adv2="forest">🌿 Forest</button> <button type="button" class="sm sec" data-adk="bg" data-adv2="lavender">💜 Lavender</button> <button type="button" class="sm sec" data-adk="bg" data-adv2="dots">• Dots</button></div>
+      <h3 style="margin:12px 0 6px;font-size:15px">Text and see-through</h3>
+      <label style="display:flex;gap:10px;align-items:center;margin:8px 0">Text size <input type="range" data-ad="tz" min="80" max="140" step="5" style="flex:1"> <b data-adv="tz"></b></label>
+      <label style="display:flex;gap:10px;align-items:center;margin:8px 0">Boldness <input type="range" data-ad="fw" min="300" max="900" step="100" style="flex:1"> <b data-adv="fw"></b></label>
+      <label style="display:flex;gap:10px;align-items:center;margin:8px 0">Font style <select data-ad="ff" style="flex:1"><option value="">Default</option><option value="plain">Plain</option><option value="book">Book</option><option value="round">Round</option><option value="type">Typewriter</option></select></label>
+      <label style="display:flex;gap:10px;align-items:center;margin:8px 0">See-through boxes <input type="range" data-ad="gl" min="0" max="90" step="5" style="flex:1"> <b data-adv="gl"></b></label>
+    </section>
     <section class="card">
       <h2>Your profile</h2>
       <p class="muted">Customers see your name, picture and contacts in "Help and payments" and on the lock screen.</p>
@@ -294,6 +309,7 @@
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="tz-voice.js"></script>
 <script>
 (function(){
   var CFG = window.SHOPPRO_FIREBASE || {}, DAY = 86400000, ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -616,6 +632,7 @@
         if (ch.type === "removed"){ SHOPS = SHOPS.filter(function(y){ return y.id !== d.id; }); return; }
         if (!r){ r = {id:d.id, created:ms(x.created), lic:null, list:[], n:x.n || 0}; SHOPS.push(r); loadDetails(r).then(function(){ r.st = statusOf(r); drawAll(); }); }
         if (x.pic) r.pic = x.pic; if ((x.supTy || 0) !== (r.supTy || 0)){ r.supTy = x.supTy || 0; TYU[d.id] = r.supTy ? Date.now() + 6000 : 0; admTyPaint(); }
+        if ((x.supRec || 0) !== (r.supRec || 0)){ r.supRec = x.supRec || 0; RCU[d.id] = r.supRec ? Date.now() + 6000 : 0; admTyPaint(); }
         var old = r.sup && ms(r.sup.at); r.sup = x.sup || null; if ((x.oph || x.ph) && !r.phone) r.phone = x.oph || x.ph; if (x.own && !r.owner) r.owner = x.own; if (x.nm && !r.name){ r.nm = x.nm; r.name = x.nm; } r.n = Math.max(r.n || 0, x.n || 0); r.st = statusOf(r);
         if (!firstLive && r.sup && r.sup.unread && ms(r.sup.at) > (old || 0)) fresh.push(r);
         if (x.ring && x.ring.from === "shop" && Date.now() - (x.ring.t || 0) < 45000) SCA.incoming(d.id, x.ring.id, (r.name || x.nm || pretty(d.id)) + (r.owner ? " · " + r.owner : ""), "");
@@ -1089,26 +1106,67 @@
   function openConv(id){
     OPEN = id; go("msgs"); $("conv").classList.add("open"); drawConvs();
     var r = rowOf(id) || {id:id};
-    $("conv-r").innerHTML = '<div class="conv-h"><button class="sm sec back" data-act="back">‹</button>' + avOf(r) + '<b>' + esc(r.name || pretty(id)) + '</b><button class="sm sec" data-mute="' + id + '" title="Turn sound and alerts for this business on or off">' + (MUTE[id] ? "🔔 Unmute" : "🔕 Mute") + '</button><button class="sm" data-acall="' + id + '" title="Voice call inside the app">📞 Call</button><button class="sm" data-vcall="' + id + '" title="Video call inside the app">🎥 Video</button>' + (r.phone ? '<a class="btnl" href="tel:' + esc(r.phone) + '">Phone</a><a class="btnl" href="https://wa.me/' + waNum(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" href="sms:' + esc(r.phone) + '">SMS</a>' : "") + '</div><div class="msgs" id="msgs"></div><div class="conv-ty" id="conv-ty" hidden></div><div class="ar" id="ar"></div><div class="send"><button class="sec att" data-att="1" title="Send a picture or file">📎</button><input type="file" id="att-f" hidden><textarea id="rep" rows="2" placeholder="Reply…"></textarea><button data-act="reply" data-id="' + id + '">Send</button></div>';
+    $("conv-r").innerHTML = '<div class="conv-h"><button class="sm sec back" data-act="back">‹</button>' + avOf(r) + '<b>' + esc(r.name || pretty(id)) + '</b><button class="sm sec" data-mute="' + id + '" title="Turn sound and alerts for this business on or off">' + (MUTE[id] ? "🔔 Unmute" : "🔕 Mute") + '</button><button class="sm" data-acall="' + id + '" title="Voice call inside the app">📞 Call</button><button class="sm" data-vcall="' + id + '" title="Video call inside the app">🎥 Video</button>' + (r.phone ? '<a class="btnl" href="tel:' + esc(r.phone) + '">Phone</a><a class="btnl" href="https://wa.me/' + waNum(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" href="sms:' + esc(r.phone) + '">SMS</a>' : "") + '</div><div class="msgs" id="msgs"></div><div class="conv-ty" id="conv-ty" hidden></div><div class="ar" id="ar"></div><div class="send"><button class="sec att" data-att="1" title="Send a picture or file">📎</button><button class="sec att" data-avn="1" title="Record a voice note">🎤</button><input type="file" id="att-f" hidden><textarea id="rep" rows="2" placeholder="Reply…"></textarea><button data-act="reply" data-id="' + id + '">Send</button></div>';
     ADMRP = null; $("conv-r").setAttribute("data-tzr", "adm");
     if (convUnsub) convUnsub();
     convUnsub = db.collection("tenants/" + id + "/support").orderBy("at").limitToLast(100).onSnapshot(function(s){
       var box = $("msgs"); if (!box || OPEN !== id) return;
       box.innerHTML = s.docs.map(function(d){ var m = d.data(), mine = m.from === "dev";
-        return (mine ? "" : '<div class="mr">' + avOf(r)) + '<div class="m' + (mine ? " me" : "") + (m.kind === "pay" ? " pay" : "") + '"' + TzReply.attrs(d.id, mine ? (SELLER.name || "Tanza") : (m.name || r.name || pretty(id)), m.text || (m.img ? "📷" : "")) + '>' + TzReply.btn("Reply") + TzReply.quote(m.rp) + tzAttHTML(m, esc, function(x){ return x; }) + (m.kind === "pay" ? "💳 " : "") + ((m.img || m.file) && /^(📷|📄) /.test(m.text || "") ? "" : esc(m.text || "").replace(/\n/g, "<br>")) + (m.kind === "pay" ? '<br><small>' + (m.status === "ok" ? "Approved" : m.status === "no" ? "Not received" : "Waiting: see Payments") + '</small>' : "") + '<small>' + when(ms(m.at) || m.t) + (m.who ? " · " + esc(m.who) : "") + '</small></div>' + (mine ? "" : '</div>'); }).join("") || '<p class="muted" style="margin:auto">No messages yet. Write first.</p>';
+        return (mine ? "" : '<div class="mr">' + avOf(r)) + '<div class="m' + (mine ? " me" : "") + (m.kind === "pay" ? " pay" : "") + '"' + TzReply.attrs(d.id, mine ? (SELLER.name || "Tanza") : (m.name || r.name || pretty(id)), m.text || (m.img ? "📷" : "")) + '>' + TzReply.btn("Reply") + TzReply.quote(m.rp) + tzAttHTML(m, esc, function(x){ return x; }) + (m.vn && window.TzVoice ? TzVoice.html(m.vn, null, d.id) : "") + (m.kind === "pay" ? "💳 " : "") + ((m.img || m.file || m.vn) && /^(📷|📄|🎤) /.test(m.text || "") ? "" : esc(m.text || "").replace(/\n/g, "<br>")) + (m.kind === "pay" ? '<br><small>' + (m.status === "ok" ? "Approved" : m.status === "no" ? "Not received" : "Waiting: see Payments") + '</small>' : "") + '<small>' + when(ms(m.at) || m.t) + (m.who ? " · " + esc(m.who) : "") + '</small></div>' + (mine ? "" : '</div>'); }).join("") || '<p class="muted" style="margin:auto">No messages yet. Write first.</p>';
       box.scrollTop = box.scrollHeight;
       var lastShop = null; s.docs.forEach(function(d){ var m = d.data(); if (m.from === "shop") lastShop = m; else if (m.from === "dev") lastShop = lastShop && (ms(m.at) || m.t) < (ms(lastShop.at) || lastShop.t) ? lastShop : null; });
       arPaint(lastShop ? lastShop.text || "" : "", lastShop && lastShop.kind);
     }, function(){});
     if (r.sup && r.sup.unread){ db.doc("tenants/" + id).set({sup:{unread:false}}, {merge:true}).catch(function(){}); r.sup.unread = false; badges(); drawConvs(); }
   }
+  /* text size, boldness, font style and see-through boxes for the Admin app, saved on this device */
+  (function(){
+    var FF = {plain:"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", book:"Georgia,'Noto Serif','Times New Roman',serif", round:"'Trebuchet MS','Comic Neue','Segoe UI',sans-serif", type:"'Courier New',ui-monospace,monospace"};
+    var D = {}; try { D = JSON.parse(localStorage.getItem("adm-disp") || "{}") || {}; } catch(e){}
+    var st = document.createElement("style"); document.head.appendChild(st);
+    var AC = {green:["#0B4D2E","#15803D"], purple:["#3B1466","#6D28D9"], orange:["#7A2E0B","#EA580C"], pink:["#6B1240","#DB2777"]};
+    var BG = {sunrise:"linear-gradient(160deg,#FFE3C2,#FFC8D6)", ocean:"linear-gradient(160deg,#CFE8FF,#B9F0E6)", forest:"linear-gradient(160deg,#DDF3DC,#BFE3C8)", lavender:"linear-gradient(160deg,#E9E0FF,#D3E4FF)", dots:"radial-gradient(#9AA8C7 1.2px,transparent 1.4px) 0 0/18px 18px,#F2F4F1"};
+    var DARK = "html.adm-dark{--ink:#E8ECF4;--muted:#A3AEC2;--line:#2E3A50;--bg:#0F1522;color-scheme:dark}html.adm-dark .card,html.adm-dark .conv-i,html.adm-dark input,html.adm-dark select,html.adm-dark textarea,html.adm-dark .m{background:#1A2333!important;color:var(--ink)!important}html.adm-dark .m.me{background:#22406E!important}html.adm-dark nav.tabs{background:#151C2B!important}html.adm-dark nav.tabs button{color:#C9D2E3}html.adm-dark nav.tabs button.on{background:#22304A!important;color:#fff!important}";
+    function ap(){
+      var tz = D.tz || 100, fw = D.fw || 400, gl = D.gl || 0, f = FF[D.ff], ac = AC[D.ac], r = document.documentElement;
+      r.classList.toggle("adm-dark", D.th === "dark");
+      if (ac){ r.style.setProperty("--navy", ac[0]); r.style.setProperty("--blue", ac[1]); } else { r.style.removeProperty("--navy"); r.style.removeProperty("--blue"); }
+      document.body.style.background = BG[D.bg] && D.th !== "dark" ? BG[D.bg] : ""; document.body.style.backgroundAttachment = BG[D.bg] ? "fixed" : "";
+      document.querySelectorAll("[data-adk]").forEach(function(b){ var on = (D[b.getAttribute("data-adk")] || "") === b.getAttribute("data-adv2"); b.classList.toggle("sec", !on); b.style.outline = on ? "2px solid var(--blue)" : ""; });
+      document.documentElement.style.zoom = tz === 100 ? "" : String(tz / 100);
+      st.textContent = DARK + (fw !== 400 ? "body,body *{font-weight:" + fw + "!important}" : "") + (f ? "body,body input,body button,body select,body textarea{font-family:" + f + "!important}" : "") + (gl ? ".card,.conv-i,.m{background:rgba(255,255,255," + ((100 - gl) / 100) + ")!important;backdrop-filter:blur(6px)}" : "");
+      document.querySelectorAll("[data-ad]").forEach(function(i){ var k = i.getAttribute("data-ad"); i.value = k === "ff" ? (D.ff || "") : (k === "tz" ? tz : k === "fw" ? fw : gl); });
+      document.querySelectorAll("[data-adv]").forEach(function(b){ var k = b.getAttribute("data-adv"); b.textContent = k === "tz" ? tz + "%" : k === "fw" ? fw : gl + "%"; });
+    }
+    function set(e){ var i = e.target; if (!i.getAttribute || !i.hasAttribute("data-ad")) return; var k = i.getAttribute("data-ad"); D[k] = k === "ff" ? i.value : +i.value; try { localStorage.setItem("adm-disp", JSON.stringify(D)); } catch(x){} ap(); }
+    document.addEventListener("input", set); document.addEventListener("change", set);
+    document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-adk]"); if (!b) return; D[b.getAttribute("data-adk")] = b.getAttribute("data-adv2"); try { localStorage.setItem("adm-disp", JSON.stringify(D)); } catch(x){} ap(); });
+    ap();
+  })();
   (function(){ function ap(){ var on = localStorage.getItem("adm-eye") === "1", l = +(localStorage.getItem("adm-eye-l") || 35); document.documentElement.classList.toggle("eye-on", on); document.documentElement.style.setProperty("--eye", String(l / 100)); var c = document.getElementById("eye-on"), r = document.getElementById("eye-l"), v = document.getElementById("eye-v"); if (c) c.checked = on; if (r) r.value = l; if (v) v.textContent = l + "%"; }
     ap(); var c = document.getElementById("eye-on"), r = document.getElementById("eye-l");
     if (c) c.addEventListener("change", function(){ localStorage.setItem("adm-eye", c.checked ? "1" : "0"); ap(); });
     if (r) r.addEventListener("input", function(){ localStorage.setItem("adm-eye-l", r.value); ap(); }); })();
-  var ADMRP = null, TYU = {}, devTyLast = 0;
+  var ADMRP = null, TYU = {}, RCU = {}, devTyLast = 0;
   function avOf(r){ return '<span class="tz-av">' + (r && r.pic ? '<img src="' + esc(r.pic) + '" alt="">' : esc(((r && (r.owner || r.name)) || "?").trim().charAt(0).toUpperCase())) + '</span>'; }
-  function admTyPaint(){ var el = document.getElementById("conv-ty"); if (!el) return; var on = OPEN && (TYU[OPEN] || 0) > Date.now(), r = OPEN && rowOf(OPEN); el.textContent = on ? ((r && (r.owner || r.name)) || "Business") + " is typing…" : ""; el.hidden = !on; }
+  function admTyPaint(){ var el = document.getElementById("conv-ty"); if (!el) return; var rc = OPEN && (RCU[OPEN] || 0) > Date.now(), on = rc || (OPEN && (TYU[OPEN] || 0) > Date.now()), r = OPEN && rowOf(OPEN); el.textContent = on ? (rc ? "🎤 " : "") + ((r && (r.owner || r.name)) || "Business") + (rc ? " is recording a voice note…" : " is typing…") : ""; el.hidden = !on; el.style.color = rc ? "#D92D20" : ""; }
+  /* voice note to a business: tap 🎤, then Send or Cancel. The business sees "Tanza is recording a voice note…" */
+  function devRec(id, on){ db.doc("tenants/" + id).set({devRec: on ? Date.now() : 0}, {merge:true}).catch(function(){}); }
+  function adminVoice(id){
+    if (!window.TzVoice || TzVoice.busy() || !id) return; var last = 0;
+    function fin(send){
+      devRec(id, false);
+      TzVoice.stop(send).then(async function(v){
+        if (!v) return;
+        try { await supAdd(id, {at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:"🎤 Voice note", vn:v});
+          await db.doc("tenants/" + id).set({sup:{at:FV.serverTimestamp(), last:"You: 🎤 Voice note", unread:false}}, {merge:true}); }
+        catch(e){ alert("Not sent: " + (e.message || e)); }
+      }, function(e){ alert(e.message); });
+    }
+    TzVoice.start({max:60, onTick:function(sec){ if (OPEN !== id){ fin(false); return; } if (sec - last >= 3){ last = sec; devRec(id, true); } }, onAuto:function(){ fin(true); }}).then(function(ok){
+      if (!ok) return; TzVoice.bar(document.querySelector("#conv-r .send"), null, fin); devRec(id, true);
+    }, function(e){ alert(e.message); });
+  }
   setInterval(admTyPaint, 1000);
   function devTy(on){ if (!OPEN) return; var n = Date.now(); if (on && n - devTyLast < 3000) return; if (!on && !devTyLast) return; devTyLast = on ? n : 0; db.doc("tenants/" + OPEN).set({devTy: on ? n : 0}, {merge:true}).catch(function(){}); }
   /* the phone's own Back button: close a picture, then a chat, then go to Home. On Home, press twice to leave the app. */
@@ -1139,6 +1197,7 @@
   $("conv-r").addEventListener("change", function(ev){ if (ev.target.id !== "att-f" || !OPEN) return; var f = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (f) sendAtt(OPEN, f); });
   $("conv-r").addEventListener("click", function(ev){ var ca = ev.target.closest("[data-acall],[data-vcall]"); if (ca){ var cid = ca.dataset.acall || ca.dataset.vcall, rr = rowOf(cid) || {}; SCA.call(cid, !!ca.dataset.vcall, (rr.name || pretty(cid)) + (rr.owner ? " · " + rr.owner : ""), ""); return; }
     if (ev.target.closest("[data-att]")){ $("att-f").click(); return; }
+    if (ev.target.closest("[data-avn]")){ adminVoice(OPEN); return; }
     var mb = ev.target.closest("[data-mute]"); if (mb){ muteTog(mb.dataset.mute); return; } var b = ev.target.closest("[data-ar]"); if (!b) return; var box = $("ar"), it = box && box._list && box._list[+b.dataset.ar]; if (it){ var r = $("rep"); r.value = it.t; r.focus(); } });
   $("ar-tog").checked = AR.on; $("ar-tog").addEventListener("change", function(){ arToggle(this.checked); });
   $("conv-l").addEventListener("click", function(ev){ var b = ev.target.closest("[data-conv]"); if (b) openConv(b.dataset.conv); });

@@ -965,8 +965,21 @@
     var body = ov.querySelector("#sp-sup-body"); SUP.rp = null;
     var tyLast = 0, devTy = 0, devTyUntil = 0;
     function supTy(on) { var n = Date.now(); if (on && n - tyLast < 3000) return; if (!on && !tyLast) return; tyLast = on ? n : 0; fs.doc("tenants/" + T).set({ supTy: on ? n : 0 }, { merge: true }).catch(function () {}); }
-    var tyUnsub = fs.doc("tenants/" + T).onSnapshot(function (s) { var d = s.data() || {}, v = d.devTy || 0; if (v !== devTy) { devTy = v; devTyUntil = v ? Date.now() + 6000 : 0; paintSupTy(); } }, function () {});
-    function paintSupTy() { if (!document.body.contains(ov)) { if (tyUnsub) { tyUnsub(); tyUnsub = null; } return; } var el = ov.querySelector(".sp-typing"); if (!el) return; var on = devTyUntil > Date.now(); el.textContent = on ? (sl.name || "Tanza") + " " + tr("is typing…") : ""; el.hidden = !on; }
+    var devRc = 0, devRcUntil = 0;
+    function supRec(on) { fs.doc("tenants/" + T).set({ supRec: on ? Date.now() : 0 }, { merge: true }).catch(function () {}); }
+    var tyUnsub = fs.doc("tenants/" + T).onSnapshot(function (s) { var d = s.data() || {}, v = d.devTy || 0, r = d.devRec || 0; if (v !== devTy) { devTy = v; devTyUntil = v ? Date.now() + 6000 : 0; paintSupTy(); } if (r !== devRc) { devRc = r; devRcUntil = r ? Date.now() + 6000 : 0; paintSupTy(); } }, function () {});
+    function paintSupTy() { if (!document.body.contains(ov)) { if (tyUnsub) { tyUnsub(); tyUnsub = null; } return; } var el = ov.querySelector(".sp-typing"); if (!el) return; var rc = devRcUntil > Date.now(), on = rc || devTyUntil > Date.now(); el.textContent = on ? (rc ? "🎤 " : "") + (sl.name || "Tanza") + " " + tr(rc ? "is recording a voice note…" : "is typing…") : ""; el.hidden = !on; el.style.color = rc ? "#D92D20" : ""; }
+    /* voice note to Tanza: tap 🎤, then Send or Cancel. Tanza sees "recording a voice note…" meanwhile */
+    function supVoice() {
+      if (!window.TzVoice || TzVoice.busy()) return; var last = 0;
+      function fin(send) {
+        supRec(false);
+        TzVoice.stop(send).then(function (v) { if (!v) return; supSend({ text: "🎤 " + tr("Voice note"), vn: v }).catch(function () { phoneToast(tr("The voice note was not sent. Try again.")); }); }, function (e) { phoneToast(e.message); });
+      }
+      TzVoice.start({ max: 60, tr: tr, onTick: function (sec) { if (!document.body.contains(ov)) { fin(false); return; } if (sec - last >= 3) { last = sec; supRec(true); } }, onAuto: function () { fin(true); } }).then(function (ok) {
+        if (!ok) return; TzVoice.onDone(fin); paint(); supRec(true);
+      }, function (e) { phoneToast(e.message); });
+    }
     var tyTimer = setInterval(function () { if (!document.body.contains(ov)) { clearInterval(tyTimer); if (tyUnsub) { tyUnsub(); tyUnsub = null; } return; } paintSupTy(); }, 1000);
     ov.addEventListener("input", function (ev) { if (ev.target.id === "sp-sup-in" && ev.target.value.trim()) supTy(true); });
     TzReply.on("sup", function (rp) { SUP.rp = rp; TzReply.show(body.querySelector(".sp-send"), rp, tr("Cancel")); var i = body.querySelector("#sp-sup-in"); if (i) i.focus(); }, function () { SUP.rp = null; });
@@ -975,10 +988,10 @@
       if (mode === "chat") {
         var keep = body.querySelector("#sp-sup-in"), val = keep ? keep.value : "";
         body.innerHTML = '<div class="sp-msgs" id="sp-msgs">' + (SUP.list.length ? SUP.list.map(function (m) {
-          var mine = m.from !== "dev", tx = m.kind === "pay" ? "💳 " + (m.text || "") + '<br><small>' + (m.status === "ok" ? "✅ " + tr("Approved") : m.status === "no" ? "❌ " + tr("Not accepted") : "⏳ " + tr("Waiting for Tanza to confirm")) + '</small>' : ((m.img || m.file) && /^(📷|📄) /.test(m.text || "") ? "" : esc(m.text || ""));
-          return (mine ? "" : '<div class="sp-mr"><span class="tz-av">' + (sl.photo ? '<img src="' + esc(sl.photo) + '" alt="">' : "T") + '</span>') + '<div class="sp-m ' + (mine ? "me" : "dev") + '"' + TzReply.attrs(m.id, mine ? (m.name || SUP.shopName || tr("You")) : (sl.name || "Tanza"), m.text || (m.img ? "📷" : "")) + '>' + TzReply.btn(tr("Reply")) + '<div>' + TzReply.quote(m.rp) + tzAttHTML(m, esc, tr) + (m.kind === "pay" ? tx : tx.replace(/\n/g, "<br>")) + '</div><small>' + new Date(supAt(m)).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + '</small></div>' + (mine ? "" : '</div>');
+          var mine = m.from !== "dev", tx = m.kind === "pay" ? "💳 " + (m.text || "") + '<br><small>' + (m.status === "ok" ? "✅ " + tr("Approved") : m.status === "no" ? "❌ " + tr("Not accepted") : "⏳ " + tr("Waiting for Tanza to confirm")) + '</small>' : ((m.img || m.file || m.vn) && /^(📷|📄|🎤) /.test(m.text || "") ? "" : esc(m.text || ""));
+          return (mine ? "" : '<div class="sp-mr"><span class="tz-av">' + (sl.photo ? '<img src="' + esc(sl.photo) + '" alt="">' : "T") + '</span>') + '<div class="sp-m ' + (mine ? "me" : "dev") + '"' + TzReply.attrs(m.id, mine ? (m.name || SUP.shopName || tr("You")) : (sl.name || "Tanza"), m.text || (m.img ? "📷" : "")) + '>' + TzReply.btn(tr("Reply")) + '<div>' + TzReply.quote(m.rp) + tzAttHTML(m, esc, tr) + (m.vn && window.TzVoice ? TzVoice.html(m.vn, tr, m.id) : "") + (m.kind === "pay" ? tx : tx.replace(/\n/g, "<br>")) + '</div><small>' + new Date(supAt(m)).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + '</small></div>' + (mine ? "" : '</div>');
         }).join("") : '<p class="sp-empty">' + tr("Write to Tanza about your subscription or any problem. You get the answer here.") + '</p>') + '</div>' +
-          '<div class="sp-typing" hidden></div>' + TzReply.bar(SUP.rp, tr("Cancel")) + '<div class="sp-send"><button class="sp-btn sp-sec sp-att" data-s="attach" title="' + esc(tr("Send a picture or file")) + '">📎</button><input type="file" id="sp-file" hidden><textarea id="sp-sup-in" rows="2" placeholder="' + esc(tr("Type a message…")) + '"></textarea><button class="sp-btn sp-pri" data-s="send">' + tr("Send") + '</button></div>';
+          '<div class="sp-typing" hidden></div>' + TzReply.bar(SUP.rp, tr("Cancel")) + (window.TzVoice && TzVoice.busy() ? TzVoice.barHTML(tr) : "") + '<div class="sp-send"><button class="sp-btn sp-sec sp-att" data-s="attach" title="' + esc(tr("Send a picture or file")) + '">📎</button><button class="sp-btn sp-sec sp-att" data-s="vrec" title="' + esc(tr("Voice note")) + '">🎤</button><input type="file" id="sp-file" hidden><textarea id="sp-sup-in" rows="2" placeholder="' + esc(tr("Type a message…")) + '"></textarea><button class="sp-btn sp-pri" data-s="send">' + tr("Send") + '</button></div>';
         var inp = body.querySelector("#sp-sup-in"); inp.value = val;
         var box = body.querySelector("#sp-msgs"); box.scrollTop = box.scrollHeight; supMarkSeen();
       } else {
@@ -1017,6 +1030,7 @@
       if (s === "close") { ov.remove(); SUP.panel = null; return; }
       if (s === "acall" || s === "vcall") { window.__spCallTanza(s === "vcall"); return; }
       if (s === "attach") { var fi = ov.querySelector("#sp-file"); if (fi) fi.click(); return; }
+      if (s === "vrec") { supVoice(); return; }
       if (s === "mute") { var mu = lsGet("sp-sup-mute") === "1"; lsSet("sp-sup-mute", mu ? null : "1"); var mb = ov.querySelector(".sp-mute"); if (mb) mb.textContent = mu ? "🔕 " + tr("Mute notifications") : "🔔 " + tr("Turn notifications on"); return; }
       if (s === "chat" || s === "pay") { mode = s; again = false; paint(); return; }
       if (s === "again") { again = true; paint(); return; }
