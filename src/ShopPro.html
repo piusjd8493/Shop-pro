@@ -880,12 +880,12 @@ html[data-ds=flat] .bead-card{box-shadow:none;border-radius:6px;border-top:3px s
 .tz-confetti{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
 .tz-confetti i{position:absolute;top:0;width:9px;height:14px;border-radius:2px;animation:tzFall var(--t) cubic-bezier(.25,.6,.4,1) forwards}
 .wn-ov{position:fixed;inset:0;background:rgba(10,16,40,.5);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px;animation:tzFade .2s ease-out}
-.wn{background:var(--surface);color:var(--ink);border-radius:20px;max-width:440px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;animation:tzPop .4s cubic-bezier(.2,.8,.25,1)}
-.wn-h{background:linear-gradient(135deg,#1A3FD6,#2F6BFF 55%,#5CA8FF);color:#fff;padding:22px 22px 18px;position:relative}.wn-h small{opacity:.85;display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.wn-h h2{margin:4px 0 0;font-size:22px}
+.wn{background:var(--surface);color:var(--ink);border-radius:18px;max-width:380px;width:100%;max-height:78vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;animation:tzPop .4s cubic-bezier(.2,.8,.25,1)}
+.wn-h{background:linear-gradient(135deg,#1A3FD6,#2F6BFF 55%,#5CA8FF);color:#fff;padding:14px 48px 12px 18px;position:relative;flex:0 0 auto}.wn-x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:16px;cursor:pointer}.wn-all{display:block;margin:0 18px 4px;padding:6px 0;border:0;background:none;color:var(--brand,#2F6BFF);font:inherit;font-weight:600;cursor:pointer}.wn-h small{opacity:.85;display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase}.wn-h h2{margin:2px 0 0;font-size:18px}
 .wn-h .wn-spark{position:absolute;right:18px;top:14px;font-size:34px;animation:tzBadge 1.6s ease-in-out infinite}
-.wn ul{list-style:none;margin:0;padding:14px 18px 4px}.wn li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;animation:tzUp .4s cubic-bezier(.2,.8,.25,1) both}.wn li span{font-size:22px;line-height:1}.wn li b{display:block}.wn li small{color:var(--muted)}
+.wn ul{list-style:none;margin:0;padding:8px 18px 2px;overflow:auto;flex:1 1 auto}.wn li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;animation:tzUp .4s cubic-bezier(.2,.8,.25,1) both}.wn li span{font-size:22px;line-height:1}.wn li b{display:block}.wn li small{color:var(--muted)}
 .wn li:nth-child(2){animation-delay:.08s}.wn li:nth-child(3){animation-delay:.16s}.wn li:nth-child(4){animation-delay:.24s}.wn li:nth-child(5){animation-delay:.32s}
-.wn-f{padding:10px 18px 18px}.wn-f .btn{width:100%}
+.wn-f{padding:8px 18px 14px;flex:0 0 auto}.wn-f .btn{width:100%}
 @media (prefers-reduced-motion: reduce){.tz-confetti{display:none}.overlay,.overlay>.modal,.toast,.main.route-in>*,.cb-pop,.wn,.wn li,.auto-flash{animation:none!important}}
 
 /* ---------- Today's takings box: colours and patterns (v1.0.38) ---------- */
@@ -4278,14 +4278,15 @@ function whatsNew(){
   var k = "tanza-whatsnew"; var seen = ""; try { seen = localStorage.getItem(k) || ""; } catch(e){}
   if (seen === WN_V || document.querySelector(".wn-ov") || document.querySelector(".overlay") || !state.settings.setupDone) return;
   try { localStorage.setItem(k, WN_V); } catch(e){}
-  if (!seen && !state.products.length && !state.sales.length) return; /* a brand-new shop does not need it */
+  if (!seen) return; /* a new install does not need it: show it only after an update */
   var items = [["🔥", "For cooking gas sellers", "Choose Cooking gas (LPG) seller. Sell refills or new cylinders and see full and empty cylinders in Stock."], ["🌍", "Many more business types", "More than 80 kinds of business to choose from, for every country."], ["📦", "Sell by pack and by piece", "Eggs by tray or by piece, soda by crate or by bottle. Each has its own price and stock shows both, e.g. 3 tray + 5 pc."], ["👆", "Tap a dashboard box to see more", "Tap Total sales, Total products, Customers served or Profit to see the full breakdown."], ["💳", "Payment methods", "Add your merchant (Lipa) number, mobile money and bank in Shop setup. Customers see them on receipts and in your online shop."], ["📅", "Calendar with holidays", "See the public holidays for your country, add your own notes and see each day's sales."], ["📍", "Maps and delivery location", "Customers can send their location for delivery and see where your business is on a map."], ["🔐", "Workers manage their sign-in", "Workers can change their own name, username and password. You get a message when they do."], ["🔕", "Mute a chat", "Turn off notifications for any chat with the bell button."], ["📞", "Call and send pictures to Tanza", "In Help and payments you can now make voice and video calls to Tanza and send pictures and files."], ["👤", "Your profile at the top right", "Tap your picture at the top right for your profile, language, settings and sign out."]];
   var ov = document.createElement("div"); ov.className = "wn-ov";
-  ov.innerHTML = '<div class="wn" role="dialog" aria-modal="true"><div class="wn-h"><small>' + T("What's new") + ' · Tanza ' + WN_V + '</small><h2>' + T("Your app just got better") + '</h2><span class="wn-spark">✨</span></div><ul>' +
-    items.map(function(x){ return '<li><span>' + x[0] + '</span><div><b>' + T(x[1]) + '</b><small>' + T(x[2]) + '</small></div></li>'; }).join("") + '</ul><div class="wn-f"><button class="btn primary lg" type="button">' + T("Let's go") + '</button></div></div>';
+  ov.innerHTML = '<div class="wn" role="dialog" aria-modal="true"><div class="wn-h"><small>' + T("What's new") + ' · Tanza ' + WN_V + '</small><h2>' + T("Your app just got better") + '</h2><button type="button" class="wn-x" aria-label="' + esc(T("Close")) + '">✕</button></div><ul>' +
+    items.map(function(x, i){ return '<li' + (i > 2 ? ' class="wn-more" hidden' : "") + '><span>' + x[0] + '</span><div><b>' + T(x[1]) + '</b><small>' + T(x[2]) + '</small></div></li>'; }).join("") + '</ul>' + (items.length > 3 ? '<button type="button" class="wn-all">' + T("See all") + ' (' + items.length + ') ▾</button>' : "") + '<div class="wn-f"><button class="btn primary" type="button">' + T("OK") + '</button></div></div>';
   document.body.appendChild(ov);
   var close = function(){ ov.style.transition = "opacity .18s"; ov.style.opacity = "0"; setTimeout(function(){ ov.remove(); }, 180); };
-  ov.addEventListener("click", function(e){ if (e.target === ov || e.target.closest(".wn-f .btn")) close(); });
+  ov.addEventListener("click", function(e){ if (e.target.closest(".wn-all")){ ov.querySelectorAll(".wn-more").forEach(function(l){ l.hidden = false; }); e.target.closest(".wn-all").remove(); return; } if (e.target === ov || e.target.closest(".wn-f .btn") || e.target.closest(".wn-x")) close(); });
+  document.addEventListener("keydown", function k(e){ if (e.key === "Escape" && document.body.contains(ov)){ close(); document.removeEventListener("keydown", k); } });
   setTimeout(function(){ celebrate(50); }, 250);
 }
 /* ---------- app guide: how to use Tanza, step by step ---------- */
