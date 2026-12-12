@@ -77,6 +77,9 @@
   .ar-s{flex:0 0 min(260px,80%);text-align:left;background:#fff;color:var(--ink);border:1px solid #CFD8F5;border-radius:12px;padding:8px 10px;font-weight:400;font-size:13px;line-height:1.35;white-space:normal}
   .ar-s small{display:block;color:var(--blue);font-weight:700;font-size:11px;margin-bottom:2px}
   .ar-tog{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}.ar-tog input{width:auto}
+  .bc-grid{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.bc-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;flex:1 1 180px}
+  .bc-card textarea{width:100%;box-sizing:border-box;margin:6px 0}.bc-pick input{width:100%;box-sizing:border-box;margin-bottom:6px}.bc-list{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 8px}.bc-list label{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}.bc-list label:last-child{border:0}.bc-list small{color:var(--muted)}
+  .bc-s{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;margin-top:6px;font-size:14px}.bc-s span{flex:1}.bc-auto{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.bc-auto summary{cursor:pointer}.bc-a{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.bc-a label{display:flex;gap:8px;align-items:center;font-weight:600}.bc-a textarea{width:100%;box-sizing:border-box;margin-top:6px}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>.leaflet-control-layers-expanded{font-size:14px;padding:8px 12px}.leaflet-control-layers label{display:flex!important;align-items:center;gap:6px;margin:2px 0;font-weight:600;cursor:pointer}.leaflet-control-layers label>span,.leaflet-control-layers label>div{display:flex;align-items:center;gap:6px}.leaflet-control-layers input{width:auto!important;display:inline-block!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}.leaflet-control-layers-toggle{width:44px!important;height:44px!important}#smap{height:62vh;min-height:320px;border-radius:14px;border:1px solid #e3e8f4;z-index:0}.nomap li{margin:4px 0}.mp b{display:block}.mp a{margin-right:8px}.mp-own{margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(47,107,255,.08)}.mp-a{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mlist{display:grid;gap:6px}.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 8px;border:1px solid rgba(127,127,127,.25);border-radius:10px}.mgo{flex:1 1 220px;display:flex;gap:10px;align-items:center;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:2px}.mgo i{width:12px;height:12px;border-radius:50%;flex:0 0 12px}.mgo small{display:block;opacity:.75}</style>
@@ -163,6 +166,24 @@
 
   <!-- MESSAGES -->
   <div class="tab" id="t-msgs">
+    <section class="card bc-card">
+      <h2>📣 Send a message to business owners</h2>
+      <p class="muted">Send to everyone at once, to a group, or to one business. It arrives in their Tanza app under Help and payments, with a sound.</p>
+      <div class="bc-grid">
+        <label>Send to<select id="bc-to"><option value="all">All businesses</option><option value="active">Businesses with time left</option><option value="soon">Time ends in 7 days or less</option><option value="ended">Time has ended</option><option value="trial">On free trial</option><option value="pick">Choose businesses…</option></select></label>
+        <label>When<select id="bc-when"><option value="now">Send now</option><option value="later">Send later at…</option></select></label>
+        <label id="bc-at-l" hidden>Date and time<input type="datetime-local" id="bc-at"></label>
+      </div>
+      <div id="bc-pick" class="bc-pick" hidden><input id="bc-q" placeholder="Search a business or owner"><div id="bc-list" class="bc-list"></div></div>
+      <textarea id="bc-text" rows="3" placeholder="Type your message. Tip: {name} becomes the owner's name and {shop} the business name."></textarea>
+      <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button class="sec sm" id="bc-pic-b">📎 Add a picture</button><input type="file" id="bc-pic" accept="image/*" hidden><span id="bc-pic-n" class="muted"></span><span style="flex:1"></span><b id="bc-count" class="muted"></b><button id="bc-go">Send</button></div>
+      <div class="msg" id="bc-msg"></div>
+      <div id="bc-sched"></div>
+      <details class="bc-auto"><summary>🤖 <b>Automatic messages</b> · sent by themselves while this app is open</summary>
+        <div id="bc-auto"></div>
+        <button class="sec sm" id="bc-auto-save">Save automatic messages</button><span class="msg" id="bc-auto-msg"></span>
+      </details>
+    </section>
     <section class="card">
       <h2>Messages from businesses</h2>
       <label class="ar-tog"><input type="checkbox" id="ar-tog"> 🤖 <span><b>Auto-reply</b> · The assistant answers new messages by itself, in the language the business wrote in, while this app is open. You still see every message and can reply yourself.</span></label>
@@ -332,7 +353,7 @@
   $("tabs").addEventListener("click", function(ev){ var b = ev.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
   $("t-home").addEventListener("click", function(ev){ var d = ev.target.closest("[data-go]"); if (d) go(d.dataset.go, d.dataset.f || (d.dataset.go === "shops" ? "all" : null)); });
 
-  async function loadAll(){ await Promise.all([loadShops(), loadCodes(), loadSettings()]); listenTenants(); }
+  async function loadAll(){ await Promise.all([loadShops(), loadCodes(), loadSettings(), bcLoad()]); listenTenants(); bcCount(); setTimeout(function(){ bcRunDue().catch(function(){}); }, 4000); }
 
   /* ---------- shops ---------- */
   var SEL = {}, SHOWN = [];
@@ -371,7 +392,7 @@
     } catch(e){ r.list = r.list || []; }
   }
   function drawAll(){
-    var t = Date.now();
+    var t = Date.now(); try { bcCount(); } catch(e){}
     $("s-acc").textContent = SHOPS.length;
     $("s-shops").textContent = SHOPS.reduce(function(a, r){ return a + Math.max(1, r.n || (r.list ? r.list.length : 0) || 1); }, 0);
     $("s-active").textContent = SHOPS.filter(function(r){ return r.st.on; }).length;
@@ -858,6 +879,87 @@
       await db.doc("tenants/" + id).set({sup:{at:FV.serverTimestamp(), last:"You: " + att.text.slice(0, 120), unread:false}}, {merge:true}); }
     catch(e){ alert("Not sent: " + (e.message || e)); }
   }
+  /* ---------- send to many: all owners, a group, or one; now, later, or automatically ---------- */
+  var BC = {pick:{}, pic:"", sched:[], auto:{}, sent:{}};
+  var AUTO_DEF = {welcome:{t:"When a new business joins", on:false, text:"Karibu Tanza, {name}! Welcome. If you need help with {shop}, write to us here any time."},
+    soon:{t:"3 days before their time ends", on:false, text:"Hello {name}, the time for {shop} ends in 3 days. Pay in Help and payments to keep using Tanza."},
+    ended:{t:"When their time has ended", on:false, text:"Hello {name}, the time for {shop} has ended. Pay in Help and payments and your shop opens again by itself."}};
+  function bcGroup(kind){
+    return SHOPS.filter(function(r){ if (/^LOGIN-/.test(r.id)) return false; var st = r.st || statusOf(r);
+      if (kind === "active") return st.on; if (kind === "ended") return !st.on; if (kind === "soon") return st.on && st.left <= 7; if (kind === "trial") return st.kind === "trial" && st.on; if (kind === "pick") return !!BC.pick[r.id]; return true; });
+  }
+  function bcFill(t, r){ return String(t).replace(/\{name\}/g, (r.owner || "").split(" ")[0] || "").replace(/\{shop\}/g, r.name || "your business").replace(/\s+([,!.])/g, "$1"); }
+  async function bcSendOne(id, text, pic, tag){
+    var r = rowOf(id) || {id:id}, t = bcFill(text, r), doc = {at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:t || (pic ? "📷 Picture" : ""), bc:tag || 1};
+    if (pic) doc.img = pic;
+    await db.collection("tenants/" + id + "/support").add(doc);
+    await db.doc("tenants/" + id).set({sup:{at:FV.serverTimestamp(), last:"You: " + doc.text.slice(0, 120), unread:false}}, {merge:true});
+  }
+  async function bcSendMany(ids, text, pic, tag, onStep){
+    var ok = 0, bad = 0;
+    for (var i = 0; i < ids.length; i++){ try { await bcSendOne(ids[i], text, pic, tag); ok++; } catch(e){ bad++; } if (onStep) onStep(i + 1, ids.length); }
+    return {ok:ok, bad:bad};
+  }
+  function bcCount(){ var n = bcGroup($("bc-to").value).length; $("bc-count").textContent = n + (n === 1 ? " business" : " businesses"); return n; }
+  function bcList(){
+    var q = ($("bc-q").value || "").toLowerCase();
+    $("bc-list").innerHTML = SHOPS.filter(function(r){ return !/^LOGIN-/.test(r.id) && (!q || [r.name, r.owner, r.phone, r.id].join(" ").toLowerCase().includes(q)); }).sort(function(a, b){ return (a.name || "").localeCompare(b.name || ""); })
+      .map(function(r){ return '<label><input type="checkbox" data-bcp="' + r.id + '"' + (BC.pick[r.id] ? " checked" : "") + '><span><b>' + esc(r.name || pretty(r.id)) + '</b> <small>' + esc([r.owner, r.phone].filter(Boolean).join(" · ")) + '</small></span></label>'; }).join("") || '<p class="muted">No business found.</p>';
+  }
+  async function bcLoad(){ try { var d = await db.doc("config/private").get(), x = d.exists ? d.data() : {}; BC.sched = x.sched || []; BC.auto = x.auto || {}; BC.sent = x.autoSent || {}; } catch(e){} bcPaintSched(); bcPaintAuto(); }
+  function bcSave(extra){ var o = Object.assign({sched:BC.sched}, extra || {}); return db.doc("config/private").set(o, {merge:true}); }
+  function bcLabel(k){ return ({all:"All businesses", active:"Businesses with time left", soon:"Time ends in 7 days or less", ended:"Time has ended", trial:"On free trial", pick:"Chosen businesses"})[k] || k; }
+  function bcPaintSched(){
+    var l = BC.sched.slice().sort(function(a, b){ return a.at - b.at; });
+    $("bc-sched").innerHTML = l.length ? '<h3 style="margin:12px 0 4px">⏰ Waiting to send (' + l.length + ')</h3>' + l.map(function(x){ return '<div class="bc-s"><span><b>' + when(x.at) + '</b> · ' + esc(x.to === "pick" ? (x.ids || []).length + " chosen businesses" : bcLabel(x.to)) + '<br><small class="muted">' + esc(x.text.slice(0, 140)) + (x.pic ? " · 📷" : "") + '</small></span><button class="sm danger" data-bcdel="' + x.id + '">Cancel</button></div>'; }).join("") + '<p class="muted" style="margin:4px 0 0">Planned messages go out when this app is open at that time (or the next time you open it).</p>' : "";
+  }
+  function bcPaintAuto(){
+    $("bc-auto").innerHTML = Object.keys(AUTO_DEF).map(function(k){ var d = AUTO_DEF[k], a = BC.auto[k] || {}; return '<div class="bc-a"><label><input type="checkbox" data-bca="' + k + '"' + (a.on ? " checked" : "") + '> ' + d.t + '</label><textarea rows="2" data-bcat="' + k + '">' + esc(a.text || d.text) + '</textarea></div>'; }).join("");
+  }
+  async function bcRunDue(){
+    if (!listed || !SHOPS.length) return;
+    var now = Date.now(), due = BC.sched.filter(function(x){ return x.at <= now; });
+    for (var i = 0; i < due.length; i++){ var x = due[i]; BC.sched = BC.sched.filter(function(y){ return y.id !== x.id; }); await bcSave();
+      var ids = x.to === "pick" ? (x.ids || []) : bcGroup(x.to).map(function(r){ return r.id; }); await bcSendMany(ids, x.text, x.pic, "sched"); bcPaintSched(); }
+    var ch = false;
+    Object.keys(AUTO_DEF).forEach(function(k){ var a = BC.auto[k]; if (!a || !a.on) return;
+      SHOPS.forEach(function(r){ if (/^LOGIN-/.test(r.id)) return; var st = r.st || statusOf(r), key = r.id.replace(/[^A-Za-z0-9]/g, "") + "_" + k, sentAt = BC.sent[key] || 0, fire = false;
+        if (k === "welcome") fire = !sentAt && r.created && now - r.created < 2 * DAY && (a.since || 0) < r.created;
+        else if (k === "soon") fire = st.on && st.left <= 3 && st.left >= 1 && now - sentAt > 20 * DAY;
+        else if (k === "ended") fire = !st.on && st.end && now - st.end < 7 * DAY && now - sentAt > 20 * DAY;
+        if (fire){ BC.sent[key] = now; ch = true; bcSendOne(r.id, a.text, "", "auto").catch(function(){}); } });
+    });
+    if (ch) db.doc("config/private").set({autoSent:BC.sent}, {merge:true}).catch(function(){});
+  }
+  setInterval(function(){ bcRunDue().catch(function(){}); }, 30000);
+  $("bc-to").addEventListener("change", function(){ $("bc-pick").hidden = this.value !== "pick"; if (this.value === "pick") bcList(); bcCount(); });
+  $("bc-when").addEventListener("change", function(){ $("bc-at-l").hidden = this.value !== "later"; if (this.value === "later" && !$("bc-at").value){ var d = new Date(Date.now() + 3600000); d.setMinutes(0, 0, 0); $("bc-at").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); } $("bc-go").textContent = this.value === "later" ? "Plan message" : "Send"; });
+  $("bc-q").addEventListener("input", bcList);
+  $("bc-list").addEventListener("change", function(ev){ var c = ev.target.closest("[data-bcp]"); if (!c) return; if (c.checked) BC.pick[c.dataset.bcp] = 1; else delete BC.pick[c.dataset.bcp]; bcCount(); });
+  $("bc-pic-b").addEventListener("click", function(){ $("bc-pic").click(); });
+  $("bc-pic").addEventListener("change", async function(){ var f = this.files && this.files[0]; this.value = ""; if (!f) return; try { var a = await tzAttach(f); BC.pic = a.img || ""; $("bc-pic-n").textContent = BC.pic ? "📷 Picture added · " : ""; if (BC.pic) $("bc-pic-n").insertAdjacentHTML("beforeend", '<a href="#" id="bc-pic-x">remove</a>'); } catch(e){ alert(e.message || e); } });
+  $("bc-pic-n").addEventListener("click", function(ev){ if (ev.target.id === "bc-pic-x"){ ev.preventDefault(); BC.pic = ""; $("bc-pic-n").textContent = ""; } });
+  $("bc-sched").addEventListener("click", async function(ev){ var b = ev.target.closest("[data-bcdel]"); if (!b) return; BC.sched = BC.sched.filter(function(x){ return x.id !== b.dataset.bcdel; }); await bcSave(); bcPaintSched(); });
+  $("bc-auto-save").addEventListener("click", async function(){
+    Object.keys(AUTO_DEF).forEach(function(k){ var on = document.querySelector('[data-bca="' + k + '"]').checked, old = BC.auto[k] || {}; BC.auto[k] = {on:on, text:document.querySelector('[data-bcat="' + k + '"]').value.trim() || AUTO_DEF[k].text, since:on && !old.on ? Date.now() : (old.since || Date.now())}; });
+    try { await db.doc("config/private").set({auto:BC.auto}, {merge:true}); msg("bc-auto-msg", "Saved. They are sent by themselves while this app is open.", true); bcRunDue(); } catch(e){ msg("bc-auto-msg", "Not saved: " + (e.message || e)); }
+  });
+  $("bc-go").addEventListener("click", async function(){
+    var text = $("bc-text").value.trim(), to = $("bc-to").value, g = bcGroup(to), b = this;
+    if (!text && !BC.pic) return msg("bc-msg", "Type a message first.");
+    if (!g.length) return msg("bc-msg", to === "pick" ? "Tick at least one business." : "No business is in this group now.");
+    if ($("bc-when").value === "later"){
+      var at = new Date($("bc-at").value).getTime(); if (!at || at < Date.now() + 30000) return msg("bc-msg", "Choose a time in the future.");
+      BC.sched.push({id:Date.now().toString(36), at:at, to:to, ids:to === "pick" ? Object.keys(BC.pick) : null, text:text, pic:BC.pic || ""});
+      try { await bcSave(); } catch(e){ return msg("bc-msg", "Not saved: " + (e.message || e)); }
+      bcPaintSched(); msg("bc-msg", "Planned for " + when(at) + ".", true); $("bc-text").value = ""; BC.pic = ""; $("bc-pic-n").textContent = ""; return;
+    }
+    if (g.length > 1 && !confirm("Send this message to " + g.length + " businesses?")) return;
+    b.disabled = true;
+    var res = await bcSendMany(g.map(function(r){ return r.id; }), text, BC.pic, 1, function(i, n){ msg("bc-msg", "Sending " + i + " of " + n + "…", true); });
+    b.disabled = false; msg("bc-msg", "Sent to " + res.ok + (res.ok === 1 ? " business" : " businesses") + (res.bad ? ". " + res.bad + " failed. Check the internet and try again." : "."), !res.bad);
+    if (res.ok){ $("bc-text").value = ""; BC.pic = ""; $("bc-pic-n").textContent = ""; }
+  });
   /* ---------- messages ---------- */
   var OPEN = null, convUnsub = null, MUTE = {};
   try { MUTE = JSON.parse(localStorage.getItem("tz-mute") || "{}"); } catch(e){ MUTE = {}; }
@@ -957,7 +1059,7 @@
     var body = {name:$("c-name").value.trim(), phone:$("c-phone").value.trim(), email:$("c-email").value.trim(), place:$("c-place").value.trim(), note:$("c-note").value.trim(), photo:PIC,
       cur:$("c-cur").value.trim() || "TSh", price1:numOrNull($("c-p1").value) || 0, priceX:numOrNull($("c-px").value), disc6:numOrNull($("c-d6").value) || 0, disc12:numOrNull($("c-d12").value) || 0, pay:$("c-pay").value.trim(), payNet:$("c-pnet").value.trim(), payNo:$("c-pno").value.trim(), payName:$("c-pname").value.trim(), trialDays:trial};
     this.disabled = true;
-    try { await db.doc("config/seller").set(body); await db.doc("config/private").set({notes:$("c-priv").value}); SELLER = body; TRIAL = trial; SHOPS.forEach(function(r){ r.st = statusOf(r); }); drawAll(); paintPic(); msg("c-msg", "Saved.", true); }
+    try { await db.doc("config/seller").set(body); await db.doc("config/private").set({notes:$("c-priv").value}, {merge:true}); SELLER = body; TRIAL = trial; SHOPS.forEach(function(r){ r.st = statusOf(r); }); drawAll(); paintPic(); msg("c-msg", "Saved.", true); }
     catch(e){ msg("c-msg", "Could not save: " + (e.message || e)); }
     this.disabled = false;
   });
