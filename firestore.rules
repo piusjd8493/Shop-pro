@@ -18,7 +18,7 @@ service cloud.firestore {
     function licPath(shop) { return /databases/$(database)/documents/licenses/$(shop); }
     function trialDays() {
       let c = /databases/$(database)/documents/config/seller;
-      return exists(c) && get(c).data.get('trialDays', 14) is int ? get(c).data.get('trialDays', 14) : 14;
+      return exists(c) && get(c).data.get('trialDays', 7) is int ? get(c).data.get('trialDays', 7) : 7;
     }
     function trialOk(shop) {
       let t = get(/databases/$(database)/documents/tenants/$(shop)).data;

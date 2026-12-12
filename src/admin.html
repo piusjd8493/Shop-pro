@@ -329,7 +329,7 @@
   var SEL = {}, SHOWN = [];
   function selIds(){ return Object.keys(SEL).filter(function(k){ return SEL[k] && rowOf(k); }); }
   function paintBulk(){ var n = selIds().length, b = $("bulk"); b.hidden = !n; $("bulk-n").textContent = n + (n === 1 ? " business selected" : " businesses selected"); $("sel-all").checked = SHOWN.length > 0 && SHOWN.every(function(k){ return SEL[k]; }); }
-  var SHOPS = [], SELLER = {}, TRIAL = 14, LEGACY = Date.UTC(2027, 1, 1), FILTER = "all", listed = true;
+  var SHOPS = [], SELLER = {}, TRIAL = 7, LEGACY = Date.UTC(2027, 1, 1), FILTER = "all", listed = true;
   function statusOf(r){
     var t = Date.now(), end, kind;
     if (r.lic){ end = ms(r.lic.until); kind = r.lic.free ? "free" : "paid"; }
@@ -644,7 +644,7 @@
     var c = SELLER;
     $("c-name").value = c.name || ""; $("c-phone").value = c.phone || ""; $("c-email").value = c.email || ""; $("c-place").value = c.place || ""; $("c-note").value = c.note || "";
     $("c-cur").value = c.cur || "TSh"; $("c-p1").value = c.price1 || ""; $("c-px").value = c.priceX == null ? "" : c.priceX; $("c-d6").value = c.disc6 || ""; $("c-d12").value = c.disc12 || ""; $("c-pay").value = c.pay || ""; $("c-pnet").value = c.payNet || ""; $("c-pno").value = c.payNo || ""; $("c-pname").value = c.payName || "";
-    TRIAL = typeof c.trialDays === "number" ? c.trialDays : 14; $("c-trial").value = TRIAL;
+    TRIAL = typeof c.trialDays === "number" ? c.trialDays : 7; $("c-trial").value = TRIAL;
     PIC = c.photo || ""; paintPic(); priceEg();
     try { var p = await db.doc("config/private").get(); $("c-priv").value = p.exists ? (p.data().notes || "") : ""; } catch(e){}
     SHOPS.forEach(function(r){ r.st = statusOf(r); });

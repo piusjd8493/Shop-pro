@@ -386,7 +386,7 @@
     try { t = await fs.doc("tenants/" + T).get(); } catch (e) {}
     var st = { now: now, online: online };
     try { var cf = await fs.doc("config/seller").get(); if (cf.exists) st.seller = cf.data(); } catch (e) {}
-    var trialDays = st.seller && typeof st.seller.trialDays === "number" ? st.seller.trialDays : 14;
+    var trialDays = st.seller && typeof st.seller.trialDays === "number" ? st.seller.trialDays : 7;
     if (L && L.exists && L.data().gone) { shopRemoved(); return null; }
     if (L && L.exists && L.data().until) { st.kind = L.data().free ? "free" : "paid"; st.end = L.data().until.toMillis(); }
     else {
@@ -685,7 +685,7 @@
   var licWatch = null;
   function watchLicence() {
     if (licWatch || !T) return;
-    try { licWatch = fs.doc("licenses/" + T).onSnapshot(function (d) { if (d.exists && d.data().gone) { shopRemoved(); return; } var u = d.exists && d.data().until; if (u && u.toMillis && u.toMillis() > Date.now() && document.querySelector(".sp-lic-ov:not(.sp-lic-open)")) { phoneToast(tr("Payment confirmed. Opening your shop…")); setTimeout(function () { location.reload(); }, 1200); } }, function () {}); } catch (e) {}
+    try { licWatch = fs.doc("licenses/" + T).onSnapshot(function (d) { if (d.exists && d.data().gone) { shopRemoved(); return; } var u = d.exists && d.data().until; if (u && u.toMillis && u.toMillis() > Date.now() && document.querySelector(".sp-lic-ov:not(.sp-lic-open)")) { phoneToast(tr("Payment confirmed. Opening your shop…")); try { if (window.__spBeep) window.__spBeep(); window.__spNotify("Tanza", tr("Payment confirmed. Opening your shop…"), true); } catch (e) {} setTimeout(function () { location.reload(); }, 1200); } }, function () {}); } catch (e) {}
   }
 
   /* username + password -> which shop. The key is a hash of both, so the shop code can't be found from a username alone. */

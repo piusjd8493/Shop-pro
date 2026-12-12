@@ -30,7 +30,7 @@
   function money(n, d) { d = d || {}; var dec = +d.dec || 0; return (d.cur ? d.cur + " " : "") + (+n || 0).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
   function cleanPhone(p) { return String(p || "").replace(/[^\d+]/g, ""); }
   function waLink(p, text) { var n = cleanPhone(p).replace(/^\+/, ""); if (/^0\d{9}$/.test(n)) n = "255" + n.slice(1); return "https://wa.me/" + n + (text ? "?text=" + encodeURIComponent(text) : ""); }
-  function notify(title, body) { try { if (window.__spNotify && window.__spNotify(title, body)) return; } catch (e) {} }
+  function notify(title, body) { try { if (typeof window.beep === "function") window.beep(false); } catch (e) {} try { if (!document.hidden && B && B.el) toast(title + ": " + body); } catch (e) {} try { if (window.__spNotify && window.__spNotify(title, body)) return; } catch (e) {} }
   function when(iso) { var d = new Date(iso); if (isNaN(d)) return ""; var t = new Date(); var same = d.toDateString() === t.toDateString(); return same ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString([], { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
   var STATUS = { "new": "Waiting for the business", accepted: "Accepted", ready: "Ready to collect", delivering: "On the way", done: "Completed", cancelled: "Cancelled" };
   var STEPS = ["new", "accepted", "ready", "done"];
