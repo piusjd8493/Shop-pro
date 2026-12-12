@@ -156,6 +156,13 @@ jobs:
       - name: Deploy the push server
         run: |
           if [ -z "$FIREBASE_SA" ] || [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "Push secrets not set yet: push server not deployed"; exit 0; fi
+          # tolerate copy/paste extras: the secret's name, spaces, line breaks, quotes
+          export CLOUDFLARE_API_TOKEN=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | sed 's/CF_API_TOKEN//g' | tr -d ' \t\r\n"')
+          export CLOUDFLARE_ACCOUNT_ID=$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | sed 's/CF_ACCOUNT_ID//g' | tr -cd 'a-fA-F0-9')
+          echo "Cloudflare token: ${#CLOUDFLARE_API_TOKEN} characters (expected about 40-55). Account ID: ${#CLOUDFLARE_ACCOUNT_ID} characters (expected 32)."
+          V=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | grep -o '"status":"[a-z]*"' | head -1)
+          echo "Cloudflare token check: ${V:-not a valid API token}"
+          if printf '%s' "$FIREBASE_SA" | grep -q '"private_key"'; then echo "FIREBASE_SA looks like a service account key"; else echo "::warning::FIREBASE_SA does not look like a service account key file"; fi
           cd worker
           npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
           printf '%s' "$FIREBASE_SA" | npx --yes wrangler@4 secret put FIREBASE_SA
