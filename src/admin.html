@@ -359,6 +359,78 @@
   var SEL = {}, SHOWN = [];
   function selIds(){ return Object.keys(SEL).filter(function(k){ return SEL[k] && rowOf(k); }); }
   function paintBulk(){ var n = selIds().length, b = $("bulk"); b.hidden = !n; $("bulk-n").textContent = n + (n === 1 ? " business selected" : " businesses selected"); $("sel-all").checked = SHOWN.length > 0 && SHOWN.every(function(k){ return SEL[k]; }); }
+  /* Reply to one message, like WhatsApp: swipe a message to the right (or long-press / right-click, or the ↩ button on a computer). */
+(function () {
+  if (window.TzReply) return;
+  function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function short(t) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > 90 ? t.slice(0, 90) + "…" : t; }
+  var CSS = ".tzr-q{display:block;border-left:3px solid #F26A0F;background:rgba(20,48,127,.07);border-radius:8px;padding:4px 8px;margin:0 0 5px;font-size:12.5px;line-height:1.3;cursor:pointer;text-align:start;overflow:hidden;white-space:normal}.me .tzr-q,.me>.chat-b .tzr-q{background:rgba(255,255,255,.2)}.tzr-q b{display:block;font-size:12px;color:#F26A0F}.me .tzr-q b{color:#FFD2B0}.tzr-q span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}" +
+    ".tzr-bar{display:flex;align-items:center;gap:8px;border-left:4px solid #F26A0F;background:#F2F5FB;color:#14203a;border-radius:10px;padding:6px 4px 6px 10px;margin:6px 10px 0;font-size:13px;box-sizing:border-box;min-width:0}.tzm-send{flex-wrap:wrap}.tzm-send .tzr-bar{flex:1 0 100%;margin:0 0 4px}.tzr-bar div{flex:1;min-width:0}.tzr-bar b{display:block;color:#F26A0F;font-size:12.5px}.tzr-bar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tzr-bar button{border:0;background:none;font-size:18px;cursor:pointer;color:#4a5670;padding:4px 10px;flex:none}" +
+    "[data-rid]{touch-action:pan-y;position:relative;transition:transform .18s}[data-rid].tzr-drag{transition:none}[data-rid].tzr-drag:before{content:'↩';position:absolute;left:-30px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;background:#EEF2FB;color:#14307F;display:flex;align-items:center;justify-content:center;font-size:14px}" +
+    ".tzr-btn{display:none;position:absolute;top:-8px;right:-8px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;color:#14307F;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer;font-size:14px;line-height:26px;padding:0;z-index:2}@media (hover:hover){[data-rid]:hover>.tzr-btn{display:block}}" +
+    ".tzr-flash{animation:tzrf 1.4s}@keyframes tzrf{0%,60%{box-shadow:0 0 0 4px rgba(242,106,15,.55)}100%{box-shadow:0 0 0 0 transparent}}";
+  function css() { if (document.getElementById("tzr-css")) return; var s = document.createElement("style"); s.id = "tzr-css"; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
+  var H = {}, S = null, noClick = 0;
+  function rootOf(el) { var r = el && el.closest && el.closest("[data-tzr]"); return r && H[r.getAttribute("data-tzr")] ? r : null; }
+  function fire(el) {
+    var r = rootOf(el); if (!r) return;
+    var rp = { id: el.getAttribute("data-rid"), w: el.getAttribute("data-rw") || "", t: el.getAttribute("data-rt") || "" };
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {}
+    H[r.getAttribute("data-tzr")].pick(rp, el);
+  }
+  function jump(q) {
+    var r = q.closest("[data-tzr]"), id = q.getAttribute("data-tzrq"); if (!r || !id) return;
+    var t = r.querySelector('[data-rid="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (!t) return;
+    try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (x) { t.scrollIntoView(); }
+    t.classList.remove("tzr-flash"); void t.offsetWidth; t.classList.add("tzr-flash"); setTimeout(function () { t.classList.remove("tzr-flash"); }, 1500);
+  }
+  function listen() {
+    document.addEventListener("pointerdown", function (ev) {
+      if (ev.button > 0) return; var el = ev.target.closest && ev.target.closest("[data-rid]");
+      if (!el || !rootOf(el) || ev.target.closest("audio,video,input,textarea,select,.tzr-btn")) { S = null; return; }
+      S = { el: el, x: ev.clientX, y: ev.clientY, dx: 0, on: false, id: ev.pointerId };
+    }, true);
+    document.addEventListener("pointermove", function (ev) {
+      if (!S || ev.pointerId !== S.id) return;
+      var dx = ev.clientX - S.x, dy = ev.clientY - S.y;
+      if (!S.on) {
+        if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { S = null; return; }
+        if (dx > 12 && dx > Math.abs(dy) * 1.4) { S.on = true; S.el.classList.add("tzr-drag"); try { window.getSelection().removeAllRanges(); } catch (x) {} } else return;
+      }
+      S.dx = Math.max(0, Math.min(80, dx)); S.el.style.transform = "translateX(" + S.dx + "px)";
+    }, true);
+    function end() {
+      if (!S) return; var s = S; S = null; if (!s.on) return;
+      s.el.classList.remove("tzr-drag"); s.el.style.transform = ""; noClick = Date.now();
+      if (s.dx >= 50) fire(s.el);
+    }
+    document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true);
+    document.addEventListener("click", function (ev) {
+      var t = ev.target; if (!t.closest) return;
+      if (Date.now() - noClick < 350 && t.closest("[data-rid]")) { ev.preventDefault(); ev.stopPropagation(); return; }
+      var b = t.closest(".tzr-btn"); if (b && rootOf(b)) { ev.preventDefault(); ev.stopPropagation(); fire(b.closest("[data-rid]")); return; }
+      var q = t.closest("[data-tzrq]"); if (q && rootOf(q)) { ev.preventDefault(); ev.stopPropagation(); jump(q); return; }
+      var x = t.closest("[data-tzrx]"); if (x) { var r = rootOf(x); ev.preventDefault(); ev.stopPropagation(); var bar = x.closest(".tzr-bar"); if (bar) bar.remove(); if (r) H[r.getAttribute("data-tzr")].cancel(); }
+    }, true);
+    document.addEventListener("contextmenu", function (ev) {
+      var el = ev.target.closest && ev.target.closest("[data-rid]"); if (!el || !rootOf(el) || ev.target.closest("img,a,audio,video")) return;
+      ev.preventDefault(); fire(el);
+    }, true);
+  }
+  var started = false;
+  window.TzReply = {
+    /* name: the data-tzr value on the chat's outer box. pick(rp) runs when a message is chosen; cancel() when the ✕ is tapped. */
+    on: function (name, pick, cancel) { css(); H[name] = { pick: pick, cancel: cancel || function () {} }; if (!started) { started = true; listen(); } },
+    attrs: function (id, who, text) { return id ? ' data-rid="' + e(id) + '" data-rw="' + e(who) + '" data-rt="' + e(short(text)) + '"' : ""; },
+    btn: function (label) { return '<button type="button" class="tzr-btn" aria-label="' + e(label || "Reply") + '" title="' + e(label || "Reply") + '">↩</button>'; },
+    quote: function (rp) { return rp && rp.id ? '<div class="tzr-q" data-tzrq="' + e(rp.id) + '"><b>' + e(rp.w) + '</b><span>' + e(rp.t) + '</span></div>' : ""; },
+    bar: function (rp, cancelLabel) { return rp && rp.id ? '<div class="tzr-bar"><div><b>↩ ' + e(rp.w) + '</b><span>' + e(rp.t) + '</span></div><button type="button" data-tzrx aria-label="' + e(cancelLabel || "Cancel") + '">✕</button></div>' : ""; },
+    /* put the "replying to" bar right before el (the box you type in) */
+    show: function (el, rp, cancelLabel) { if (!el || !el.parentNode) return; var r = el.closest("[data-tzr]") || el.parentNode; r.querySelectorAll(".tzr-bar").forEach(function (b) { b.remove(); }); if (!rp) return; var d = document.createElement("div"); d.innerHTML = this.bar(rp, cancelLabel); el.parentNode.insertBefore(d.firstChild, el); },
+    clean: function (rp) { return rp && rp.id ? { id: String(rp.id).slice(0, 80), w: String(rp.w || "").slice(0, 60), t: String(rp.t || "").slice(0, 100) } : null; }
+  };
+})();
+
   var SHOPS = [], SELLER = {}, TRIAL = 7, LEGACY = Date.UTC(2027, 1, 1), FILTER = "all", listed = true;
   function statusOf(r){
     var t = Date.now(), end, kind;
@@ -972,20 +1044,24 @@
     OPEN = id; go("msgs"); $("conv").classList.add("open"); drawConvs();
     var r = rowOf(id) || {id:id};
     $("conv-r").innerHTML = '<div class="conv-h"><button class="sm sec back" data-act="back">‹</button><b>' + esc(r.name || pretty(id)) + '</b><button class="sm sec" data-mute="' + id + '" title="Turn sound and alerts for this business on or off">' + (MUTE[id] ? "🔔 Unmute" : "🔕 Mute") + '</button><button class="sm" data-acall="' + id + '" title="Voice call inside the app">📞 Call</button><button class="sm" data-vcall="' + id + '" title="Video call inside the app">🎥 Video</button>' + (r.phone ? '<a class="btnl" href="tel:' + esc(r.phone) + '">Phone</a><a class="btnl" href="https://wa.me/' + waNum(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" href="sms:' + esc(r.phone) + '">SMS</a>' : "") + '</div><div class="msgs" id="msgs"></div><div class="ar" id="ar"></div><div class="send"><button class="sec att" data-att="1" title="Send a picture or file">📎</button><input type="file" id="att-f" hidden><textarea id="rep" rows="2" placeholder="Reply…"></textarea><button data-act="reply" data-id="' + id + '">Send</button></div>';
+    ADMRP = null; $("conv-r").setAttribute("data-tzr", "adm");
     if (convUnsub) convUnsub();
     convUnsub = db.collection("tenants/" + id + "/support").orderBy("at").limitToLast(100).onSnapshot(function(s){
       var box = $("msgs"); if (!box || OPEN !== id) return;
       box.innerHTML = s.docs.map(function(d){ var m = d.data(), mine = m.from === "dev";
-        return '<div class="m' + (mine ? " me" : "") + (m.kind === "pay" ? " pay" : "") + '">' + tzAttHTML(m, esc, function(x){ return x; }) + (m.kind === "pay" ? "💳 " : "") + ((m.img || m.file) && /^(📷|📄) /.test(m.text || "") ? "" : esc(m.text || "").replace(/\n/g, "<br>")) + (m.kind === "pay" ? '<br><small>' + (m.status === "ok" ? "Approved" : m.status === "no" ? "Not received" : "Waiting: see Payments") + '</small>' : "") + '<small>' + when(ms(m.at) || m.t) + (m.who ? " · " + esc(m.who) : "") + '</small></div>'; }).join("") || '<p class="muted" style="margin:auto">No messages yet. Write first.</p>';
+        return '<div class="m' + (mine ? " me" : "") + (m.kind === "pay" ? " pay" : "") + '"' + TzReply.attrs(d.id, mine ? (SELLER.name || "Tanza") : (m.name || r.name || pretty(id)), m.text || (m.img ? "📷" : "")) + '>' + TzReply.btn("Reply") + TzReply.quote(m.rp) + tzAttHTML(m, esc, function(x){ return x; }) + (m.kind === "pay" ? "💳 " : "") + ((m.img || m.file) && /^(📷|📄) /.test(m.text || "") ? "" : esc(m.text || "").replace(/\n/g, "<br>")) + (m.kind === "pay" ? '<br><small>' + (m.status === "ok" ? "Approved" : m.status === "no" ? "Not received" : "Waiting: see Payments") + '</small>' : "") + '<small>' + when(ms(m.at) || m.t) + (m.who ? " · " + esc(m.who) : "") + '</small></div>'; }).join("") || '<p class="muted" style="margin:auto">No messages yet. Write first.</p>';
       box.scrollTop = box.scrollHeight;
       var lastShop = null; s.docs.forEach(function(d){ var m = d.data(); if (m.from === "shop") lastShop = m; else if (m.from === "dev") lastShop = lastShop && (ms(m.at) || m.t) < (ms(lastShop.at) || lastShop.t) ? lastShop : null; });
       arPaint(lastShop ? lastShop.text || "" : "", lastShop && lastShop.kind);
     }, function(){});
     if (r.sup && r.sup.unread){ db.doc("tenants/" + id).set({sup:{unread:false}}, {merge:true}).catch(function(){}); r.sup.unread = false; badges(); drawConvs(); }
   }
+  var ADMRP = null;
+  TzReply.on("adm", function(rp){ ADMRP = Object.assign({tid:OPEN}, rp); TzReply.show(document.querySelector("#conv-r .send"), rp, "Cancel"); var i = $("rep"); if (i) i.focus(); }, function(){ ADMRP = null; });
   async function reply(id){
     var t = $("rep").value.trim(); if (!t) return; $("rep").value = "";
-    try { await db.collection("tenants/" + id + "/support").add({at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:t});
+    var doc = {at:FV.serverTimestamp(), t:Date.now(), from:"dev", text:t}; if (ADMRP && ADMRP.tid === id) doc.rp = TzReply.clean(ADMRP); ADMRP = null; document.querySelectorAll("#conv-r .tzr-bar").forEach(function(b){ b.remove(); });
+    try { await db.collection("tenants/" + id + "/support").add(doc);
       await db.doc("tenants/" + id).set({sup:{at:FV.serverTimestamp(), last:"You: " + t.slice(0, 120), unread:false}}, {merge:true}); }
     catch(e){ $("rep").value = t; alert("Not sent: " + (e.message || e)); }
   }

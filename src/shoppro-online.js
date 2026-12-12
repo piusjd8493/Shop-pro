@@ -1,3 +1,75 @@
+/* Reply to one message, like WhatsApp: swipe a message to the right (or long-press / right-click, or the ↩ button on a computer). */
+(function () {
+  if (window.TzReply) return;
+  function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function short(t) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > 90 ? t.slice(0, 90) + "…" : t; }
+  var CSS = ".tzr-q{display:block;border-left:3px solid #F26A0F;background:rgba(20,48,127,.07);border-radius:8px;padding:4px 8px;margin:0 0 5px;font-size:12.5px;line-height:1.3;cursor:pointer;text-align:start;overflow:hidden;white-space:normal}.me .tzr-q,.me>.chat-b .tzr-q{background:rgba(255,255,255,.2)}.tzr-q b{display:block;font-size:12px;color:#F26A0F}.me .tzr-q b{color:#FFD2B0}.tzr-q span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}" +
+    ".tzr-bar{display:flex;align-items:center;gap:8px;border-left:4px solid #F26A0F;background:#F2F5FB;color:#14203a;border-radius:10px;padding:6px 4px 6px 10px;margin:6px 10px 0;font-size:13px;box-sizing:border-box;min-width:0}.tzm-send{flex-wrap:wrap}.tzm-send .tzr-bar{flex:1 0 100%;margin:0 0 4px}.tzr-bar div{flex:1;min-width:0}.tzr-bar b{display:block;color:#F26A0F;font-size:12.5px}.tzr-bar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tzr-bar button{border:0;background:none;font-size:18px;cursor:pointer;color:#4a5670;padding:4px 10px;flex:none}" +
+    "[data-rid]{touch-action:pan-y;position:relative;transition:transform .18s}[data-rid].tzr-drag{transition:none}[data-rid].tzr-drag:before{content:'↩';position:absolute;left:-30px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;background:#EEF2FB;color:#14307F;display:flex;align-items:center;justify-content:center;font-size:14px}" +
+    ".tzr-btn{display:none;position:absolute;top:-8px;right:-8px;border:0;border-radius:50%;width:26px;height:26px;background:#fff;color:#14307F;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer;font-size:14px;line-height:26px;padding:0;z-index:2}@media (hover:hover){[data-rid]:hover>.tzr-btn{display:block}}" +
+    ".tzr-flash{animation:tzrf 1.4s}@keyframes tzrf{0%,60%{box-shadow:0 0 0 4px rgba(242,106,15,.55)}100%{box-shadow:0 0 0 0 transparent}}";
+  function css() { if (document.getElementById("tzr-css")) return; var s = document.createElement("style"); s.id = "tzr-css"; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
+  var H = {}, S = null, noClick = 0;
+  function rootOf(el) { var r = el && el.closest && el.closest("[data-tzr]"); return r && H[r.getAttribute("data-tzr")] ? r : null; }
+  function fire(el) {
+    var r = rootOf(el); if (!r) return;
+    var rp = { id: el.getAttribute("data-rid"), w: el.getAttribute("data-rw") || "", t: el.getAttribute("data-rt") || "" };
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {}
+    H[r.getAttribute("data-tzr")].pick(rp, el);
+  }
+  function jump(q) {
+    var r = q.closest("[data-tzr]"), id = q.getAttribute("data-tzrq"); if (!r || !id) return;
+    var t = r.querySelector('[data-rid="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (!t) return;
+    try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (x) { t.scrollIntoView(); }
+    t.classList.remove("tzr-flash"); void t.offsetWidth; t.classList.add("tzr-flash"); setTimeout(function () { t.classList.remove("tzr-flash"); }, 1500);
+  }
+  function listen() {
+    document.addEventListener("pointerdown", function (ev) {
+      if (ev.button > 0) return; var el = ev.target.closest && ev.target.closest("[data-rid]");
+      if (!el || !rootOf(el) || ev.target.closest("audio,video,input,textarea,select,.tzr-btn")) { S = null; return; }
+      S = { el: el, x: ev.clientX, y: ev.clientY, dx: 0, on: false, id: ev.pointerId };
+    }, true);
+    document.addEventListener("pointermove", function (ev) {
+      if (!S || ev.pointerId !== S.id) return;
+      var dx = ev.clientX - S.x, dy = ev.clientY - S.y;
+      if (!S.on) {
+        if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { S = null; return; }
+        if (dx > 12 && dx > Math.abs(dy) * 1.4) { S.on = true; S.el.classList.add("tzr-drag"); try { window.getSelection().removeAllRanges(); } catch (x) {} } else return;
+      }
+      S.dx = Math.max(0, Math.min(80, dx)); S.el.style.transform = "translateX(" + S.dx + "px)";
+    }, true);
+    function end() {
+      if (!S) return; var s = S; S = null; if (!s.on) return;
+      s.el.classList.remove("tzr-drag"); s.el.style.transform = ""; noClick = Date.now();
+      if (s.dx >= 50) fire(s.el);
+    }
+    document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true);
+    document.addEventListener("click", function (ev) {
+      var t = ev.target; if (!t.closest) return;
+      if (Date.now() - noClick < 350 && t.closest("[data-rid]")) { ev.preventDefault(); ev.stopPropagation(); return; }
+      var b = t.closest(".tzr-btn"); if (b && rootOf(b)) { ev.preventDefault(); ev.stopPropagation(); fire(b.closest("[data-rid]")); return; }
+      var q = t.closest("[data-tzrq]"); if (q && rootOf(q)) { ev.preventDefault(); ev.stopPropagation(); jump(q); return; }
+      var x = t.closest("[data-tzrx]"); if (x) { var r = rootOf(x); ev.preventDefault(); ev.stopPropagation(); var bar = x.closest(".tzr-bar"); if (bar) bar.remove(); if (r) H[r.getAttribute("data-tzr")].cancel(); }
+    }, true);
+    document.addEventListener("contextmenu", function (ev) {
+      var el = ev.target.closest && ev.target.closest("[data-rid]"); if (!el || !rootOf(el) || ev.target.closest("img,a,audio,video")) return;
+      ev.preventDefault(); fire(el);
+    }, true);
+  }
+  var started = false;
+  window.TzReply = {
+    /* name: the data-tzr value on the chat's outer box. pick(rp) runs when a message is chosen; cancel() when the ✕ is tapped. */
+    on: function (name, pick, cancel) { css(); H[name] = { pick: pick, cancel: cancel || function () {} }; if (!started) { started = true; listen(); } },
+    attrs: function (id, who, text) { return id ? ' data-rid="' + e(id) + '" data-rw="' + e(who) + '" data-rt="' + e(short(text)) + '"' : ""; },
+    btn: function (label) { return '<button type="button" class="tzr-btn" aria-label="' + e(label || "Reply") + '" title="' + e(label || "Reply") + '">↩</button>'; },
+    quote: function (rp) { return rp && rp.id ? '<div class="tzr-q" data-tzrq="' + e(rp.id) + '"><b>' + e(rp.w) + '</b><span>' + e(rp.t) + '</span></div>' : ""; },
+    bar: function (rp, cancelLabel) { return rp && rp.id ? '<div class="tzr-bar"><div><b>↩ ' + e(rp.w) + '</b><span>' + e(rp.t) + '</span></div><button type="button" data-tzrx aria-label="' + e(cancelLabel || "Cancel") + '">✕</button></div>' : ""; },
+    /* put the "replying to" bar right before el (the box you type in) */
+    show: function (el, rp, cancelLabel) { if (!el || !el.parentNode) return; var r = el.closest("[data-tzr]") || el.parentNode; r.querySelectorAll(".tzr-bar").forEach(function (b) { b.remove(); }); if (!rp) return; var d = document.createElement("div"); d.innerHTML = this.bar(rp, cancelLabel); el.parentNode.insertBefore(d.firstChild, el); },
+    clean: function (rp) { return rp && rp.id ? { id: String(rp.id).slice(0, 80), w: String(rp.w || "").slice(0, 60), t: String(rp.t || "").slice(0, 100) } : null; }
+  };
+})();
+
 /*
   ShopPro online bridge.
 
@@ -798,23 +870,24 @@
     var ov = document.createElement("div"); ov.className = "sp-ov sp-sup-ov"; ov.style.background = "rgba(15,36,102,.88)"; ov.style.zIndex = "100000";
     var sl = (lic && lic.seller) || {}, phone = String(sl.phone || "").trim(), digits = phone.replace(/[^0-9]/g, "");
     var mode = tab || "chat", plan = 1, again = false;
-    ov.innerHTML = '<div class="sp-card sp-sup"><div class="sp-sup-h">' + LOGO + '<div><h1>' + tr("Tanza help and payments") + '</h1><div class="sp-sup-st">' + statusLine(lic) + '</div></div></div>' +
+    ov.innerHTML = '<div class="sp-card sp-sup" data-tzr="sup"><div class="sp-sup-h">' + LOGO + '<div><h1>' + tr("Tanza help and payments") + '</h1><div class="sp-sup-st">' + statusLine(lic) + '</div></div></div>' +
       (sl.name || sl.photo ? '<div class="sp-sup-who">' + (sl.photo ? '<img src="' + esc(sl.photo) + '" alt="">' : "") + '<div><b>' + esc(sl.name || "Tanza") + '</b>' + (sl.place || sl.email ? '<small>' + esc([sl.place, sl.email].filter(Boolean).join(" · ")) + '</small>' : "") + (sl.note ? '<small>' + esc(sl.note) + '</small>' : "") + '</div></div>' : "") +
       '<div class="sp-sup-c"><button class="sp-sup-b" data-s="acall">📞 ' + tr("Call in the app") + '</button><button class="sp-sup-b" data-s="vcall">🎥 ' + tr("Video call") + '</button></div>' +
       (phone ? '<div class="sp-sup-c"><a class="sp-sup-b" href="tel:' + esc(phone) + '">☎️ ' + tr("Phone call") + '</a><a class="sp-sup-b" href="https://wa.me/' + esc(digits) + '" target="_blank" rel="noopener">💬 WhatsApp</a><a class="sp-sup-b" href="sms:' + esc(phone) + '">✉️ SMS</a></div>' : "") +
       '<div class="sp-tabs"><button data-s="chat" class="' + (mode === "chat" ? "on" : "") + '">' + tr("Messages") + '</button><button data-s="pay" class="' + (mode === "pay" ? "on" : "") + '">' + tr("Pay") + '</button></div>' +
       '<div id="sp-sup-body"></div><button class="sp-btn sp-sec sp-mute" data-s="mute">' + (lsGet("sp-sup-mute") === "1" ? "🔔 " + tr("Turn notifications on") : "🔕 " + tr("Mute notifications")) + '</button><button class="sp-btn sp-sec" data-s="close">' + tr("Close") + '</button></div>';
     document.body.appendChild(ov);
-    var body = ov.querySelector("#sp-sup-body");
+    var body = ov.querySelector("#sp-sup-body"); SUP.rp = null;
+    TzReply.on("sup", function (rp) { SUP.rp = rp; TzReply.show(body.querySelector(".sp-send"), rp, tr("Cancel")); var i = body.querySelector("#sp-sup-in"); if (i) i.focus(); }, function () { SUP.rp = null; });
     function paint() {
       ov.querySelectorAll(".sp-tabs button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-s") === mode); });
       if (mode === "chat") {
         var keep = body.querySelector("#sp-sup-in"), val = keep ? keep.value : "";
         body.innerHTML = '<div class="sp-msgs" id="sp-msgs">' + (SUP.list.length ? SUP.list.map(function (m) {
           var mine = m.from !== "dev", tx = m.kind === "pay" ? "💳 " + (m.text || "") + '<br><small>' + (m.status === "ok" ? "✅ " + tr("Approved") : m.status === "no" ? "❌ " + tr("Not accepted") : "⏳ " + tr("Waiting for Tanza to confirm")) + '</small>' : ((m.img || m.file) && /^(📷|📄) /.test(m.text || "") ? "" : esc(m.text || ""));
-          return '<div class="sp-m ' + (mine ? "me" : "dev") + '"><div>' + tzAttHTML(m, esc, tr) + (m.kind === "pay" ? tx : tx.replace(/\n/g, "<br>")) + '</div><small>' + new Date(supAt(m)).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + '</small></div>';
+          return '<div class="sp-m ' + (mine ? "me" : "dev") + '"' + TzReply.attrs(m.id, mine ? (m.name || SUP.shopName || tr("You")) : (sl.name || "Tanza"), m.text || (m.img ? "📷" : "")) + '>' + TzReply.btn(tr("Reply")) + '<div>' + TzReply.quote(m.rp) + tzAttHTML(m, esc, tr) + (m.kind === "pay" ? tx : tx.replace(/\n/g, "<br>")) + '</div><small>' + new Date(supAt(m)).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + '</small></div>';
         }).join("") : '<p class="sp-empty">' + tr("Write to Tanza about your subscription or any problem. You get the answer here.") + '</p>') + '</div>' +
-          '<div class="sp-send"><button class="sp-btn sp-sec sp-att" data-s="attach" title="' + esc(tr("Send a picture or file")) + '">📎</button><input type="file" id="sp-file" hidden><textarea id="sp-sup-in" rows="2" placeholder="' + esc(tr("Type a message…")) + '"></textarea><button class="sp-btn sp-pri" data-s="send">' + tr("Send") + '</button></div>';
+          TzReply.bar(SUP.rp, tr("Cancel")) + '<div class="sp-send"><button class="sp-btn sp-sec sp-att" data-s="attach" title="' + esc(tr("Send a picture or file")) + '">📎</button><input type="file" id="sp-file" hidden><textarea id="sp-sup-in" rows="2" placeholder="' + esc(tr("Type a message…")) + '"></textarea><button class="sp-btn sp-pri" data-s="send">' + tr("Send") + '</button></div>';
         var inp = body.querySelector("#sp-sup-in"); inp.value = val;
         var box = body.querySelector("#sp-msgs"); box.scrollTop = box.scrollHeight; supMarkSeen();
       } else {
@@ -859,7 +932,8 @@
       if (s === "copyno") { var no = sl.payNo || phone; (navigator.clipboard ? navigator.clipboard.writeText(no) : Promise.reject()).then(function () { b.textContent = tr("Copied"); }, function () {}); return; }
       if (s === "send") {
         var inp = ov.querySelector("#sp-sup-in"), t = inp.value.trim(); if (!t) return;
-        b.disabled = true; inp.value = ""; try { await supSend({ text: t }); } catch (e) { inp.value = t; phoneToast(tr("Not sent. Check the internet and try again.")); } b.disabled = false;
+        var sbody = { text: t }, srp = TzReply.clean(SUP.rp); if (srp) sbody.rp = srp; SUP.rp = null; ov.querySelectorAll(".tzr-bar").forEach(function (x) { x.remove(); });
+        b.disabled = true; inp.value = ""; try { await supSend(sbody); } catch (e) { inp.value = t; phoneToast(tr("Not sent. Check the internet and try again.")); } b.disabled = false;
       }
       if (s === "paid") {
         var ref = ov.querySelector("#sp-pref").value.trim(), ph = ov.querySelector("#sp-pph").value.trim(), er = ov.querySelector("#sp-perr");
