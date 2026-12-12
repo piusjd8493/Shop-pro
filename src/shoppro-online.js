@@ -21,6 +21,7 @@
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function cleanCode(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
   function prettyCode(c) { return c.replace(/(.{4})(?=.)/g, "$1-"); }
+  function segCode(c) { return '<div class="sp-code sp-cseg">' + String(c).replace(/(.{4})(?=.)/g, "$1\n").split("\n").map(function (g) { return "<b>" + g + "</b>"; }).join("<i>-</i>") + "</div>"; }
   function newCode() {
     var a = new Uint32Array(12), s = "";
     crypto.getRandomValues(a);
@@ -222,6 +223,9 @@
     ".sp-in{width:100%;box-sizing:border-box;font-size:20px;letter-spacing:2px;text-transform:uppercase;padding:12px;border:2px solid #c9d3ea;border-radius:12px;text-align:center}" +
     ".sp-err{color:#c0262d;font-size:14px;min-height:18px}.sp-logo{width:56px;height:56px}" +
     ".sp-code{font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;background:#eef2fb;border-radius:12px;padding:12px;margin:8px 0;color:#14307F;user-select:all}" +
+    ".sp-code.sp-cseg{background:none;padding:6px 0;letter-spacing:0;white-space:nowrap}.sp-code.sp-cseg{line-height:3}.sp-code.sp-cseg b{display:inline!important;font:800 24px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;padding:14px 10px;border-radius:12px;background:linear-gradient(180deg,#1E3FA8,#14307F);color:#fff;box-shadow:0 4px 12px rgba(20,48,127,.25)}.sp-code.sp-cseg i{display:inline!important;font-style:normal;color:#F26A0F;font-size:22px;margin:0 5px;vertical-align:middle}" +
+    ".sp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}.sp-tile{border:0;border-radius:16px;padding:16px 8px;background:#eef2fb;color:#14307F;font:inherit;font-weight:700;font-size:15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:92px;justify-content:center}.sp-tile span{font-size:28px;line-height:1}.sp-tile.pri{background:#F26A0F;color:#fff}.sp-tile.buy{background:#0E7C5A;color:#fff}.sp-tile:active{transform:scale(.97)}.sp-hint{font-size:13px;color:#6a7690;text-align:center;margin:4px 0 8px}" +
+    "#sp-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:24px;letter-spacing:3px}" +
     ".sp-chip{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:20px;background:#14307F;color:#fff;font-size:12px;padding:6px 10px;opacity:.75;cursor:pointer}" +
     "@media (max-width:820px){.sp-chip{display:none}}.sp-chip:hover{opacity:1}.sp-row{display:flex;gap:8px}.sp-seller{margin-top:12px;padding:12px;border-radius:12px;background:#EEF2FB;font-size:14px;line-height:1.5}.sp-seller a{color:#1E3FA8;font-weight:600}.sp-lic-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9000;background:#FFF4E5;color:#6B3A00;border:1px solid #F4C07A;border-radius:999px;padding:6px 8px 6px 14px;display:flex;gap:8px;align-items:center;font:14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:calc(100% - 16px)}.sp-lic-bar button{border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;background:#F26B1D;color:#fff}.sp-lic-bar button[data-a=x]{background:none;color:#6B3A00;padding:2px 6px;font-size:18px}.sp-lbl{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#4a5670}.sp-dl{display:block;text-align:center;margin-top:14px;color:#1E3FA8;font-weight:600;font-size:14px}.sp-row .sp-btn{flex:1}" + ".sp-sup{max-width:480px;max-height:94vh;overflow:auto;padding:20px 18px}.sp-sup-h{display:flex;gap:12px;align-items:center}.sp-sup-h .sp-logo{width:44px;height:44px}.sp-sup-h h1{font-size:19px;margin:0}.sp-sup-st{font-size:13px;color:#4a5670}" + ".sp-sup-who{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:12px;background:#F7F8FB}.sp-sup-who img{width:42px;height:42px;border-radius:50%;object-fit:cover}.sp-sup-who b{display:block;font-size:15px}.sp-sup-who small{display:block;color:#4a5670;font-size:12.5px}.sp-sup-c{display:flex;gap:8px;margin:12px 0 4px}.sp-sup-b{flex:1;text-align:center;padding:10px 6px;border-radius:12px;background:#EEF2FB;color:#14307F;font-weight:700;text-decoration:none;font-size:14px}" + ".sp-tabs{display:flex;gap:6px;margin:12px 0 8px;background:#EEF2FB;border-radius:12px;padding:4px}.sp-tabs button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:700;color:#4a5670;cursor:pointer;font-size:15px}.sp-tabs button.on{background:#fff;color:#14307F;box-shadow:0 1px 4px rgba(0,0,0,.1)}" + ".sp-msgs{max-height:42vh;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px 2px}.sp-m{max-width:84%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;background:#EEF2FB;align-self:flex-start}.sp-m.me{background:#1E3FA8;color:#fff;align-self:flex-end}.sp-m small{display:block;opacity:.7;font-size:11px;margin-top:3px}.sp-empty{font-size:14px;color:#4a5670;text-align:center}" + ".sp-send{display:flex;gap:8px;align-items:flex-end}.sp-send textarea{flex:1;font:inherit;font-size:15px;padding:10px;border:2px solid #c9d3ea;border-radius:12px;resize:none}.sp-send .sp-btn{width:auto;margin:0;padding:12px 16px}" + ".sp-lang{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:-8px -6px 0 0}.sp-lang select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #c9d3ea;border-radius:10px;background:#fff;color:#14203a}.sp-big{font-size:18px;padding:16px}.sp-link{background:none;color:#4a5670;padding:10px;margin:2px 0}.sp-more{margin:10px 0 4px}.sp-more summary{cursor:pointer;color:#1E3FA8;font-weight:600;font-size:14px;padding:6px 0}.sp-more .sp-in{margin-top:6px}" + ".sp-step{border:1px solid #dfe5f2;border-radius:14px;padding:12px 12px 10px;margin:10px 0}.sp-step h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px;color:#14203a}.sp-step h3 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#1E3FA8;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}" + ".sp-plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sp-plan{border:2px solid #dfe5f2;border-radius:12px;padding:10px;text-align:left;background:#fff;cursor:pointer;font:inherit;color:#14203a}.sp-plan b{display:block;font-size:15px}.sp-plan span{display:block;font-size:17px;font-weight:800;color:#1E3FA8;margin-top:2px}.sp-plan small{display:block;color:#157a3d;font-size:12px;font-weight:700}.sp-plan.on{border-color:#F26A0F;background:#FFF6EF;box-shadow:0 0 0 3px rgba(242,106,15,.15)}" + ".sp-payto{background:#F7F8FB;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}.sp-amt{font-size:22px;font-weight:800;color:#14203a}.sp-num{display:flex;align-items:center;gap:8px;margin-top:6px}.sp-num b{font-size:20px;letter-spacing:1px}.sp-num button{border:0;border-radius:10px;background:#EEF2FB;color:#14307F;font-weight:700;padding:6px 10px;cursor:pointer}" + ".sp-wait{background:#FFF7E6;border:1px solid #F4C07A;border-radius:14px;padding:14px;text-align:center}.sp-wait b{display:block;font-size:16px;margin-bottom:4px}.sp-ok{background:#E8F6EE;border-color:#9fd8b5}" + ".sp-sel,.sp-in2{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px;border:2px solid #c9d3ea;border-radius:12px;background:#fff}";
   function addCss() { if (document.getElementById("sp-css")) return; var s = document.createElement("style"); s.id = "sp-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -238,18 +242,18 @@
     var cur = null;
     function screenStart() {
       cur = screenStart;
-      ov.innerHTML = '<div class="sp-card">' + langSel() + LOGO + '<h1>' + tr("Welcome to Tanza") + '</h1><p>' + tr("Log in if you already have a username and password, or sign up to create a new shop.") + '</p>' +
-        '<button class="sp-btn sp-pri" data-a="login">' + tr("Log in") + '</button>' +
-        '<button class="sp-btn sp-sec" data-a="new">' + tr("Sign up: create a new shop") + '</button>' +
-        '<button class="sp-btn sp-sec" data-a="join" style="font-size:14px;padding:11px">' + tr("Join a shop with its code") + '</button>' +
-        '<div class="sp-or"><span>' + tr("or") + '</span></div><button class="sp-btn sp-buy" data-a="buyer">🛍️ ' + tr("I want to buy: find businesses and order") + '</button>' +
+      ov.innerHTML = '<div class="sp-card">' + langSel() + LOGO + '<h1>' + tr("Welcome to Tanza") + '</h1>' +
+        '<div class="sp-tiles"><button class="sp-tile pri" data-a="login"><span>🔑</span>' + tr("Log in") + '</button>' +
+        '<button class="sp-tile" data-a="new"><span>➕</span>' + tr("New shop") + '</button>' +
+        '<button class="sp-tile" data-a="join"><span>🔢</span>' + tr("Join with code") + '</button>' +
+        '<button class="sp-tile buy" data-a="buyer"><span>🛍️</span>' + tr("Buy") + '</button></div>' +
         (isWeb() ? '<a class="sp-dl" href="download.html">' + tr("Download the app for phone or computer") + '</a>' : "") + '</div>';
     }
     function screenJoin(err, code) {
       cur = function () { screenJoin("", (document.getElementById("sp-code") || {}).value || code); };
-      ov.innerHTML = '<div class="sp-card">' + langSel() + LOGO + '<h1>' + tr("Join a shop") + '</h1><p>' + tr("Type the shop code. The owner sees it in Tanza under the \"Shop code\" button.") + '</p>' +
+      ov.innerHTML = '<div class="sp-card">' + langSel() + LOGO + '<h1>' + tr("Join a shop") + '</h1><div class="sp-hint">' + tr("Ask the owner for the code.") + '</div>' +
         '<input class="sp-in" id="sp-code" placeholder="XXXX-XXXX-XXXX" autocomplete="off" value="' + (code ? prettyCode(cleanCode(code)) : "") + '">' +
-        '<p style="margin:14px 0 4px">' + tr("Who are you?") + '</p>' +
+        '<div class="sp-hint" style="margin-top:14px">' + tr("Who are you?") + '</div>' +
         '<div class="sp-row"><button class="sp-btn sp-sec" data-a="join-worker">' + tr("Worker") + '</button>' +
         '<button class="sp-btn sp-sec" data-a="join-owner">' + tr("Owner") + '</button></div>' +
         '<div class="sp-err" id="sp-err">' + (err || "") + '</div><button class="sp-btn" style="background:none;color:#4a5670" data-a="back">' + tr("Back") + '</button></div>';
@@ -283,8 +287,8 @@
     }
     function screenCreated(code) {
       cur = function () { screenCreated(code); };
-      ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>' + tr("Your shop is ready") + '</h1><p>' + tr("This is your shop code. Workers type it when they open Tanza on their own phone or computer. You can see it again any time from the \"Shop code\" button.") + '</p>' +
-        '<div class="sp-code">' + prettyCode(code) + '</div><button class="sp-btn sp-pri" data-a="go">' + tr("Continue") + '</button><button class="sp-btn" style="background:none;color:#4a5670" data-a="back">' + tr("Back") + '</button></div>';
+      ov.innerHTML = '<div class="sp-card">' + LOGO + '<h1>' + tr("Your shop is ready") + '</h1><div class="sp-hint">' + tr("Your shop code. Workers use it to join.") + '</div>' +
+        segCode(code) + '<button class="sp-btn sp-sec" data-a="copyc">📋 ' + tr("Copy code") + '</button><button class="sp-btn sp-pri" data-a="go">' + tr("Continue") + '</button><button class="sp-btn" style="background:none;color:#4a5670" data-a="back">' + tr("Back") + '</button></div>';
     }
     function busy(on) { ov.querySelectorAll("button").forEach(function (b) { b.disabled = on; b.style.opacity = on ? ".6" : ""; }); }
     async function join(role) {
@@ -329,9 +333,11 @@
       else if (a === "join-owner") join("owner");
       else if (a === "back") screenStart();
       else if (a === "go" && created) finish(created, "owner");
+      else if (a === "copyc" && created) { var cc = prettyCode(created); (navigator.clipboard ? navigator.clipboard.writeText(cc) : Promise.reject()).then(function () { b.textContent = "✓ " + tr("Copied"); }, function () { b.textContent = cc; }); }
     });
+    ov.addEventListener("input", function (ev) { var el = ev.target; if (el.id !== "sp-code") return; var v = prettyCode(cleanCode(el.value).slice(0, 20)); if (v !== el.value) { el.value = v; try { el.setSelectionRange(v.length, v.length); } catch (e) {} } });
     ov.addEventListener("submit", function (ev) { if (ev.target.id === "sp-login") { ev.preventDefault(); doLogin(); } });
-    function alertText(t) { var c = ov.querySelector(".sp-card p"); if (c) { c.textContent = t; c.style.color = "#c0262d"; } }
+    function alertText(t) { var c = ov.querySelector(".sp-card p") || ov.querySelector(".sp-tiles"); if (c && c.className === "sp-tiles") { var n = document.createElement("p"); c.parentNode.insertBefore(n, c); c = n; } if (c) { c.textContent = t; c.style.color = "#c0262d"; } }
     if (fromLink) screenJoin("", fromLink); else screenStart();
   }
 
@@ -347,8 +353,8 @@
     {
       var link = location.protocol.indexOf("http") === 0 && !/localhost/.test(location.host) ? location.origin + location.pathname + "?shop=" + T : "";
       var ov = document.createElement("div"); ov.className = "sp-ov"; ov.style.background = "rgba(15,36,102,.85)";
-      ov.innerHTML = '<div class="sp-card"><h1>' + tr("Shop code") + '</h1><p>' + tr("Workers type this code when they first open Tanza.") + (link ? " " + tr("Or send them the link below.") : "") + '</p>' +
-        '<div class="sp-code">' + prettyCode(T) + '</div>' + (link ? '<p style="word-break:break-all;font-size:13px">' + link + '</p>' : "") +
+      ov.innerHTML = '<div class="sp-card"><h1>' + tr("Shop code") + '</h1><div class="sp-hint">' + tr("Workers use it to join.") + '</div>' +
+        segCode(T) + (link ? '<p style="word-break:break-all;font-size:13px">' + link + '</p>' : "") +
         '<button class="sp-btn sp-pri" data-a="copy">' + tr(link ? "Copy link" : "Copy code") + '</button>' +
         '<button class="sp-btn sp-sec" data-a="close">' + tr("Close") + '</button>' +
         '<button class="sp-btn" style="background:none;color:#c0262d;font-size:14px" data-a="leave">' + tr("Use a different shop on this device") + '</button></div>';
